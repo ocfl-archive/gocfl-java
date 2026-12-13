@@ -1,0 +1,103 @@
+package org.gocfl.integration;
+
+import org.gocfl.ocfl.Ocfl;
+import org.gocfl.ocfl.extension.io.ExtensionFileSystem;
+import org.gocfl.ocfl.inventory.DigestAlgorithm;
+import org.gocfl.ocfl.inventory.Inventory;
+import org.gocfl.ocfl.inventory.VersionNumber;
+import org.gocfl.ocfl.object.OcflObject;
+import org.gocfl.ocfl.object.VersionWriter;
+import org.gocfl.ocfl.storageroot.StorageRoot;
+import org.gocfl.ocfl.validation.ValidationStatus;
+import org.gocfl.ocfl.version.OcflVersion;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.io.IOException;
+import java.nio.file.Path;
+import java.util.List;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+/**
+ * Integration test verifying full lifecycle execution in virtual / in-memory file systems (Google Jimfs):
+ * <ul>
+ *     <li>Storage Root initialization and object hosting purely in RAM without physical disk access</li>
+ *     <li>Multi-version commits and deduplication in-memory</li>
+ *     <li>In-memory validation and metadata extraction</li>
+ *     <li>Cross-filesystem extraction: Exporting from In-Memory virtual FS to physical disk</li>
+ * </ul>
+ */
+@DisplayName("Virtual FileSystem Integration Tests")
+public class VirtualFileSystemIntegrationTest {
+
+    @Test
+    @DisplayName("Should run complete multi-object lifecycle and validation entirely in-memory")
+    public void testPureInMemoryLifecycle() throws IOException {
+        try (ExtensionFileSystem memFS = ExtensionFileSystem.inMemory()) {
+
+            // 1. Initialize Storage Root in memory
+            StorageRoot sr = Ocfl.initStorageRoot(memFS, OcflVersion.V1_1, DigestAlgorithm.SHA512);
+            assertThat(sr).isNotNull();
+            assertThat(memFS.exists("0=ocfl_1.1")).isTrue();
+
+            // 2. Initialize and write Object in subfolder
+            ExtensionFileSystem objFS = memFS.subFileSystem("objects/obj-01");
+            OcflObject obj = Ocfl.initObject(objFS, OcflVersion.V1_1, "urn:mem:obj01", DigestAlgorithm.SHA512);
+
+            try (VersionWriter writer = obj.startUpdate("v1 memory commit", "MemoryAdmin", "mem@example.org")) {
+                writer.addData("Hello Memory 1", "data.txt");
+                writer.addData("{\"type\":\"in-memory\"}", "meta/config.json");
+            }
+
+            // Verify in-memory files exist
+            assertThat(objFS.exists("0=ocfl_object_1.1")).isTrue();
+            assertThat(objFS.exists("inventory.json")).isTrue();
+            assertThat(objFS.exists("inventory.json.sha512")).isTrue();
+            assertThat(objFS.exists("v1/content/data.txt")).isTrue();
+            assertThat(objFS.exists("v1/content/meta/config.json")).isTrue();
+
+            // 3. Commit v2 in memory
+            try (VersionWriter writer = obj.startUpdate("v2 memory update", "MemoryAdmin", "mem@example.org")) {
+                writer.addData("Hello Memory 2 - Updated", "data.txt");
+                writer.addData("Additional log entry", "logs/log1.txt");
+            }
+
+            // 4. Validate in memory
+            ValidationStatus status = Ocfl.validateObject(objFS);
+            assertThat(status.isValid()).isTrue();
+            assertThat(status.getErrors()).isEmpty();
+
+            // 5. Discover objects in storage root
+            List<String> objectFolders = sr.getObjectFolders();
+            assertThat(objectFolders).isNotEmpty();
+            List<String> normalized = objectFolders.stream().map(p -> p.replace('\\', '/')).toList();
+            assertThat(normalized).anyMatch(p -> p.contains("objects/obj-01"));
+        }
+    }
+
+    @Test
+    @DisplayName("Should export and extract from in-memory virtual filesystem to physical local disk")
+    public void testCrossFileSystemExtraction(@TempDir Path tempDir) throws IOException {
+        Path physicalExportDir = tempDir.resolve("physical-export");
+
+        try (ExtensionFileSystem memFS = ExtensionFileSystem.inMemory()) {
+            // 1. Build object in memory
+            OcflObject obj = Ocfl.initObject(memFS, OcflVersion.V1_1, "urn:mem:export-test", DigestAlgorithm.SHA512);
+            try (VersionWriter writer = obj.startUpdate("Exportable content", "Exporter", "exp@example.org")) {
+                writer.addData("Document payload in RAM", "docs/summary.txt");
+                writer.addData("Binary simulated stream", "bin/app.dat");
+            }
+
+            // 2. Extract from in-memory FS to physical disk
+            Ocfl.extract(memFS, physicalExportDir, VersionNumber.of(1));
+
+            // 3. Verify physical files on disk
+            assertThat(physicalExportDir.resolve("docs/summary.txt")).exists();
+            assertThat(physicalExportDir.resolve("docs/summary.txt")).hasContent("Document payload in RAM");
+            assertThat(physicalExportDir.resolve("bin/app.dat")).exists();
+            assertThat(physicalExportDir.resolve("bin/app.dat")).hasContent("Binary simulated stream");
+        }
+    }
+}

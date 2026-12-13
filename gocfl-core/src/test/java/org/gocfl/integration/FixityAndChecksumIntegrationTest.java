@@ -1,0 +1,129 @@
+package org.gocfl.integration;
+
+import org.gocfl.ocfl.Ocfl;
+import org.gocfl.ocfl.extension.io.ExtensionFileSystem;
+import org.gocfl.ocfl.inventory.DigestAlgorithm;
+import org.gocfl.ocfl.inventory.Fixity;
+import org.gocfl.ocfl.inventory.Inventory;
+import org.gocfl.ocfl.logger.OcflLogger;
+import org.gocfl.ocfl.object.OcflObject;
+import org.gocfl.ocfl.object.VersionWriter;
+import org.gocfl.ocfl.validation.ErrorCode;
+import org.gocfl.ocfl.validation.ValidationStatus;
+import org.gocfl.ocfl.version.OcflVersion;
+import org.gocfl.utils.checksum.ChecksumOutputStream;
+import org.gocfl.utils.checksum.DigestRegistry;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+/**
+ * Integration test verifying multi-hash cryptographic checksum streaming and fixity verification:
+ * <ul>
+ *     <li>Integration between {@code gocfl-utils} ({@link ChecksumOutputStream}) and {@code gocfl-core}</li>
+ *     <li>Simultaneous calculation of primary digest (SHA-512) and fixities (SHA-256, MD5, SHA-1)</li>
+ *     <li>Validation of valid fixity blocks against payload data on disk</li>
+ *     <li>Detection of fixity corruption with specific error reporting</li>
+ * </ul>
+ */
+@DisplayName("Fixity & Multi-Checksum Integration Tests")
+public class FixityAndChecksumIntegrationTest {
+
+    private static final String SAMPLE_PAYLOAD = "The quick brown fox jumps over the lazy dog. Fixity test stream.";
+
+    @Test
+    @DisplayName("Should verify multi-checksum stream calculation directly via gocfl-utils ChecksumOutputStream")
+    public void testChecksumOutputStreamIntegration() throws IOException {
+        List<org.gocfl.utils.checksum.DigestAlgorithm> algorithms = List.of(
+            org.gocfl.utils.checksum.DigestAlgorithm.SHA512,
+            org.gocfl.utils.checksum.DigestAlgorithm.SHA256,
+            org.gocfl.utils.checksum.DigestAlgorithm.MD5,
+            org.gocfl.utils.checksum.DigestAlgorithm.SHA1
+        );
+
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        ChecksumOutputStream cos = new ChecksumOutputStream(algorithms, baos);
+        cos.write(SAMPLE_PAYLOAD.getBytes(StandardCharsets.UTF_8));
+        cos.close();
+        Map<org.gocfl.utils.checksum.DigestAlgorithm, String> digests = cos.getChecksums();
+
+        assertThat(digests).containsKey(org.gocfl.utils.checksum.DigestAlgorithm.SHA512);
+        assertThat(digests).containsKey(org.gocfl.utils.checksum.DigestAlgorithm.SHA256);
+        assertThat(digests).containsKey(org.gocfl.utils.checksum.DigestAlgorithm.MD5);
+        assertThat(digests).containsKey(org.gocfl.utils.checksum.DigestAlgorithm.SHA1);
+
+        // Verify SHA-512 matches gocfl-core DigestAlgorithm computation
+        String coreSha512 = DigestAlgorithm.SHA512.calculateChecksum(SAMPLE_PAYLOAD.getBytes(StandardCharsets.UTF_8));
+        assertThat(digests.get(org.gocfl.utils.checksum.DigestAlgorithm.SHA512)).isEqualToIgnoringCase(coreSha512);
+
+        // Verify SHA-256 matches
+        String coreSha256 = DigestAlgorithm.SHA256.calculateChecksum(SAMPLE_PAYLOAD.getBytes(StandardCharsets.UTF_8));
+        assertThat(digests.get(org.gocfl.utils.checksum.DigestAlgorithm.SHA256)).isEqualToIgnoringCase(coreSha256);
+
+        // Verify MD5 matches
+        String coreMd5 = DigestAlgorithm.MD5.calculateChecksum(SAMPLE_PAYLOAD.getBytes(StandardCharsets.UTF_8));
+        assertThat(digests.get(org.gocfl.utils.checksum.DigestAlgorithm.MD5)).isEqualToIgnoringCase(coreMd5);
+    }
+
+    @Test
+    @DisplayName("Should create object with fixity block and successfully validate fixities against disk")
+    public void testObjectFixityGenerationAndValidation(@TempDir Path tempDir) throws Exception {
+        Path objectDir = tempDir.resolve("fixity-object");
+
+        // 1. Initialize Object
+        OcflObject obj = Ocfl.initObject(objectDir, "urn:example:fixity-obj", OcflVersion.V1_1, DigestAlgorithm.SHA512);
+        Inventory inv = obj.getInventory();
+
+        // 2. Commit Version 1
+        try (VersionWriter writer = obj.startUpdate("Fixity commit", "Curator", "curator@example.org")) {
+            writer.addData(SAMPLE_PAYLOAD, "data/file.txt");
+        }
+
+        // 3. Add Fixities manually into Inventory and re-save
+        byte[] payloadBytes = SAMPLE_PAYLOAD.getBytes(StandardCharsets.UTF_8);
+        String sha256Fixity = DigestAlgorithm.SHA256.calculateChecksum(payloadBytes);
+        String md5Fixity = DigestAlgorithm.MD5.calculateChecksum(payloadBytes);
+        String sha1Fixity = DigestAlgorithm.SHA1.calculateChecksum(payloadBytes);
+
+        Fixity fixity = inv.getFixity();
+        if (fixity == null) {
+            fixity = Fixity.create(OcflVersion.V1_1);
+            inv.setFixity(fixity);
+        }
+
+        fixity.addFile("v1/content/data/file.txt", DigestAlgorithm.SHA256, sha256Fixity);
+        fixity.addFile("v1/content/data/file.txt", DigestAlgorithm.MD5, md5Fixity);
+        fixity.addFile("v1/content/data/file.txt", DigestAlgorithm.SHA1, sha1Fixity);
+
+        // Write updated inventory and sidecar
+        ExtensionFileSystem fs = ExtensionFileSystem.of(objectDir);
+        inv.writeSidecar(fs);
+        inv.write(fs);
+
+        // 4. Validate Object with Fixities
+        ValidationStatus status = Ocfl.validateObject(objectDir);
+        assertThat(status.isValid()).isTrue();
+        assertThat(status.getErrors()).isEmpty();
+
+        // 5. Test Fixity Corruption Detection
+        // Replace with corrupted MD5 fixity hash in inventory
+        Fixity corruptedFixity = Fixity.create(OcflVersion.V1_1);
+        corruptedFixity.addFile("v1/content/data/file.txt", DigestAlgorithm.MD5, "00000000000000000000000000000000");
+        inv.setFixity(corruptedFixity);
+        inv.write(fs);
+
+        ValidationStatus corruptStatus = Ocfl.validateObject(objectDir);
+        assertThat(corruptStatus.isValid()).isFalse();
+        assertThat(corruptStatus.getErrors()).anyMatch(err -> err.getCode() == ErrorCode.E056);
+    }
+}
