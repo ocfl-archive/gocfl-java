@@ -32,10 +32,9 @@ public class VersionNumberTest {
         @DisplayName("Should correctly parse valid version number formats")
         public void testParseValid(String text, int expectedNumber, int expectedPadding, boolean isPadded) {
             VersionNumber vn = VersionNumber.from(text);
-            assertThat(vn.getNumber()).isEqualTo(expectedNumber);
-            assertThat(vn.intValue()).isEqualTo(expectedNumber);
-            assertThat(vn.getPaddingLength()).isEqualTo(expectedPadding);
-            assertThat(vn.isZeroPadded()).isEqualTo(isPadded);
+            assertThat(vn.number()).isEqualTo(expectedNumber);
+            assertThat(vn.paddingLength()).isEqualTo(expectedPadding);
+            assertThat(vn.isPadded()).isEqualTo(isPadded);
             assertThat(vn.text()).isEqualTo(text);
             assertThat(vn.toString()).isEqualTo(text);
         }
@@ -45,11 +44,11 @@ public class VersionNumberTest {
         public void testFactoryCreation() {
             VersionNumber v1 = VersionNumber.of(1);
             assertThat(v1.text()).isEqualTo("v1");
-            assertThat(v1.getPaddingLength()).isEqualTo(-1);
+            assertThat(v1.paddingLength()).isEqualTo(-1);
 
             VersionNumber v001 = VersionNumber.of(1, 2);
             assertThat(v001.text()).isEqualTo("v001");
-            assertThat(v001.getPaddingLength()).isEqualTo(2);
+            assertThat(v001.paddingLength()).isEqualTo(2);
 
             VersionNumber latest = VersionNumber.ofLatest();
             assertThat(latest.isLatest()).isTrue();
@@ -73,17 +72,17 @@ public class VersionNumberTest {
         @DisplayName("Should generate correct next sequential version preserving padding")
         public void testNextVersion() {
             VersionNumber v1 = VersionNumber.of(1);
-            VersionNumber v2 = v1.nextVersion();
+            VersionNumber v2 = v1.next();
             assertThat(v2.text()).isEqualTo("v2");
-            assertThat(v2.getNumber()).isEqualTo(2);
+            assertThat(v2.number()).isEqualTo(2);
 
             VersionNumber v001 = VersionNumber.from("v001");
-            VersionNumber v002 = v001.nextVersion();
+            VersionNumber v002 = v001.next();
             assertThat(v002.text()).isEqualTo("v002");
-            assertThat(v002.getNumber()).isEqualTo(2);
-            assertThat(v002.getPaddingLength()).isEqualTo(2);
+            assertThat(v002.number()).isEqualTo(2);
+            assertThat(v002.paddingLength()).isEqualTo(2);
 
-            VersionNumber nextCustom = v1.nextVersion(3);
+            VersionNumber nextCustom = v1.next(3);
             assertThat(nextCustom.text()).isEqualTo("v0002");
         }
 

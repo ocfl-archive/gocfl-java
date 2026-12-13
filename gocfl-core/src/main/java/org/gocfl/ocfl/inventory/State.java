@@ -96,16 +96,6 @@ public interface State extends Serializable {
     String getDigest(String stateFilename);
 
     /**
-     * Returns an {@link java.util.Optional} containing the digest for the logical file path.
-     *
-     * @param stateFilename logical file path
-     * @return optional digest string
-     */
-    default java.util.Optional<String> getFileChecksum(String stateFilename) {
-        return java.util.Optional.ofNullable(getDigest(stateFilename));
-    }
-
-    /**
      * Returns all logical paths mapped to the specified content digest.
      *
      * @param digest content digest

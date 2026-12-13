@@ -129,7 +129,7 @@ public class OcflTest {
                 assertThat(loadedObj).isNotNull();
                 assertThat(loadedObj.getInventory()).isNotNull();
                 assertThat(loadedObj.getInventory().getId()).isEqualTo("urn:example:doc001");
-                assertThat(loadedObj.getInventory().getHead().getNumber()).isEqualTo(1);
+                assertThat(loadedObj.getInventory().getHead().number()).isEqualTo(1);
 
                 // 4. Validate Object
                 ValidationStatus status = Ocfl.validateObject(objFS, null, OcflLogger.nop());

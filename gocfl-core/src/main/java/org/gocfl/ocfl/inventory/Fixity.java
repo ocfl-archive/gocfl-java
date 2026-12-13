@@ -71,16 +71,6 @@ public interface Fixity extends Serializable {
     Map<DigestAlgorithm, String> getDigests(String manifestFilename);
 
     /**
-     * Alias for {@link #getDigests(String)}.
-     *
-     * @param manifestFilename physical storage path
-     * @return map of algorithm to digest
-     */
-    default Map<DigestAlgorithm, String> getChecksums(String manifestFilename) {
-        return getDigests(manifestFilename);
-    }
-
-    /**
      * Returns the auxiliary checksum for a physical file under a specific algorithm.
      *
      * @param algorithm digest algorithm
@@ -167,6 +157,16 @@ public interface Fixity extends Serializable {
      */
     static Fixity create() {
         return new FixityV11();
+    }
+
+    /**
+     * Creates a new empty fixity block for the given OCFL specification version.
+     *
+     * @param version target OCFL version
+     * @return a new fixity block
+     */
+    static Fixity create(org.gocfl.ocfl.version.OcflVersion version) {
+        return InventoryFactory.forVersion(version).newFixity();
     }
 
     /**

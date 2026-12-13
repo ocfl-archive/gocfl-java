@@ -52,7 +52,6 @@ public class OcflFactoryTest {
             FactoryObject factory = OcflFactory.createObjectFactory();
             assertThat(factory).isInstanceOf(FactoryObjectV11.class);
             assertThat(factory.getVersion()).isEqualTo(OcflVersion.V1_1);
-            assertThat(factory.getOcflVersion()).isEqualTo(OcflVersion.V1_1);
             assertThat(factory.getSpec()).isEqualTo(InventorySpec.SPEC_1_1);
             assertThat(factory.getExtensionFactory()).isNotNull();
             assertThat(factory.getLogger()).isNotNull();

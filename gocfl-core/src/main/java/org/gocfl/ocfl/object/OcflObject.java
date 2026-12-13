@@ -62,6 +62,19 @@ public interface OcflObject extends Closeable {
     VersionWriter startUpdate(String message, String userName, String userAddress, boolean echo) throws IOException;
 
     /**
+     * Begins a new version update session with echo disabled.
+     *
+     * @param message     commit message for the new version
+     * @param userName    committer name
+     * @param userAddress committer email / address
+     * @return a {@link VersionWriter} for staging files and finalizing the version
+     * @throws IOException if update cannot be started
+     */
+    default VersionWriter startUpdate(String message, String userName, String userAddress) throws IOException {
+        return startUpdate(message, userName, userAddress, false);
+    }
+
+    /**
      * Sets the inventory for this object.
      *
      * @param inventory inventory
@@ -180,16 +193,7 @@ public interface OcflObject extends Closeable {
      *
      * @return OCFL version
      */
-    OcflVersion getOcflVersion();
-
-    /**
-     * Returns the OCFL specification version of this object (alias for {@link #getOcflVersion()}).
-     *
-     * @return OCFL version
-     */
-    default OcflVersion getVersion() {
-        return getOcflVersion();
-    }
+    OcflVersion getVersion();
 
     /**
      * Checks if the object has been modified.

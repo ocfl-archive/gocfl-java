@@ -36,11 +36,6 @@ public enum OcflVersion implements Comparable<OcflVersion> {
      */
     V2_0("2.0", 2.0, null);
 
-    // Aliases for Go gocfl compatibility
-    public static final OcflVersion V10 = V1_0;
-    public static final OcflVersion V11 = V1_1;
-    public static final OcflVersion V20 = V2_0;
-
     /**
      * Default OCFL version used when no version is specified.
      */
@@ -73,9 +68,6 @@ public enum OcflVersion implements Comparable<OcflVersion> {
      */
     public static final Pattern OCFL_OBJECT_VERSION_NAMASTE_PATTERN =
             Pattern.compile("^0=ocfl_object_([0-9]+\\.[0-9]+)$");
-
-    public static final Pattern STORAGE_ROOT_NAMASTE_PATTERN = OCFL_STORAGE_ROOT_VERSION_NAMASTE_PATTERN;
-    public static final Pattern OBJECT_ROOT_NAMASTE_PATTERN = OCFL_OBJECT_VERSION_NAMASTE_PATTERN;
 
     /**
      * Full markdown text of the OCFL 1.0 specification.
@@ -125,15 +117,6 @@ public enum OcflVersion implements Comparable<OcflVersion> {
         return version;
     }
 
-    /**
-     * Alias for {@link #getVersion()}.
-     *
-     * @return the version string
-     */
-    public String getVersionString() {
-        return version;
-    }
-
     public String getStorageRootNamasteContent() {
         return "ocfl_" + version;
     }
@@ -143,29 +126,11 @@ public enum OcflVersion implements Comparable<OcflVersion> {
     }
 
     /**
-     * Alias for {@link #getVersion()}.
-     *
-     * @return the version string
-     */
-    public String version() {
-        return version;
-    }
-
-    /**
      * Returns the float representation of the version for numerical comparisons.
      *
      * @return version as double
      */
     public double getFloatVersion() {
-        return floatVersion;
-    }
-
-    /**
-     * Alias for {@link #getFloatVersion()}.
-     *
-     * @return version as double
-     */
-    public double floatValue() {
         return floatVersion;
     }
 
@@ -199,22 +164,13 @@ public enum OcflVersion implements Comparable<OcflVersion> {
     }
 
     /**
-     * Alias for {@link #getSpec()}.
-     *
-     * @return optional specification markdown content
-     */
-    public Optional<String> spec() {
-        return getSpec();
-    }
-
-    /**
      * Checks if this version is less than another version.
      *
      * @param other the version to compare to
      * @return {@code true} if this version is strictly less than {@code other}
      */
     public boolean isLessThan(OcflVersion other) {
-        return less(this, other);
+        return other != null && this.floatVersion < other.floatVersion;
     }
 
     /**
@@ -224,7 +180,7 @@ public enum OcflVersion implements Comparable<OcflVersion> {
      * @return {@code true} if this version is strictly greater than {@code other}
      */
     public boolean isGreaterThan(OcflVersion other) {
-        return other != null && less(other, this);
+        return other != null && this.floatVersion > other.floatVersion;
     }
 
     /**
@@ -263,26 +219,6 @@ public enum OcflVersion implements Comparable<OcflVersion> {
      */
     public static boolean isValidVersion(String versionStr) {
         return find(versionStr).map(OcflVersion::isValidVersion).orElse(false);
-    }
-
-    /**
-     * Compares two OCFL versions and returns {@code true} if {@code ver} is less than {@code ver2}.
-     * Returns {@code false} if either version is null or invalid.
-     *
-     * @param ver  first version
-     * @param ver2 second version
-     * @return {@code true} if {@code ver} is less than {@code ver2}
-     */
-    public static boolean less(OcflVersion ver, OcflVersion ver2) {
-        if (!isValidVersion(ver) || !isValidVersion(ver2)) {
-            return false;
-        }
-        Double f1 = FLOAT_VERSIONS.get(ver);
-        Double f2 = FLOAT_VERSIONS.get(ver2);
-        if (f1 == null || f2 == null) {
-            return false;
-        }
-        return f1 < f2;
     }
 
     /**

@@ -133,9 +133,9 @@ public class Slf4jOcflLogger implements OcflLogger {
         validationStatus.add(error);
 
         LoggingEventBuilder builder = error.isWarning() ? baseLogger.atWarn() : baseLogger.atError();
-        builder.addKeyValue("ocflVersion", version.getVersionString())
-               .addKeyValue("validationErrorCode", error.getCode().getCode())
-               .addKeyValue("validationErrorDescription", error.getDescription());
+        builder.addKeyValue("ocflVersion", version.getVersion())
+                .addKeyValue("validationErrorCode", error.getCode().getCode())
+                .addKeyValue("validationErrorDescription", error.getDescription());
 
         if (!error.getContext().isEmpty()) {
             builder.addKeyValue("validationErrorContext", error.getContext());

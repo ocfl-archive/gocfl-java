@@ -33,16 +33,6 @@ public interface FactoryObject extends ObjectFactory, InventoryFactory {
     OcflVersion getVersion();
 
     /**
-     * Returns the OCFL specification version associated with this factory (alias for {@link #getVersion()}).
-     *
-     * @return OCFL version
-     */
-    @Override
-    default OcflVersion getOcflVersion() {
-        return getVersion();
-    }
-
-    /**
      * Returns the {@link InventorySpec} definition matching the factory's OCFL version.
      *
      * @return inventory specification

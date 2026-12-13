@@ -82,16 +82,6 @@ public interface Inventory extends Serializable {
     Inventory withId(String id);
 
     /**
-     * Alias for {@link #withId(String)} for Go {@code gocfl} naming compatibility.
-     *
-     * @param id the unique object identifier
-     * @return this inventory instance for method chaining
-     */
-    default Inventory withID(String id) {
-        return withId(id);
-    }
-
-    /**
      * Returns the raw specification type URI (e.g. {@code "https://ocfl.io/1.1/spec/#inventory"}).
      *
      * @return the specification type URI string
@@ -119,7 +109,7 @@ public interface Inventory extends Serializable {
      * @return the OCFL specification version
      */
     @com.fasterxml.jackson.annotation.JsonIgnore
-    OcflVersion getOcflVersion();
+    OcflVersion getVersion();
 
     /**
      * Returns the primary cryptographic digest algorithm used for the manifest and state mappings.
@@ -554,6 +544,34 @@ public interface Inventory extends Serializable {
      * @throws Exception if writing fails
      */
     void writeSidecar(Path targetDirectory) throws Exception;
+
+    /**
+     * Writes both inventory.json and its sidecar file into the given virtual filesystem.
+     *
+     * @param fsys target virtual filesystem
+     * @throws Exception if writing fails
+     */
+    default void write(org.gocfl.ocfl.extension.io.ExtensionFileSystem fsys) throws Exception {
+        if (fsys != null) {
+            fsys.writeString("inventory.json", asJson());
+            writeSidecar(fsys);
+        }
+    }
+
+    /**
+     * Writes the inventory sidecar file into the given virtual filesystem.
+     *
+     * @param fsys target virtual filesystem
+     * @throws Exception if writing fails
+     */
+    default void writeSidecar(org.gocfl.ocfl.extension.io.ExtensionFileSystem fsys) throws Exception {
+        if (fsys != null) {
+            DigestAlgorithm alg = getDigestAlgorithm();
+            String digest = calculateSidecarDigest(alg);
+            String sidecarFilename = "inventory.json." + (alg != null ? alg.getIdentifier() : "sha512");
+            fsys.writeString(sidecarFilename, digest + "\tinventory.json\n");
+        }
+    }
 
     /**
      * Performs comprehensive validation of this inventory document against the OCFL specification rules.

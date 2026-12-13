@@ -218,15 +218,6 @@ public interface StorageRoot extends Closeable {
     OcflVersion getVersion();
 
     /**
-     * Alias for {@link #getVersion()}.
-     *
-     * @return OCFL version
-     */
-    default OcflVersion getOcflVersion() {
-        return getVersion();
-    }
-
-    /**
      * Writes statistical information about the storage root to the given writer.
      *
      * @param writer   destination writer

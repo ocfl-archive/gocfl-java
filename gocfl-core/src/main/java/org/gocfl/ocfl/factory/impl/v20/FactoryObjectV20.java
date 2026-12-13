@@ -16,7 +16,7 @@ public class FactoryObjectV20 extends AbstractFactoryObject {
      * Constructs a default {@code FactoryObjectV20} with standard extension factory and no-op logger.
      */
     public FactoryObjectV20() {
-        this(ExtensionFactory.getDefault(), OcflLogger.nop());
+        this(ExtensionFactory.create(), OcflLogger.nop());
     }
 
     /**

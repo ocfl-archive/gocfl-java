@@ -112,7 +112,7 @@ public abstract class AbstractVersions implements Versions {
             nextVn = VersionNumber.V1;
         } else {
             VersionNumber latest = versionMap.lastKey();
-            nextVn = latest.nextVersion();
+            nextVn = latest.next();
             prevVersion = versionMap.get(latest);
         }
 
@@ -216,7 +216,7 @@ public abstract class AbstractVersions implements Versions {
             status.add(ErrorCode.E009, "First version in inventory must be version 1, but found: " + first.text());
         }
 
-        int padding = first.padding();
+        int padding = first.paddingLength();
         long expectedNumber = 1;
 
         for (Map.Entry<VersionNumber, Version> entry : versionMap.entrySet()) {
@@ -229,8 +229,8 @@ public abstract class AbstractVersions implements Versions {
             }
 
             // Consistent padding check
-            if (vn.padding() != padding) {
-                status.add(ErrorCode.E011, "Inconsistent version padding in versions block: expected padding " + padding + ", found " + vn.padding() + " for " + vn.text());
+            if (vn.paddingLength() != padding) {
+                status.add(ErrorCode.E011, "Inconsistent version padding in versions block: expected padding " + padding + ", found " + vn.paddingLength() + " for " + vn.text());
             }
 
             v.validate(vn, status);

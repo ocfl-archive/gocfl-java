@@ -44,7 +44,8 @@ public interface Extension extends AutoCloseable {
      * @param params key-value parameter map
      * @throws IllegalArgumentException or IOException if parameter validation fails
      */
-    void setParams(Map<String, String> params);
+    default void setParams(Map<String, String> params) {
+    }
 
     /**
      * Persists the extension's configuration to the provided virtual file system.

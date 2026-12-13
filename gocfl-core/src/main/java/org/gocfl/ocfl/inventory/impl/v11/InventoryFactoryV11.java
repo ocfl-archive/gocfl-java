@@ -13,7 +13,7 @@ public class InventoryFactoryV11 implements InventoryFactory {
     public static final InventoryFactoryV11 INSTANCE = new InventoryFactoryV11();
 
     @Override
-    public OcflVersion getOcflVersion() {
+    public OcflVersion getVersion() {
         return OcflVersion.V1_1;
     }
 

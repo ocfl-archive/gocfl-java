@@ -44,12 +44,12 @@ public class VersionsTest {
             assertThat(versions.getLatestVersionNumber()).isEqualTo(vn2);
 
             // v2 should inherit doc.txt from v1
-            assertThat(versions.getVersion(vn2).getState().getFileChecksum("doc.txt")).contains("digest_v1");
+            assertThat(versions.getVersion(vn2).getState().getDigest("doc.txt")).isEqualTo("digest_v1");
 
             // Update in v2
             versions.addFile("doc.txt", "digest_v2");
-            assertThat(versions.getVersion(vn1).getState().getFileChecksum("doc.txt")).contains("digest_v1");
-            assertThat(versions.getVersion(vn2).getState().getFileChecksum("doc.txt")).contains("digest_v2");
+            assertThat(versions.getVersion(vn1).getState().getDigest("doc.txt")).isEqualTo("digest_v1");
+            assertThat(versions.getVersion(vn2).getState().getDigest("doc.txt")).isEqualTo("digest_v2");
         }
     }
 

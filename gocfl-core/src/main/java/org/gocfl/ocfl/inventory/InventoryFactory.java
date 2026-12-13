@@ -24,7 +24,7 @@ public interface InventoryFactory {
      *
      * @return the OCFL version
      */
-    OcflVersion getOcflVersion();
+    OcflVersion getVersion();
 
     /**
      * Creates a new empty {@link Inventory} instance for the target OCFL version.

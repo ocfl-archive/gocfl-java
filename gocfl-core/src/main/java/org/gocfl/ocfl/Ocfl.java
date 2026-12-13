@@ -407,6 +407,21 @@ public final class Ocfl {
     }
 
     /**
+     * Initializes a new OCFL Storage Root in a virtual filesystem with basic parameters.
+     *
+     * @param fsys    virtual filesystem where the storage root will be created
+     * @param version OCFL specification version (falls back to DEFAULT if null)
+     * @param digest  primary digest algorithm (falls back to SHA512 if null)
+     * @return initialized {@link StorageRoot}
+     * @throws IOException if initialization fails
+     */
+    public static StorageRoot initStorageRoot(ExtensionFileSystem fsys,
+                                             OcflVersion version,
+                                             DigestAlgorithm digest) throws IOException {
+        return initStorageRoot(fsys, version, digest, null, null, OcflLogger.nop());
+    }
+
+    /**
      * Initializes a new OCFL Storage Root with extension configuration and logger.
      *
      * @param rootPath          directory path
@@ -517,6 +532,23 @@ public final class Ocfl {
     }
 
     /**
+     * Initializes a new OCFL Object with explicit identifier and specification version.
+     *
+     * @param objectPath directory path
+     * @param id         unique persistent identifier
+     * @param version    OCFL specification version
+     * @param digest     primary digest algorithm
+     * @return initialized {@link OcflObject}
+     * @throws IOException if initialization fails
+     */
+    public static OcflObject initObject(Path objectPath,
+                                        String id,
+                                        OcflVersion version,
+                                        DigestAlgorithm digest) throws IOException {
+        return initObject(objectPath, version, id, digest, null, null, OcflLogger.nop());
+    }
+
+    /**
      * Initializes a new OCFL Object with extension parameters and logging.
      *
      * @param objectPath          directory path
@@ -539,6 +571,55 @@ public final class Ocfl {
         Objects.requireNonNull(objectPath, "objectPath must not be null");
         ExtensionFileSystem fs = ExtensionFileSystem.of(objectPath);
         return initObject(fs, version, id, digest, extensionParams, extensionConfigFS, logger);
+    }
+
+    /**
+     * Initializes a new OCFL Object in a virtual filesystem with basic parameters.
+     *
+     * @param fsys    virtual filesystem where the object will be created
+     * @param version OCFL specification version (falls back to DEFAULT if null)
+     * @param id      unique persistent identifier
+     * @param digest  primary digest algorithm (falls back to SHA512 if null)
+     * @return initialized {@link OcflObject}
+     * @throws IOException if initialization fails
+     */
+    public static OcflObject initObject(ExtensionFileSystem fsys,
+                                        OcflVersion version,
+                                        String id,
+                                        DigestAlgorithm digest) throws IOException {
+        return initObject(fsys, version, id, digest, null, null, OcflLogger.nop());
+    }
+
+    /**
+     * Initializes a new OCFL Object in a virtual filesystem with explicit identifier and specification version.
+     *
+     * @param fsys    virtual filesystem where the object will be created
+     * @param id      unique persistent identifier
+     * @param version OCFL specification version
+     * @param digest  primary digest algorithm
+     * @return initialized {@link OcflObject}
+     * @throws IOException if initialization fails
+     */
+    public static OcflObject initObject(ExtensionFileSystem fsys,
+                                        String id,
+                                        OcflVersion version,
+                                        DigestAlgorithm digest) throws IOException {
+        return initObject(fsys, version, id, digest, null, null, OcflLogger.nop());
+    }
+
+    /**
+     * Initializes a new OCFL Object with default specification version in a virtual filesystem.
+     *
+     * @param fsys   virtual filesystem where the object will be created
+     * @param id     unique persistent identifier
+     * @param digest primary digest algorithm (falls back to SHA512 if null)
+     * @return initialized {@link OcflObject}
+     * @throws IOException if initialization fails
+     */
+    public static OcflObject initObject(ExtensionFileSystem fsys,
+                                        String id,
+                                        DigestAlgorithm digest) throws IOException {
+        return initObject(fsys, OcflVersion.DEFAULT, id, digest, null, null, OcflLogger.nop());
     }
 
     /**
@@ -636,6 +717,17 @@ public final class Ocfl {
         Objects.requireNonNull(objectPath, "objectPath must not be null");
         ExtensionFileSystem fs = ExtensionFileSystem.of(objectPath);
         return validateObject(fs, extensionParams, logger);
+    }
+
+    /**
+     * Validates the OCFL object in the given virtual filesystem.
+     *
+     * @param objectFS virtual filesystem scoped to the object root
+     * @return {@link ValidationStatus} containing any discovered errors and warnings
+     * @throws IOException if reading or validation fails
+     */
+    public static ValidationStatus validateObject(ExtensionFileSystem objectFS) throws IOException {
+        return validateObject(objectFS, null, OcflLogger.nop());
     }
 
     /**
@@ -743,6 +835,45 @@ public final class Ocfl {
     }
 
     /**
+     * Extracts files from an OCFL object virtual filesystem into a destination directory for a specific version.
+     *
+     * @param objectFS virtual filesystem scoped to the OCFL object root
+     * @param destPath path to destination directory
+     * @param version  target version (or null / {@link VersionNumber#LATEST} for head)
+     * @throws IOException if extraction fails
+     */
+    public static void extract(ExtensionFileSystem objectFS, Path destPath, VersionNumber version) throws IOException {
+        try (ExtensionFileSystem destFS = ExtensionFileSystem.of(destPath)) {
+            extract(objectFS, destFS, version, false, "", OcflLogger.nop());
+        }
+    }
+
+    /**
+     * Extracts files from an OCFL object virtual filesystem into a destination directory for the latest version.
+     *
+     * @param objectFS virtual filesystem scoped to the OCFL object root
+     * @param destPath path to destination directory
+     * @throws IOException if extraction fails
+     */
+    public static void extract(ExtensionFileSystem objectFS, Path destPath) throws IOException {
+        extract(objectFS, destPath, VersionNumber.LATEST);
+    }
+
+    /**
+     * Extracts files from an OCFL object virtual filesystem into a destination virtual filesystem.
+     *
+     * @param objectFS virtual filesystem scoped to the OCFL object root
+     * @param destFS   destination virtual filesystem
+     * @param version  target version (or null / {@link VersionNumber#LATEST} for head)
+     * @throws IOException if extraction fails
+     */
+    public static void extract(ExtensionFileSystem objectFS,
+                               ExtensionFileSystem destFS,
+                               VersionNumber version) throws IOException {
+        extract(objectFS, destFS, version, false, "", OcflLogger.nop());
+    }
+
+    /**
      * Extracts files from an OCFL object virtual filesystem into a destination virtual filesystem.
      *
      * @param objectFS     virtual filesystem scoped to the OCFL object root
@@ -805,6 +936,17 @@ public final class Ocfl {
         try (ExtensionFileSystem fs = ExtensionFileSystem.of(objectPath)) {
             return extractMetadata(fs, logger);
         }
+    }
+
+    /**
+     * Extracts metadata from an OCFL object virtual filesystem.
+     *
+     * @param objectFS virtual filesystem scoped to the OCFL object root
+     * @return {@link Metadata}
+     * @throws IOException if metadata extraction fails
+     */
+    public static Metadata extractMetadata(ExtensionFileSystem objectFS) throws IOException {
+        return extractMetadata(objectFS, OcflLogger.nop());
     }
 
     /**

@@ -65,6 +65,7 @@ The core OCFL specification engine and domain models.
 | **`org.gocfl.ocfl.storageroot`** | Storage Root management, root conformance declarations, layout path mapping, and recursive object folder discovery. | [**gocfl-core/docs/storageroot.md**](gocfl-core/docs/storageroot.md) |
 | **`org.gocfl.ocfl.object`** | OCFL Object lifecycle, version mutation (`VersionWriter`), multi-hash streaming with `gocfl-utils`, extraction, and validation. | [**gocfl-core/docs/object.md**](gocfl-core/docs/object.md) |
 | **`org.gocfl.ocfl.factory`** | Unified Factory architecture combining object, inventory, storage root, and extension factories across OCFL specification versions (`1.0`, `1.1`, `2.0`). | [**gocfl-core/docs/factory.md**](gocfl-core/docs/factory.md) |
+| **Integration Tests** | Comprehensive test suites: Multi-version lifecycle, hierarchy discovery, fixity streaming, fault injection, Jimfs virtual FS, and Java 21 concurrency. | [**gocfl-core/docs/integration_tests.md**](gocfl-core/docs/integration_tests.md) |
 
 ### `gocfl-utils`
 High-throughput concurrent streaming and cryptographic checksum utilities.

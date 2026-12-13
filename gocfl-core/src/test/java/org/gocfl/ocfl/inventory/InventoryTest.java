@@ -68,7 +68,7 @@ public class InventoryTest {
 
             assertThat(inv.getId()).isEqualTo("https://example.org/objects/obj-123");
             assertThat(inv.getType()).isEqualTo("https://ocfl.io/1.1/spec/#inventory");
-            assertThat(inv.getOcflVersion()).isEqualTo(OcflVersion.V1_1);
+            assertThat(inv.getVersion()).isEqualTo(OcflVersion.V1_1);
             assertThat(inv.getDigestAlgorithm()).isEqualTo(DigestAlgorithm.SHA512);
             assertThat(inv.getHead()).isEqualTo(VersionNumber.V1);
             assertThat(inv.getContentDirectory()).isEqualTo("content");
@@ -96,8 +96,8 @@ public class InventoryTest {
                     Map.of(DigestAlgorithm.SHA512, digest)
             );
 
-            assertThat(inv.getManifest().containsFile("v1/content/sub/test.txt")).isTrue();
-            assertThat(inv.getVersions().getVersion(VersionNumber.V1).getState().getFileChecksum("sub/test.txt")).contains(digest);
+            assertThat(inv.getManifest().hasFile("v1/content/sub/test.txt")).isTrue();
+            assertThat(inv.getVersions().getVersion(VersionNumber.V1).getState().getDigest("sub/test.txt")).isEqualTo(digest);
 
             ValidationStatus status = inv.validate();
             assertThat(status.isValid()).isTrue();
@@ -121,7 +121,7 @@ public class InventoryTest {
             );
 
             assertThat(inv.getManifest().getFiles(digest1)).containsExactly("v1/content/test.file1", "v1/content/add.file1");
-            assertThat(inv.getVersions().getVersion(VersionNumber.V1).getState().getFileChecksum("add.file1")).contains(digest1);
+            assertThat(inv.getVersions().getVersion(VersionNumber.V1).getState().getDigest("add.file1")).isEqualTo(digest1);
         }
 
         @Test
@@ -212,7 +212,7 @@ public class InventoryTest {
 
             assertThat(inv).isInstanceOf(InventoryV10.class);
             assertThat(inv.getSpec()).isEqualTo(InventorySpec.SPEC_1_0);
-            assertThat(inv.getOcflVersion()).isEqualTo(OcflVersion.V1_0);
+            assertThat(inv.getVersion()).isEqualTo(OcflVersion.V1_0);
 
             String summary = switch (inv) {
                 case InventoryV10 v10 -> "v1.0:" + v10.getId();
@@ -230,7 +230,7 @@ public class InventoryTest {
 
             assertThat(inv).isInstanceOf(InventoryV11.class);
             assertThat(inv.getSpec()).isEqualTo(InventorySpec.SPEC_1_1);
-            assertThat(inv.getOcflVersion()).isEqualTo(OcflVersion.V1_1);
+            assertThat(inv.getVersion()).isEqualTo(OcflVersion.V1_1);
         }
 
         @Test
@@ -241,7 +241,7 @@ public class InventoryTest {
 
             assertThat(inv).isInstanceOf(InventoryV20.class);
             assertThat(inv.getSpec()).isEqualTo(InventorySpec.SPEC_2_0);
-            assertThat(inv.getOcflVersion()).isEqualTo(OcflVersion.V2_0);
+            assertThat(inv.getVersion()).isEqualTo(OcflVersion.V2_0);
         }
 
         @Test
@@ -260,7 +260,7 @@ public class InventoryTest {
         @DisplayName("Should instantiate components via InventoryFactory")
         public void testInventoryFactory() {
             InventoryFactory factory = Inventory.factory(OcflVersion.V1_1);
-            assertThat(factory.getOcflVersion()).isEqualTo(OcflVersion.V1_1);
+            assertThat(factory.getVersion()).isEqualTo(OcflVersion.V1_1);
 
             Inventory inv = factory.newInventory("urn:test", DigestAlgorithm.SHA512);
             assertThat(inv).isInstanceOf(InventoryV11.class);

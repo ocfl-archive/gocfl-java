@@ -83,7 +83,7 @@ public class DefaultObjectInitializer implements Initializer {
             }
         }
 
-        OcflVersion version = object.getOcflVersion();
+        OcflVersion version = object.getVersion();
         if (version == null) {
             version = OcflVersion.DEFAULT;
         }

@@ -186,7 +186,7 @@ public abstract class AbstractOcflObject implements OcflObject {
     }
 
     @Override
-    public OcflVersion getOcflVersion() {
+    public OcflVersion getVersion() {
         return version;
     }
 

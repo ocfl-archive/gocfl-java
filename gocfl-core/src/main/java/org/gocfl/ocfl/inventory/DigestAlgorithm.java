@@ -135,16 +135,6 @@ public enum DigestAlgorithm {
     }
 
     /**
-     * Alias for {@link #calculateChecksum(byte[])}.
-     *
-     * @param data byte array to hash
-     * @return lowercase hex-encoded digest string
-     */
-    public String calculateDigest(byte[] data) {
-        return calculateChecksum(data);
-    }
-
-    /**
      * Checks if this algorithm is an OCFL standard primary algorithm (SHA-512 or SHA-256).
      *
      * @return {@code true} if SHA-512 or SHA-256

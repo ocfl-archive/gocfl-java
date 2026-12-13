@@ -245,7 +245,7 @@ public abstract class AbstractStorageRoot implements StorageRoot {
     @Override
     public void check() throws IOException {
         checkDirectory();
-        logger.info("StorageRoot with version '%s' verified", version.getVersionString());
+        logger.info("StorageRoot with version '%s' verified", version.getVersion());
     }
 
     @Override
@@ -256,7 +256,7 @@ public abstract class AbstractStorageRoot implements StorageRoot {
 
         for (String entry : entries) {
             if (!fs.isDirectory(entry)) {
-                Matcher matcher = OcflVersion.STORAGE_ROOT_NAMASTE_PATTERN.matcher(entry);
+                Matcher matcher = OcflVersion.OCFL_STORAGE_ROOT_VERSION_NAMASTE_PATTERN.matcher(entry);
                 if (matcher.matches()) {
                     String verStr = matcher.group(1);
                     OcflVersion parsed = OcflVersion.find(verStr).orElse(null);
@@ -298,7 +298,7 @@ public abstract class AbstractStorageRoot implements StorageRoot {
             statInfo = Collections.emptyList();
         }
         writer.write("Storage Root\n");
-        writer.write(String.format("OCFL Version: %s\n", getVersion().getVersionString()));
+        writer.write(String.format("OCFL Version: %s\n", getVersion().getVersion()));
 
         if (statInfo.isEmpty() || statInfo.contains(StatInfo.EXTENSION_CONFIGS) || statInfo.contains(StatInfo.EXTENSION)) {
             if (extensionManager != null) {

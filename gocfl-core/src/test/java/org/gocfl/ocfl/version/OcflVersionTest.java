@@ -36,11 +36,8 @@ public class OcflVersionTest {
         }
 
         @Test
-        @DisplayName("Should match Go-compatible aliases")
-        void testAliases() {
-            assertThat(OcflVersion.V10).isSameAs(OcflVersion.V1_0);
-            assertThat(OcflVersion.V11).isSameAs(OcflVersion.V1_1);
-            assertThat(OcflVersion.V20).isSameAs(OcflVersion.V2_0);
+        @DisplayName("Should have correct default version")
+        void testDefaultVersion() {
             assertThat(OcflVersion.DEFAULT).isSameAs(OcflVersion.V1_1);
         }
 
@@ -93,22 +90,6 @@ public class OcflVersionTest {
     @Nested
     @DisplayName("Comparison")
     public class ComparisonTests {
-
-        @Test
-        @DisplayName("Should compare versions using static less method")
-        void testStaticLess() {
-            assertThat(OcflVersion.less(OcflVersion.V1_0, OcflVersion.V1_1)).isTrue();
-            assertThat(OcflVersion.less(OcflVersion.V1_1, OcflVersion.V2_0)).isTrue();
-            assertThat(OcflVersion.less(OcflVersion.V1_0, OcflVersion.V2_0)).isTrue();
-
-            assertThat(OcflVersion.less(OcflVersion.V1_1, OcflVersion.V1_0)).isFalse();
-            assertThat(OcflVersion.less(OcflVersion.V2_0, OcflVersion.V1_1)).isFalse();
-            assertThat(OcflVersion.less(OcflVersion.V1_1, OcflVersion.V1_1)).isFalse();
-
-            assertThat(OcflVersion.less(null, OcflVersion.V1_1)).isFalse();
-            assertThat(OcflVersion.less(OcflVersion.V1_1, null)).isFalse();
-            assertThat(OcflVersion.less(null, null)).isFalse();
-        }
 
         @Test
         @DisplayName("Should compare versions using instance methods")

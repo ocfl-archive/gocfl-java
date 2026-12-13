@@ -46,7 +46,7 @@ public class StorageRootInitExample {
 
             System.out.println("OCFL Storage Root successfully initialized.");
             System.out.println("  Location    : " + (storageRoot.getReadFS() != null ? storageRoot.getReadFS().getRootPath() : storageRootPath));
-            System.out.println("  OCFL Version: " + storageRoot.getVersion().getVersionString());
+            System.out.println("  OCFL Version: " + storageRoot.getVersion().getVersion());
             System.out.println("  Conformance : " + storageRoot.getVersion().getStorageRootNamasteFileName());
         } catch (Exception e) {
             System.err.println("Failed to initialize storage root: " + e.getMessage());

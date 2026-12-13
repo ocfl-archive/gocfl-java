@@ -49,3 +49,4 @@ graph TD
 - [Storage Root Management (`docs/storageroot.md`)](docs/storageroot.md)
 - [Object Lifecycle & VersionWriter (`docs/object.md`)](docs/object.md)
 - [Unified Factory (`docs/factory.md`)](docs/factory.md)
+- [Integration Test Suites & Architecture (`docs/integration_tests.md`)](docs/integration_tests.md)

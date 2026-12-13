@@ -162,24 +162,6 @@ public final class VersionNumber implements Comparable<VersionNumber>, Serializa
     }
 
     /**
-     * Alias for {@link #number()}.
-     *
-     * @return integer version number
-     */
-    public int getNumber() {
-        return number;
-    }
-
-    /**
-     * Alias for {@link #number()}.
-     *
-     * @return integer version number
-     */
-    public int intValue() {
-        return number;
-    }
-
-    /**
      * Checks if this version number is valid (positive integer &gt;= 1).
      *
      * @return {@code true} if valid positive version number
@@ -199,15 +181,6 @@ public final class VersionNumber implements Comparable<VersionNumber>, Serializa
     }
 
     /**
-     * Alias for {@link #text()}.
-     *
-     * @return version string
-     */
-    public String getText() {
-        return text;
-    }
-
-    /**
      * Checks if this version number is zero-padded.
      *
      * @return {@code true} if zero-padded
@@ -217,47 +190,11 @@ public final class VersionNumber implements Comparable<VersionNumber>, Serializa
     }
 
     /**
-     * Alias for {@link #isPadded()}.
-     *
-     * @return {@code true} if zero-padded
-     */
-    public boolean isZeroPadded() {
-        return isPadded();
-    }
-
-    /**
      * Returns the padding length of this version number, or {@code -1} if unpadded.
      *
      * @return padding length
      */
     public int paddingLength() {
-        return paddingLength;
-    }
-
-    /**
-     * Alias for {@link #paddingLength()}.
-     *
-     * @return padding length
-     */
-    public int padding() {
-        return paddingLength;
-    }
-
-    /**
-     * Alias for {@link #paddingLength()}.
-     *
-     * @return padding length
-     */
-    public int getPadding() {
-        return paddingLength;
-    }
-
-    /**
-     * Alias for {@link #paddingLength()}.
-     *
-     * @return padding length
-     */
-    public int getPaddingLength() {
         return paddingLength;
     }
 
@@ -286,23 +223,14 @@ public final class VersionNumber implements Comparable<VersionNumber>, Serializa
     }
 
     /**
-     * Alias for {@link #next()}.
-     *
-     * @return the next VersionNumber
-     */
-    public VersionNumber nextVersion() {
-        return next();
-    }
-
-    /**
      * Returns the next sequential version number with the specified zero padding length.
      *
      * @param padding length of zero padding (e.g. 3 for {@code "v0002"}), or &lt;= 0 for unpadded
      * @return the next VersionNumber with specified padding
      */
-    public VersionNumber nextVersion(int padding) {
+    public VersionNumber next(int padding) {
         if (isLatest()) {
-            throw new IllegalStateException("Cannot call nextVersion() on 'latest' version number");
+            throw new IllegalStateException("Cannot call next() on 'latest' version number");
         }
         if (padding > 0) {
             return of(number + 1, padding);

@@ -92,16 +92,6 @@ public interface Manifest extends Serializable {
     boolean hasFile(String filename);
 
     /**
-     * Alias for {@link #hasFile(String)}.
-     *
-     * @param filename physical file path
-     * @return {@code true} if present, {@code false} otherwise
-     */
-    default boolean containsFile(String filename) {
-        return hasFile(filename);
-    }
-
-    /**
      * Checks if the given checksum digest exists in this manifest.
      *
      * @param digest content digest
@@ -109,16 +99,6 @@ public interface Manifest extends Serializable {
      */
     default boolean hasChecksum(String digest) {
         return digest != null && getMap().containsKey(digest.trim().toLowerCase());
-    }
-
-    /**
-     * Alias for {@link #hasChecksum(String)}.
-     *
-     * @param digest content digest
-     * @return {@code true} if present, {@code false} otherwise
-     */
-    default boolean containsDigest(String digest) {
-        return hasChecksum(digest);
     }
 
     /**

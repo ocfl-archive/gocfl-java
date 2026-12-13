@@ -82,44 +82,6 @@ public interface ExtensionFileSystem extends AutoCloseable {
     }
 
     /**
-     * Resolves a path string against the root of this virtual filesystem.
-     * Alias for {@link #resolve(String)}.
-     *
-     * @param path path string
-     * @return resolved Path
-     */
-    default Path getPath(String path) {
-        return resolve(path);
-    }
-
-    /**
-     * Resolves path elements against the root of this virtual filesystem.
-     *
-     * @param first first path element
-     * @param more  additional path elements
-     * @return resolved Path
-     */
-    default Path getPath(String first, String... more) {
-        Path p = resolve(first);
-        if (more != null) {
-            for (String m : more) {
-                p = p.resolve(m);
-            }
-        }
-        return p.normalize();
-    }
-
-    /**
-     * Alias for {@link #resolve(String)}.
-     *
-     * @param relativePath relative path string
-     * @return resolved Path
-     */
-    default Path toPath(String relativePath) {
-        return resolve(relativePath);
-    }
-
-    /**
      * Checks if a file or directory exists at the given relative path.
      *
      * @param path relative path within this file system

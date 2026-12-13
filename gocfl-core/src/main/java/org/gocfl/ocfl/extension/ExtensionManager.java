@@ -26,6 +26,16 @@ public interface ExtensionManager extends Extension {
     void add(Extension extension);
 
     /**
+     * Checks if an extension with the given name is managed.
+     *
+     * @param name extension name
+     * @return {@code true} if present
+     */
+    default boolean hasExtension(String name) {
+        return getExtensions().stream().anyMatch(e -> e.getName().equals(name));
+    }
+
+    /**
      * Organizes and finalizes all registered extensions according to configured sort and exclusion rules.
      */
     void finalizeManager();

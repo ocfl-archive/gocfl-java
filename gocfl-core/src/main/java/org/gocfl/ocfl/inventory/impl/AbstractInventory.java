@@ -116,9 +116,9 @@ public abstract class AbstractInventory implements Inventory {
     }
 
     @Override
-    public OcflVersion getOcflVersion() {
+    public OcflVersion getVersion() {
         InventorySpec spec = getSpec();
-        return spec != null ? spec.getOcflVersion() : OcflVersion.DEFAULT;
+        return spec != null ? spec.getVersion() : OcflVersion.DEFAULT;
     }
 
     @Override
@@ -257,12 +257,12 @@ public abstract class AbstractInventory implements Inventory {
 
     @Override
     public boolean isPadded() {
-        return head != null && head.padding() > 0;
+        return head != null && head.isPadded();
     }
 
     @Override
     public int getPadding() {
-        return head != null ? head.padding() : 0;
+        return head != null ? head.paddingLength() : 0;
     }
 
     @Override
@@ -289,7 +289,7 @@ public abstract class AbstractInventory implements Inventory {
         DigestAlgorithm alg = algorithm != null ? algorithm : getDigestAlgorithm();
         String json = asJson();
         byte[] bytes = json.getBytes(StandardCharsets.UTF_8);
-        return alg.calculateDigest(bytes);
+        return alg.calculateChecksum(bytes);
     }
 
     @Override

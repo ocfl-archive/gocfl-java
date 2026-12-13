@@ -60,6 +60,49 @@ public interface VersionWriter extends Closeable {
     void addData(byte[] data, String path, boolean checkDuplicate, String area, boolean noExtensionHook, boolean isDir) throws IOException;
 
     /**
+     * Adds string text data as a file with UTF-8 encoding and duplicate detection.
+     *
+     * @param text content string
+     * @param path target virtual file path
+     * @throws IOException if adding fails
+     */
+    default void addData(String text, String path) throws IOException {
+        addData(text.getBytes(java.nio.charset.StandardCharsets.UTF_8), path, true, "", false, false);
+    }
+
+    /**
+     * Adds raw byte data as a file with duplicate detection.
+     *
+     * @param data byte array content
+     * @param path target virtual file path
+     * @throws IOException if adding fails
+     */
+    default void addData(byte[] data, String path) throws IOException {
+        addData(data, path, true, "", false, false);
+    }
+
+    /**
+     * Removes a file from the logical version state.
+     *
+     * @param path logical file path to remove
+     * @throws IOException if deletion fails
+     */
+    default void delete(String path) throws IOException {
+        deleteFile(path, "");
+    }
+
+    /**
+     * Renames / moves a file within the logical version state.
+     *
+     * @param source source logical file path
+     * @param dest   destination logical file path
+     * @throws IOException if renaming fails
+     */
+    default void rename(String source, String dest) throws IOException {
+        renameFile(source, dest, "");
+    }
+
+    /**
      * Streams data from an {@link InputStream} into the version content directory and state.
      *
      * @param input           input stream to read from

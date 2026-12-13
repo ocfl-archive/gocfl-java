@@ -84,7 +84,7 @@ public class OcflObjectTest {
             assertThat(fs.exists("v1/inventory.json.sha512")).isTrue();
             assertThat(fs.exists("inventory.json")).isTrue();
             assertThat(fs.exists("inventory.json.sha512")).isTrue();
-            assertThat(obj.getInventory().getHead().getNumber()).isEqualTo(1);
+            assertThat(obj.getInventory().getHead().number()).isEqualTo(1);
 
             // --- Version 2 ---
             try (VersionWriter vw2 = obj.startUpdate("Second version with rename and delete", "Bob", "bob@example.org", false)) {
@@ -96,7 +96,7 @@ public class OcflObjectTest {
             assertThat(fs.exists("v2/content/new.txt")).isTrue();
             assertThat(fs.exists("v2/inventory.json")).isTrue();
             assertThat(fs.exists("v2/inventory.json.sha512")).isTrue();
-            assertThat(obj.getInventory().getHead().getNumber()).isEqualTo(2);
+            assertThat(obj.getInventory().getHead().number()).isEqualTo(2);
 
             // Check State of v2
             assertThat(obj.getInventory().getVersions().getVersion(VersionNumber.of(2)).getState().hasFile("folder/greeting.txt")).isTrue();
@@ -146,7 +146,7 @@ public class OcflObjectTest {
             objLoad.getLoader().load();
 
             assertThat(objLoad.getId()).isEqualTo("urn:example:extract-test");
-            assertThat(objLoad.getInventory().getHead().getNumber()).isEqualTo(1);
+            assertThat(objLoad.getInventory().getHead().number()).isEqualTo(1);
 
             // Read file directly
             try (InputStream in = objLoad.getExtractor().getFileReader("docs/doc1.txt")) {
@@ -227,9 +227,9 @@ public class OcflObjectTest {
             assertThat(obj11).isInstanceOf(OcflObjectV11.class);
             assertThat(obj20).isInstanceOf(OcflObjectV20.class);
 
-            assertThat(obj10.getOcflVersion()).isEqualTo(OcflVersion.V1_0);
-            assertThat(obj11.getOcflVersion()).isEqualTo(OcflVersion.V1_1);
-            assertThat(obj20.getOcflVersion()).isEqualTo(OcflVersion.V2_0);
+            assertThat(obj10.getVersion()).isEqualTo(OcflVersion.V1_0);
+            assertThat(obj11.getVersion()).isEqualTo(OcflVersion.V1_1);
+            assertThat(obj20.getVersion()).isEqualTo(OcflVersion.V2_0);
         }
 
         @Test

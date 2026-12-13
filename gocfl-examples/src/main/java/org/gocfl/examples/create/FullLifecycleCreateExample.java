@@ -58,7 +58,7 @@ public class FullLifecycleCreateExample {
                 OcflVersion.V1_1,
                 DigestAlgorithm.SHA512
             );
-            System.out.println("  Storage Root initialized: " + storageRoot.getVersion().getVersionString());
+            System.out.println("  Storage Root initialized: " + storageRoot.getVersion().getVersion());
 
             // Step 2: Determine object routing folder
             System.out.println("[Step 2/5] Calculating Object Path within Storage Root...");

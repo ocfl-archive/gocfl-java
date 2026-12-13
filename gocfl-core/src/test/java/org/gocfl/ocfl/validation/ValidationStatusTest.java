@@ -43,18 +43,6 @@ public class ValidationStatusTest {
         }
 
         @Test
-        @DisplayName("Should support Status alias subclass and static factory")
-        public void testStatusAlias() {
-            Status status = Status.newStatus();
-            ValidationError warn = new ValidationError(ErrorCode.W001, "warn", "ref", OcflVersion.V1_1);
-            status.add(warn);
-
-            assertThat(status.isValid()).isTrue(); // only warning, still valid
-            assertThat(status.hasWarnings()).isTrue();
-            assertThat(status.hasErrors()).isFalse();
-        }
-
-        @Test
         @DisplayName("Should add collection and merge other status")
         public void testAddAll() {
             ValidationStatus s1 = new ValidationStatus();

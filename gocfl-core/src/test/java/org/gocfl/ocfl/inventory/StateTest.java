@@ -31,7 +31,7 @@ public class StateTest {
             boolean added = state.addFile("folder/doc1.pdf", "abc123digest");
             assertThat(added).isTrue();
             assertThat(state.isEmpty()).isFalse();
-            assertThat(state.getFileChecksum("folder/doc1.pdf")).contains("abc123digest");
+            assertThat(state.getDigest("folder/doc1.pdf")).isEqualTo("abc123digest");
             assertThat(state.getFiles("abc123digest")).containsExactly("folder/doc1.pdf");
 
             // Duplicate add returns false
@@ -45,13 +45,13 @@ public class StateTest {
             // Rename file
             boolean renamed = state.renameFile("folder/doc1.pdf", "archive/doc1.pdf");
             assertThat(renamed).isTrue();
-            assertThat(state.getFileChecksum("folder/doc1.pdf")).isEmpty();
-            assertThat(state.getFileChecksum("archive/doc1.pdf")).contains("abc123digest");
+            assertThat(state.getDigest("folder/doc1.pdf")).isNull();
+            assertThat(state.getDigest("archive/doc1.pdf")).isEqualTo("abc123digest");
 
             // Delete file
             boolean deleted = state.deleteFile("archive/doc1.pdf");
             assertThat(deleted).isTrue();
-            assertThat(state.getFileChecksum("archive/doc1.pdf")).isEmpty();
+            assertThat(state.getDigest("archive/doc1.pdf")).isNull();
             assertThat(state.getFiles("abc123digest")).containsExactly("folder/doc1_copy.pdf");
         }
 
@@ -66,9 +66,9 @@ public class StateTest {
             // Only file1 still exists in data/
             boolean modified = state.echoDelete(List.of("data/file1.txt"), "data/");
             assertThat(modified).isTrue();
-            assertThat(state.getFileChecksum("data/file2.txt")).isEmpty();
-            assertThat(state.getFileChecksum("data/file1.txt")).contains("digest1");
-            assertThat(state.getFileChecksum("other/file3.txt")).contains("digest3");
+            assertThat(state.getDigest("data/file2.txt")).isNull();
+            assertThat(state.getDigest("data/file1.txt")).isEqualTo("digest1");
+            assertThat(state.getDigest("other/file3.txt")).isEqualTo("digest3");
         }
     }
 

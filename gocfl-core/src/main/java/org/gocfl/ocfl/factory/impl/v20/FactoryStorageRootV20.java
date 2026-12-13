@@ -15,7 +15,7 @@ public class FactoryStorageRootV20 extends AbstractFactoryStorageRoot {
      * Constructs a default {@code FactoryStorageRootV20} with standard extension factory and no-op logger.
      */
     public FactoryStorageRootV20() {
-        this(ExtensionFactory.getDefault(), OcflLogger.nop());
+        this(ExtensionFactory.create(), OcflLogger.nop());
     }
 
     /**

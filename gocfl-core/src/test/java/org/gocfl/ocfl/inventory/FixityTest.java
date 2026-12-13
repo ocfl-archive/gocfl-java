@@ -33,7 +33,7 @@ public class FixityTest {
             assertThat(added).isTrue();
             assertThat(fixity.isEmpty()).isFalse();
 
-            Map<DigestAlgorithm, String> checksums = fixity.getChecksums("v1/content/file.txt");
+            Map<DigestAlgorithm, String> checksums = fixity.getDigests("v1/content/file.txt");
             assertThat(checksums)
                     .containsEntry(DigestAlgorithm.SHA256, "sha256hash")
                     .containsEntry(DigestAlgorithm.MD5, "md5hash");

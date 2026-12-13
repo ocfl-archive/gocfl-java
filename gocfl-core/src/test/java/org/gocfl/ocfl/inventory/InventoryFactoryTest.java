@@ -21,12 +21,12 @@ public class InventoryFactoryTest {
         @DisplayName("Should create all OCFL 1.0 components via factory")
         public void testV10Factory() {
             InventoryFactory factory = InventoryFactory.forVersion(OcflVersion.V1_0);
-            assertThat(factory.getOcflVersion()).isEqualTo(OcflVersion.V1_0);
+            assertThat(factory.getVersion()).isEqualTo(OcflVersion.V1_0);
 
             Inventory inv = factory.newInventory("urn:test:obj10", DigestAlgorithm.SHA512);
             assertThat(inv).isInstanceOf(InventoryV10.class);
             assertThat(inv.getSpec()).isEqualTo(InventorySpec.SPEC_1_0);
-            assertThat(inv.getOcflVersion()).isEqualTo(OcflVersion.V1_0);
+            assertThat(inv.getVersion()).isEqualTo(OcflVersion.V1_0);
 
             Versions versions = factory.newVersions();
             assertThat(versions).isInstanceOf(VersionsV10.class);
@@ -57,12 +57,12 @@ public class InventoryFactoryTest {
         @DisplayName("Should create all OCFL 1.1 components via factory")
         public void testV11Factory() {
             InventoryFactory factory = InventoryFactory.forVersion(OcflVersion.V1_1);
-            assertThat(factory.getOcflVersion()).isEqualTo(OcflVersion.V1_1);
+            assertThat(factory.getVersion()).isEqualTo(OcflVersion.V1_1);
 
             Inventory inv = factory.newInventory("urn:test:obj11", DigestAlgorithm.SHA512);
             assertThat(inv).isInstanceOf(InventoryV11.class);
             assertThat(inv.getSpec()).isEqualTo(InventorySpec.SPEC_1_1);
-            assertThat(inv.getOcflVersion()).isEqualTo(OcflVersion.V1_1);
+            assertThat(inv.getVersion()).isEqualTo(OcflVersion.V1_1);
 
             Versions versions = factory.newVersions();
             assertThat(versions).isInstanceOf(VersionsV11.class);
@@ -92,12 +92,12 @@ public class InventoryFactoryTest {
         @DisplayName("Should create all OCFL 2.0 components via factory")
         public void testV20Factory() {
             InventoryFactory factory = InventoryFactory.forVersion(OcflVersion.V2_0);
-            assertThat(factory.getOcflVersion()).isEqualTo(OcflVersion.V2_0);
+            assertThat(factory.getVersion()).isEqualTo(OcflVersion.V2_0);
 
             Inventory inv = factory.newInventory("urn:test:obj20", DigestAlgorithm.SHA512);
             assertThat(inv).isInstanceOf(InventoryV20.class);
             assertThat(inv.getSpec()).isEqualTo(InventorySpec.SPEC_2_0);
-            assertThat(inv.getOcflVersion()).isEqualTo(OcflVersion.V2_0);
+            assertThat(inv.getVersion()).isEqualTo(OcflVersion.V2_0);
 
             Versions versions = factory.newVersions();
             assertThat(versions).isInstanceOf(VersionsV20.class);

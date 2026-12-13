@@ -144,15 +144,6 @@ public class ValidationStatus implements Serializable, Iterable<ValidationError>
     }
 
     /**
-     * Returns an unmodifiable list of all collected entries (alias for {@link #getAll()}).
-     *
-     * @return all validation errors and warnings
-     */
-    public synchronized List<ValidationError> getValidationErrors() {
-        return getAll();
-    }
-
-    /**
      * Returns all entries that represent errors (severity Error).
      *
      * @return list of validation errors

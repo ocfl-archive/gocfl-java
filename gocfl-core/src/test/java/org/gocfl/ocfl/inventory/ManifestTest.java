@@ -36,8 +36,8 @@ public class ManifestTest {
             assertThat(manifest.getFiles("digest1")).containsExactly("v1/content/file1.txt", "v1/content/file2.txt");
             assertThat(manifest.getDuplicates("digest1")).hasSize(2);
             assertThat(manifest.getFilesFlat()).containsExactly("v1/content/file1.txt", "v1/content/file2.txt");
-            assertThat(manifest.containsDigest("digest1")).isTrue();
-            assertThat(manifest.containsFile("v1/content/file1.txt")).isTrue();
+            assertThat(manifest.hasChecksum("digest1")).isTrue();
+            assertThat(manifest.hasFile("v1/content/file1.txt")).isTrue();
         }
     }
 

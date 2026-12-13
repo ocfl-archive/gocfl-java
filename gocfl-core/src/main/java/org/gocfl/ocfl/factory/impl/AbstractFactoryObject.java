@@ -81,8 +81,8 @@ public abstract class AbstractFactoryObject implements FactoryObject {
                                  ExtensionFactory extensionFactory,
                                  OcflLogger logger) {
         this.version = Objects.requireNonNull(version, "version must not be null");
-        this.spec = spec != null ? spec : InventorySpec.fromOcflVersion(version);
-        this.extensionFactory = extensionFactory != null ? extensionFactory : ExtensionFactory.getDefault();
+        this.spec = spec != null ? spec : InventorySpec.fromVersion(version);
+        this.extensionFactory = extensionFactory != null ? extensionFactory : ExtensionFactory.create();
         this.logger = logger != null ? logger : OcflLogger.nop();
         this.config = new LinkedHashMap<>();
     }
@@ -134,7 +134,7 @@ public abstract class AbstractFactoryObject implements FactoryObject {
 
     @Override
     public FactoryObject withExtensionFactory(ExtensionFactory extensionFactory) {
-        this.extensionFactory = extensionFactory != null ? extensionFactory : ExtensionFactory.getDefault();
+        this.extensionFactory = extensionFactory != null ? extensionFactory : ExtensionFactory.create();
         return this;
     }
 

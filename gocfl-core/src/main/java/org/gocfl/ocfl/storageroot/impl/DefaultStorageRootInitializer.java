@@ -83,7 +83,7 @@ public class DefaultStorageRootInitializer implements StorageRootInitializer {
         // 3. Write OCFL specification document if available
         String specContent = version.getSpec().orElse(null);
         if (specContent != null && !specContent.isBlank()) {
-            String specFileName = "ocfl_spec_" + version.getVersionString() + ".md";
+            String specFileName = "ocfl_spec_" + version.getVersion() + ".md";
             writeFS.writeString(specFileName, specContent);
         }
 

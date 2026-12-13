@@ -45,7 +45,7 @@ public class DefaultInventoryFactory implements InventoryFactory {
     }
 
     @Override
-    public OcflVersion getOcflVersion() {
+    public OcflVersion getVersion() {
         return ocflVersion;
     }
 

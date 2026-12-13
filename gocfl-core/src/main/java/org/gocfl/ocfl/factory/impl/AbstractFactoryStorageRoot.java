@@ -39,7 +39,7 @@ public abstract class AbstractFactoryStorageRoot implements FactoryStorageRoot {
                                       ExtensionFactory extensionFactory,
                                       OcflLogger logger) {
         this.version = Objects.requireNonNull(version, "version must not be null");
-        this.extensionFactory = extensionFactory != null ? extensionFactory : ExtensionFactory.getDefault();
+        this.extensionFactory = extensionFactory != null ? extensionFactory : ExtensionFactory.create();
         this.logger = logger != null ? logger : OcflLogger.nop();
         this.config = new LinkedHashMap<>();
     }
@@ -86,7 +86,7 @@ public abstract class AbstractFactoryStorageRoot implements FactoryStorageRoot {
 
     @Override
     public FactoryStorageRoot withExtensionFactory(ExtensionFactory extensionFactory) {
-        this.extensionFactory = extensionFactory != null ? extensionFactory : ExtensionFactory.getDefault();
+        this.extensionFactory = extensionFactory != null ? extensionFactory : ExtensionFactory.create();
         return this;
     }
 

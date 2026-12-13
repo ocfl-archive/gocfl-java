@@ -79,7 +79,7 @@ public class Metadata implements Obfuscatable, Serializable {
 
                         if (inventory.getFixity() != null) {
                             for (String physFile : fm.getInternalName()) {
-                                Map<DigestAlgorithm, String> fixityCs = inventory.getFixity().getChecksums(physFile);
+                                Map<DigestAlgorithm, String> fixityCs = inventory.getFixity().getDigests(physFile);
                                 fm.getChecksums().putAll(fixityCs);
                             }
                         }

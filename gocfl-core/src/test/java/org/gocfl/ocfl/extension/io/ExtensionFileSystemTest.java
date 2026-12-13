@@ -111,7 +111,7 @@ public class ExtensionFileSystemTest {
                 assertThat(root).isNotNull();
                 assertThat(nioFs).isNotNull();
 
-                Path file = fs.getPath("folder", "sub", "hello.txt");
+                Path file = fs.resolve("folder/sub/hello.txt");
                 Files.createDirectories(file.getParent());
                 Files.writeString(file, "native nio2 content", StandardCharsets.UTF_8);
 

@@ -27,7 +27,7 @@ import org.gocfl.ocfl.version.OcflVersion;
  * // 2. Create a configured storage root factory with custom logger
  * FactoryStorageRoot storageRootFactory = OcflFactory.createStorageRootFactory(
  *     OcflVersion.V1_1,
- *     ExtensionFactory.getDefault(),
+ *     ExtensionFactory.create(),
  *     myLogger
  * );
  * StorageRoot storageRoot = storageRootFactory.newStorageRoot();
@@ -60,7 +60,7 @@ public final class OcflFactory {
      * @return unified object factory
      */
     public static FactoryObject createObjectFactory(OcflVersion version) {
-        return createObjectFactory(version, ExtensionFactory.getDefault(), OcflLogger.nop());
+        return createObjectFactory(version, ExtensionFactory.create(), OcflLogger.nop());
     }
 
     /**
@@ -104,7 +104,7 @@ public final class OcflFactory {
      * @return unified storage root factory
      */
     public static FactoryStorageRoot createStorageRootFactory(OcflVersion version) {
-        return createStorageRootFactory(version, ExtensionFactory.getDefault(), OcflLogger.nop());
+        return createStorageRootFactory(version, ExtensionFactory.create(), OcflLogger.nop());
     }
 
     /**

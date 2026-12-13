@@ -59,7 +59,7 @@ public enum InventorySpec {
      *
      * @return the OCFL version
      */
-    public OcflVersion getOcflVersion() {
+    public OcflVersion getVersion() {
         return ocflVersion;
     }
 
@@ -76,16 +76,6 @@ public enum InventorySpec {
             case V1_1 -> SPEC_1_1;
             case V2_0 -> SPEC_2_0;
         };
-    }
-
-    /**
-     * Returns the appropriate {@link InventorySpec} for the given {@link OcflVersion} (alias for {@link #fromVersion(OcflVersion)}).
-     *
-     * @param version OCFL version
-     * @return matching inventory specification enum
-     */
-    public static InventorySpec fromOcflVersion(OcflVersion version) {
-        return fromVersion(version);
     }
 
     /**

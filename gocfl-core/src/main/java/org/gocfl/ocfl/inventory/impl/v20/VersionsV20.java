@@ -34,7 +34,7 @@ public class VersionsV20 extends AbstractVersions {
             nextVn = VersionNumber.V1;
         } else {
             VersionNumber latest = versionMap.lastKey();
-            nextVn = latest.nextVersion();
+            nextVn = latest.next();
             prevVersion = versionMap.get(latest);
         }
 

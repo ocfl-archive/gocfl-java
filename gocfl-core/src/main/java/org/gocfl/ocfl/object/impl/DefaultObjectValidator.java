@@ -93,6 +93,7 @@ public class DefaultObjectValidator implements Validator {
             logger.validationError(ErrorCode.E001, "No inventory available in object root");
             return;
         }
+        checkRootInventoryAndSidecar(readFS, inventory);
         inventory.validate(logger);
 
         // 4. Check Version Directories Sequence
@@ -120,7 +121,7 @@ public class DefaultObjectValidator implements Validator {
         } else if (namasteCount > 1) {
             logger.validationError(ErrorCode.E001, "Multiple object conformance declaration files found in object root");
         } else if (namasteFile != null) {
-            Matcher m = OcflVersion.OBJECT_ROOT_NAMASTE_PATTERN.matcher(namasteFile);
+            Matcher m = OcflVersion.OCFL_OBJECT_VERSION_NAMASTE_PATTERN.matcher(namasteFile);
             if (!m.matches()) {
                 logger.validationError(ErrorCode.E004, "Invalid object conformance declaration file name: %s", namasteFile);
             } else {
@@ -152,6 +153,36 @@ public class DefaultObjectValidator implements Validator {
         }
     }
 
+    private void checkRootInventoryAndSidecar(ExtensionFileSystem fs, Inventory inventory) throws IOException {
+        if (!fs.exists("inventory.json")) {
+            logger.validationError(ErrorCode.E063, "Missing inventory.json in object root");
+            return;
+        }
+
+        DigestAlgorithm alg = inventory.getDigestAlgorithm();
+        String sidecarName = "inventory.json." + (alg != null ? alg.getIdentifier() : "sha512");
+        if (!fs.exists(sidecarName)) {
+            logger.validationError(ErrorCode.E058, "Missing inventory sidecar file in object root: %s", sidecarName);
+            return;
+        }
+
+        String sidecarContent = fs.readString(sidecarName).trim();
+        String[] parts = sidecarContent.split("\\s+", 2);
+        if (parts.length < 1 || parts[0].isEmpty()) {
+            logger.validationError(ErrorCode.E061, "Invalid sidecar file format in %s", sidecarName);
+            return;
+        }
+
+        String expectedDigest = parts[0].trim();
+        if (alg != null && alg.getStandardAlgorithmName() != null) {
+            byte[] invBytes = fs.readAllBytes("inventory.json");
+            String actualDigest = alg.calculateChecksum(invBytes);
+            if (!expectedDigest.equalsIgnoreCase(actualDigest)) {
+                logger.validationError(ErrorCode.E060, "Sidecar digest mismatch in %s: expected %s but calculated %s", sidecarName, expectedDigest, actualDigest);
+            }
+        }
+    }
+
     private void checkVersionSequence(ExtensionFileSystem fs, Inventory inventory) throws IOException {
         Versions versions = inventory.getVersions();
         if (versions == null || versions.isEmpty()) {
@@ -163,7 +194,7 @@ public class DefaultObjectValidator implements Validator {
 
         int expected = 1;
         for (VersionNumber vn : vNumbers) {
-            if (vn.getNumber() != expected) {
+            if (vn.number() != expected) {
                 logger.validationError(ErrorCode.E010, "Version directory sequence gap: expected v%d but found %s", expected, vn);
             }
             String vDir = vn.toString();
@@ -197,7 +228,7 @@ public class DefaultObjectValidator implements Validator {
                 if (primaryAlg != null && primaryAlg.getStandardAlgorithmName() != null) {
                     try (InputStream in = fs.openInputStream(path)) {
                         byte[] bytes = in.readAllBytes();
-                        String actualDigest = primaryAlg.calculateDigest(bytes);
+                        String actualDigest = primaryAlg.calculateChecksum(bytes);
                         if (!expectedDigest.equalsIgnoreCase(actualDigest)) {
                             logger.validationError(ErrorCode.E092, "Digest mismatch for file %s: expected %s (%s) but calculated %s", path, expectedDigest, primaryAlg, actualDigest);
                         }
@@ -206,14 +237,14 @@ public class DefaultObjectValidator implements Validator {
 
                 // Verify fixity checksums if configured
                 if (fixity != null) {
-                    Map<DigestAlgorithm, String> fixMap = fixity.getChecksums(path);
+                    Map<DigestAlgorithm, String> fixMap = fixity.getDigests(path);
                     for (Map.Entry<DigestAlgorithm, String> fixEntry : fixMap.entrySet()) {
                         DigestAlgorithm fa = fixEntry.getKey();
                         String expectedFix = fixEntry.getValue();
                         if (fa != null && fa.getStandardAlgorithmName() != null) {
                             try (InputStream in = fs.openInputStream(path)) {
                                 byte[] bytes = in.readAllBytes();
-                                String actualFix = fa.calculateDigest(bytes);
+                                String actualFix = fa.calculateChecksum(bytes);
                                 if (!expectedFix.equalsIgnoreCase(actualFix)) {
                                     logger.validationError(ErrorCode.E056, "Fixity digest mismatch for file %s (%s): expected %s but calculated %s", path, fa, expectedFix, actualFix);
                                 }
