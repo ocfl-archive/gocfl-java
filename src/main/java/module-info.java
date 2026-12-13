@@ -1,3 +1,3 @@
-module org.gocfl {
+open module org.gocfl {
     exports org.gocfl.ocfl.version;
 }

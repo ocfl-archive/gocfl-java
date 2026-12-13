@@ -13,11 +13,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @DisplayName("OcflVersion Tests")
-class OcflVersionTest {
+public class OcflVersionTest {
 
     @Nested
     @DisplayName("Constants and Basic Properties")
-    class BasicPropertiesTests {
+    public class BasicPropertiesTests {
 
         @Test
         @DisplayName("Should have correct version strings and float representations")
@@ -63,7 +63,7 @@ class OcflVersionTest {
 
     @Nested
     @DisplayName("Validation")
-    class ValidationTests {
+    public class ValidationTests {
 
         @Test
         @DisplayName("Should validate enum instances correctly")
@@ -92,7 +92,7 @@ class OcflVersionTest {
 
     @Nested
     @DisplayName("Comparison")
-    class ComparisonTests {
+    public class ComparisonTests {
 
         @Test
         @DisplayName("Should compare versions using static less method")
@@ -128,7 +128,7 @@ class OcflVersionTest {
 
     @Nested
     @DisplayName("Parsing and Factory Methods")
-    class ParsingTests {
+    public class ParsingTests {
 
         @ParameterizedTest
         @CsvSource({
@@ -166,7 +166,7 @@ class OcflVersionTest {
 
     @Nested
     @DisplayName("Namaste Filename Handling")
-    class NamasteTests {
+    public class NamasteTests {
 
         @Test
         @DisplayName("Should generate correct Namaste filenames")
@@ -223,7 +223,7 @@ class OcflVersionTest {
 
     @Nested
     @DisplayName("Embedded Specifications")
-    class SpecificationTests {
+    public class SpecificationTests {
 
         @Test
         @DisplayName("Should have loaded embedded OCFL 1.0 and 1.1 specs")
