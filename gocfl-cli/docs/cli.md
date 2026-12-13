@@ -39,6 +39,58 @@ graph TD
 
 ---
 
+## TOML Configuration Support
+
+`gocfl-cli` fully supports the TOML configuration format from the original Go `gocfl` library, allowing you to configure default commit authors, messages, fixity algorithms, layout extensions, and storage roots.
+
+### Configuration Hierarchy & Resolution
+
+When executing commands, settings are resolved with the following precedence:
+
+1. **CLI Arguments & Options:** Explicit command-line flags (e.g. `-u "Jane Doe"`, `-d sha256`, `-m "Custom message"`) always take highest precedence.
+2. **Custom TOML Config File:** Specified via `--config` / `-c <file>`.
+3. **Default TOML Search Paths:** Auto-discovered if present:
+   - `~/gocfl/gocfl.toml` (in user home directory)
+   - `/etc/gocfl.toml`
+   - `/opt/gocfl/gocfl.toml`
+4. **Embedded `default.toml`:** Base configuration bundled inside the JAR (`default.toml`), matching Go `gocfl` defaults.
+
+```mermaid
+graph TD
+    CLI["1. CLI Flags<br/>(--user-name, --message, -d, etc.)"] --> RES["Resolved Effective Settings"]
+    CUSTOM["2. Custom Config File<br/>(--config / -c <file>)"] --> RES
+    DEF_SEARCH["3. Standard Search Paths<br/>(~/gocfl/gocfl.toml)"] --> RES
+    EMBED["4. Embedded default.toml<br/>(Bundled in JAR)"] --> RES
+```
+
+### Example `gocfl.toml`
+
+```toml
+LogLevel = "INFO"
+DefaultArea = "content"
+
+[Init]
+OCFLVersion = "1.1"
+DigestAlgorithm = "sha512"
+
+[Add]
+UserName = "Jürgen Enge"
+UserAddress = "mailto:juergen@info-age.net"
+Message = "Initial commit"
+Fixity = ["sha256", "sha1", "md5"]
+DigestAlgorithm = "sha512"
+Deduplicate = false
+
+[Update]
+UserName = "Jürgen Enge"
+UserAddress = "mailto:juergen@info-age.net"
+Message = "Update object"
+Deduplicate = true
+Echo = true
+```
+
+---
+
 ## Available Commands
 
 ### 1. `init` — Initialize Storage Root

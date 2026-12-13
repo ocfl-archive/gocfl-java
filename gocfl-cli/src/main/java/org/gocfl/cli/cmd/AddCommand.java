@@ -15,6 +15,8 @@
  */
 package org.gocfl.cli.cmd;
 
+import org.gocfl.cli.config.ConfigLoader;
+import org.gocfl.cli.config.GocflConfig;
 import org.gocfl.extensions.GocflExtensions;
 import org.gocfl.ocfl.Ocfl;
 import org.gocfl.ocfl.extension.Extension;
@@ -70,6 +72,13 @@ public class AddCommand implements Callable<Integer> {
     private Path sourcePath;
 
     @Option(
+            names = {"--config", "-c"},
+            description = "Path to TOML configuration file",
+            paramLabel = "<file>"
+    )
+    private Path configFile;
+
+    @Option(
             names = {"--object-id", "-i"},
             required = true,
             description = "Object ID for the new OCFL object",
@@ -79,7 +88,6 @@ public class AddCommand implements Callable<Integer> {
 
     @Option(
             names = {"--message", "-m"},
-            required = true,
             description = "Commit message for the new object version",
             paramLabel = "<message>"
     )
@@ -87,7 +95,6 @@ public class AddCommand implements Callable<Integer> {
 
     @Option(
             names = {"--user-name", "-u"},
-            required = true,
             description = "User name for the new object version",
             paramLabel = "<name>"
     )
@@ -95,7 +102,6 @@ public class AddCommand implements Callable<Integer> {
 
     @Option(
             names = {"--user-address", "-a"},
-            required = true,
             description = "User address (email or URI) for the new object version",
             paramLabel = "<address>"
     )
@@ -110,17 +116,15 @@ public class AddCommand implements Callable<Integer> {
 
     @Option(
             names = {"--digest", "-d"},
-            description = "Digest algorithm for OCFL checksums (sha512, sha256, blake2b-512; default: ${DEFAULT-VALUE})",
-            defaultValue = "sha512"
+            description = "Digest algorithm for OCFL checksums (sha512, sha256, blake2b-512)"
     )
-    private String digest = "sha512";
+    private String digest;
 
     @Option(
             names = {"--deduplicate"},
-            description = "Check and deduplicate files with identical checksums",
-            defaultValue = "false"
+            description = "Check and deduplicate files with identical checksums"
     )
-    private boolean deduplicate;
+    private Boolean deduplicate;
 
     @Option(
             names = {"--default-object-extensions"},
@@ -162,6 +166,42 @@ public class AddCommand implements Callable<Integer> {
             return 1;
         }
 
+        // Load TOML configuration
+        GocflConfig config = ConfigLoader.loadConfig(configFile);
+
+        // Resolve user metadata and message (CLI overrides TOML config)
+        String effectiveMessage = message != null && !message.isBlank()
+                ? message
+                : config.getAdd().getMessage();
+        if (effectiveMessage == null || effectiveMessage.isBlank()) {
+            effectiveMessage = "initial commit";
+        }
+
+        String effectiveUserName = userName != null && !userName.isBlank()
+                ? userName
+                : (config.getAdd().getUser() != null ? config.getAdd().getUser().getName() : "unknown user");
+        if (effectiveUserName == null || effectiveUserName.isBlank()) {
+            effectiveUserName = "unknown user";
+        }
+
+        String effectiveUserAddress = userAddress != null && !userAddress.isBlank()
+                ? userAddress
+                : (config.getAdd().getUser() != null ? config.getAdd().getUser().getAddress() : "https://github.com/ocfl-archive/gocfl");
+        if (effectiveUserAddress == null || effectiveUserAddress.isBlank()) {
+            effectiveUserAddress = "https://github.com/ocfl-archive/gocfl";
+        }
+
+        boolean effectiveDeduplicate = deduplicate != null
+                ? deduplicate
+                : config.getAdd().isDeduplicate();
+
+        // Resolve default object extensions folder
+        Path effectiveObjectExtensions = defaultObjectExtensions;
+        if (effectiveObjectExtensions == null && config.getAdd().getObjectExtensionFolder() != null
+                && !config.getAdd().getObjectExtensionFolder().isBlank()) {
+            effectiveObjectExtensions = ConfigLoader.resolvePath(config.getAdd().getObjectExtensionFolder());
+        }
+
         // Setup logger
         OcflLogger logger = quiet ? OcflLogger.nop() : OcflLogger.of(LoggerFactory.getLogger(AddCommand.class));
 
@@ -171,9 +211,9 @@ public class AddCommand implements Callable<Integer> {
 
         // 1. Setup Extension Factory
         ExtensionFactory factory = GocflExtensions.createFactory();
-        if (defaultObjectExtensions != null) {
-            if (Files.isDirectory(defaultObjectExtensions)) {
-                try (DirectoryStream<Path> stream = Files.newDirectoryStream(defaultObjectExtensions)) {
+        if (effectiveObjectExtensions != null) {
+            if (Files.isDirectory(effectiveObjectExtensions)) {
+                try (DirectoryStream<Path> stream = Files.newDirectoryStream(effectiveObjectExtensions)) {
                     for (Path extDir : stream) {
                         if (Files.isDirectory(extDir)) {
                             Path configFile = extDir.resolve("config.json");
@@ -191,7 +231,7 @@ public class AddCommand implements Callable<Integer> {
                     return 1;
                 }
             } else {
-                System.err.println("Warning: Default object extensions directory does not exist: " + defaultObjectExtensions);
+                System.err.println("Warning: Default object extensions directory does not exist: " + effectiveObjectExtensions);
             }
         }
 
@@ -228,13 +268,17 @@ public class AddCommand implements Callable<Integer> {
         // 5. Parse Digest & Fixity algorithms
         DigestAlgorithm primaryDigest;
         try {
-            if (storageRoot.getDigest() != null) {
-                primaryDigest = storageRoot.getDigest();
-            } else {
+            if (digest != null && !digest.isBlank()) {
                 primaryDigest = DigestAlgorithm.from(digest);
+            } else if (storageRoot.getDigest() != null) {
+                primaryDigest = storageRoot.getDigest();
+            } else if (config.getAdd().getDigest() != null && !config.getAdd().getDigest().isBlank()) {
+                primaryDigest = DigestAlgorithm.from(config.getAdd().getDigest());
+            } else {
+                primaryDigest = DigestAlgorithm.SHA512;
             }
         } catch (IllegalArgumentException e) {
-            System.err.println("Error: Invalid digest algorithm '" + digest + "': " + e.getMessage());
+            System.err.println("Error: Invalid digest algorithm: " + e.getMessage());
             return 1;
         }
 
@@ -247,6 +291,18 @@ public class AddCommand implements Callable<Integer> {
                         fixityAlgs.add(DigestAlgorithm.from(trimmed));
                     } catch (IllegalArgumentException e) {
                         System.err.println("Error: Invalid fixity algorithm '" + trimmed + "': " + e.getMessage());
+                        return 1;
+                    }
+                }
+            }
+        } else if (config.getAdd().getFixity() != null && !config.getAdd().getFixity().isEmpty()) {
+            for (String f : config.getAdd().getFixity()) {
+                String trimmed = f.trim();
+                if (!trimmed.isEmpty()) {
+                    try {
+                        fixityAlgs.add(DigestAlgorithm.from(trimmed));
+                    } catch (IllegalArgumentException e) {
+                        System.err.println("Error: Invalid fixity algorithm from config '" + trimmed + "': " + e.getMessage());
                         return 1;
                     }
                 }
@@ -270,15 +326,15 @@ public class AddCommand implements Callable<Integer> {
         }
 
         // 7. Write new Version v1
-        try (VersionWriter writer = object.startUpdate(message, userName, userAddress)) {
+        try (VersionWriter writer = object.startUpdate(effectiveMessage, effectiveUserName, effectiveUserAddress)) {
             if (!fixityAlgs.isEmpty()) {
                 writer.withFixity(fixityAlgs);
             }
             if (Files.isDirectory(sourcePath)) {
-                writer.addFolder(ExtensionFileSystem.of(sourcePath), deduplicate, "");
+                writer.addFolder(ExtensionFileSystem.of(sourcePath), effectiveDeduplicate, "");
             } else {
                 Path parent = sourcePath.getParent() != null ? sourcePath.getParent() : Path.of(".");
-                writer.addFile(ExtensionFileSystem.of(parent), sourcePath.getFileName().toString(), deduplicate, "", false, false);
+                writer.addFile(ExtensionFileSystem.of(parent), sourcePath.getFileName().toString(), effectiveDeduplicate, "", false, false);
             }
         } catch (Exception e) {
             System.err.println("Error adding files to object '" + objectId + "': " + e.getMessage());

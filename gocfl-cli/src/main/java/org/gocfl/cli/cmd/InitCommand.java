@@ -15,6 +15,8 @@
  */
 package org.gocfl.cli.cmd;
 
+import org.gocfl.cli.config.ConfigLoader;
+import org.gocfl.cli.config.GocflConfig;
 import org.gocfl.extensions.GocflExtensions;
 import org.gocfl.ocfl.Ocfl;
 import org.gocfl.ocfl.extension.Extension;
@@ -59,18 +61,23 @@ public class InitCommand implements Callable<Integer> {
     private Path path;
 
     @Option(
-            names = {"--ocfl-version", "-v"},
-            description = "OCFL specification version for new storage root (1.0, 1.1; 2.0 prepared/draft; default: ${DEFAULT-VALUE})",
-            defaultValue = "1.1"
+            names = {"--config", "-c"},
+            description = "Path to TOML configuration file",
+            paramLabel = "<file>"
     )
-    private String ocflVersion = "1.1";
+    private Path configFile;
+
+    @Option(
+            names = {"--ocfl-version", "-v"},
+            description = "OCFL specification version for new storage root (1.0, 1.1; 2.0 prepared/draft)"
+    )
+    private String ocflVersion;
 
     @Option(
             names = {"--digest", "-d"},
-            description = "Digest algorithm for OCFL checksums (sha512, sha256, blake2b-512; default: ${DEFAULT-VALUE})",
-            defaultValue = "sha512"
+            description = "Digest algorithm for OCFL checksums (sha512, sha256, blake2b-512)"
     )
-    private String digest = "sha512";
+    private String digest;
 
     @Option(
             names = {"--default-storageroot-extensions"},
@@ -100,22 +107,46 @@ public class InitCommand implements Callable<Integer> {
             return 1;
         }
 
-        // 1. Resolve OCFL Version
+        // Load TOML configuration (embedded default + optional user config file)
+        GocflConfig config = ConfigLoader.loadConfig(configFile);
+
+        // 1. Resolve OCFL Version (CLI flag overrides TOML config)
+        String effectiveVersionStr = ocflVersion != null && !ocflVersion.isBlank()
+                ? ocflVersion
+                : config.getInit().getOcflVersion();
+        if (effectiveVersionStr == null || effectiveVersionStr.isBlank()) {
+            effectiveVersionStr = "1.1";
+        }
+
         OcflVersion version;
         try {
-            version = OcflVersion.from(ocflVersion);
+            version = OcflVersion.from(effectiveVersionStr);
         } catch (IllegalArgumentException e) {
-            System.err.println("Error: Invalid OCFL version '" + ocflVersion + "'. Supported versions: 1.0, 1.1, 2.0");
+            System.err.println("Error: Invalid OCFL version '" + effectiveVersionStr + "'. Supported versions: 1.0, 1.1, 2.0");
             return 1;
         }
 
-        // 2. Resolve Digest Algorithm
+        // 2. Resolve Digest Algorithm (CLI flag overrides TOML config)
+        String effectiveDigestStr = digest != null && !digest.isBlank()
+                ? digest
+                : config.getInit().getDigest();
+        if (effectiveDigestStr == null || effectiveDigestStr.isBlank()) {
+            effectiveDigestStr = "sha512";
+        }
+
         DigestAlgorithm digestAlgorithm;
         try {
-            digestAlgorithm = DigestAlgorithm.fromIdentifier(digest);
+            digestAlgorithm = DigestAlgorithm.from(effectiveDigestStr);
         } catch (IllegalArgumentException e) {
-            System.err.println("Error: Invalid digest algorithm '" + digest + "'. Supported algorithms include sha512, sha256, md5, sha1, blake2b-512");
+            System.err.println("Error: Invalid digest algorithm '" + effectiveDigestStr + "'. Supported algorithms include sha512, sha256, md5, sha1, blake2b-512");
             return 1;
+        }
+
+        // Resolve default storage root extensions folder
+        Path effectiveStorageRootExtensions = defaultStorageRootExtensions;
+        if (effectiveStorageRootExtensions == null && config.getInit().getStorageRootExtensionFolder() != null
+                && !config.getInit().getStorageRootExtensionFolder().isBlank()) {
+            effectiveStorageRootExtensions = ConfigLoader.resolvePath(config.getInit().getStorageRootExtensionFolder());
         }
 
         try {
@@ -128,9 +159,9 @@ public class InitCommand implements Callable<Integer> {
 
             // 4. Initialize storage root (with or without custom extension folder)
             StorageRoot storageRoot;
-            if (defaultStorageRootExtensions != null && Files.isDirectory(defaultStorageRootExtensions)) {
+            if (effectiveStorageRootExtensions != null && Files.isDirectory(effectiveStorageRootExtensions)) {
                 ExtensionFactory extFactory = GocflExtensions.createFactory();
-                loadExtensionsFromFolder(extFactory, defaultStorageRootExtensions);
+                loadExtensionsFromFolder(extFactory, effectiveStorageRootExtensions);
 
                 FactoryStorageRoot srFactory = OcflFactory.createStorageRootFactory(version, extFactory, logger);
                 storageRoot = srFactory.newStorageRoot();

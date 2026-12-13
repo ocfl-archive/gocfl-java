@@ -200,19 +200,94 @@ public class AddCommandTest {
     }
 
     @Test
-    @DisplayName("Should fail when required options are missing")
-    public void testMissingRequiredOptions(@TempDir Path tempDir) throws Exception {
+    @DisplayName("Should add an object using default metadata and fixities from embedded TOML configuration")
+    public void testAddUsingTomlDefaults(@TempDir Path tempDir) throws Exception {
+        Path rootPath = tempDir.resolve("repo-toml-defaults");
+        Path srcPath = tempDir.resolve("src-toml-defaults");
+        GocflCli.execute("init", rootPath.toString());
+        Files.createDirectories(srcPath);
+        Files.writeString(srcPath.resolve("data.txt"), "Data with TOML defaults");
+
+        String objectId = "obj-toml-default";
+        // Call add without -m, -u, -a -> should take defaults from default.toml
+        int exitCode = GocflCli.execute(
+                "add",
+                rootPath.toString(),
+                srcPath.toString(),
+                "-i", objectId
+        );
+        assertThat(exitCode).isEqualTo(0);
+
+        StorageRoot storageRoot = Ocfl.loadStorageRoot(rootPath);
+        Path objPath = rootPath.resolve(storageRoot.idToFolder(objectId));
+        OcflObject obj = Ocfl.loadObject(objPath);
+
+        // Check defaults from embedded default.toml
+        assertThat(obj.getInventory().getVersions().getVersion(obj.getInventory().getHead()).getMessage())
+                .isEqualTo("initial commit");
+        assertThat(obj.getInventory().getVersions().getVersion(obj.getInventory().getHead()).getUser().getName())
+                .isEqualTo("unknown user");
+        assertThat(obj.getInventory().getFixity().getAlgorithms())
+                .contains(DigestAlgorithm.SHA256, DigestAlgorithm.SHA1, DigestAlgorithm.MD5);
+    }
+
+    @Test
+    @DisplayName("Should add an object using custom TOML config file")
+    public void testAddWithCustomConfigFile(@TempDir Path tempDir) throws Exception {
+        Path rootPath = tempDir.resolve("repo-custom-toml");
+        Path srcPath = tempDir.resolve("src-custom-toml");
+        Path configFile = tempDir.resolve("custom-gocfl.toml");
+
+        Files.writeString(configFile, """
+                [Add]
+                UserName = "Dr. Archive Specialist"
+                UserAddress = "mailto:specialist@archive.org"
+                Message = "Automated research dataset ingest"
+                Fixity = "sha256,blake2b-384"
+                Deduplicate = true
+                """);
+
+        GocflCli.execute("init", rootPath.toString(), "-c", configFile.toString());
+        Files.createDirectories(srcPath);
+        Files.writeString(srcPath.resolve("experiment.csv"), "col1,col2\nval1,val2");
+
+        String objectId = "obj-custom-toml";
+        int exitCode = GocflCli.execute(
+                "add",
+                rootPath.toString(),
+                srcPath.toString(),
+                "-c", configFile.toString(),
+                "-i", objectId
+        );
+        assertThat(exitCode).isEqualTo(0);
+
+        StorageRoot storageRoot = Ocfl.loadStorageRoot(rootPath);
+        Path objPath = rootPath.resolve(storageRoot.idToFolder(objectId));
+        OcflObject obj = Ocfl.loadObject(objPath);
+
+        assertThat(obj.getInventory().getVersions().getVersion(obj.getInventory().getHead()).getMessage())
+                .isEqualTo("Automated research dataset ingest");
+        assertThat(obj.getInventory().getVersions().getVersion(obj.getInventory().getHead()).getUser().getName())
+                .isEqualTo("Dr. Archive Specialist");
+        assertThat(obj.getInventory().getVersions().getVersion(obj.getInventory().getHead()).getUser().getAddress())
+                .isEqualTo("mailto:specialist@archive.org");
+        assertThat(obj.getInventory().getFixity().getAlgorithms())
+                .contains(DigestAlgorithm.SHA256, DigestAlgorithm.BLAKE2B_384);
+    }
+
+    @Test
+    @DisplayName("Should fail when required parameters or object ID are missing")
+    public void testMissingRequiredParameters(@TempDir Path tempDir) throws Exception {
         Path rootPath = tempDir.resolve("repo-missing");
         Path srcPath = tempDir.resolve("src-missing");
         GocflCli.execute("init", rootPath.toString());
         Files.createDirectories(srcPath);
 
-        // Missing -m, -u, -a
+        // Missing -i (object-id)
         int exitCode = GocflCli.execute(
                 "add",
                 rootPath.toString(),
-                srcPath.toString(),
-                "-i", "obj-missing"
+                srcPath.toString()
         );
         assertThat(exitCode).isNotEqualTo(0);
     }

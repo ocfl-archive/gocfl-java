@@ -23,7 +23,10 @@ open module org.gocfl.cli {
     requires transitive org.gocfl.extensions;
     requires info.picocli;
     requires org.slf4j;
+    requires com.fasterxml.jackson.databind;
+    requires com.fasterxml.jackson.dataformat.toml;
 
     exports org.gocfl.cli;
     exports org.gocfl.cli.cmd;
+    exports org.gocfl.cli.config;
 }

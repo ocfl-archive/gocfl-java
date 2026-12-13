@@ -160,4 +160,29 @@ public class InitCommandTest {
         assertThat(Files.exists(rootPath.resolve("ocfl_layout.json"))).isTrue();
         assertThat(Files.readString(rootPath.resolve("ocfl_layout.json"))).contains("0002-flat-direct-storage-layout");
     }
+
+    @Test
+    @DisplayName("Should initialize storage root using settings from custom TOML config file")
+    public void testInitWithConfigFile(@TempDir Path tempDir) throws Exception {
+        Path rootPath = tempDir.resolve("repo-toml-init");
+        Path configFile = tempDir.resolve("init-config.toml");
+
+        Files.writeString(configFile, """
+                [Init]
+                OCFLVersion = "1.0"
+                DigestAlgorithm = "sha256"
+                """);
+
+        int exitCode = GocflCli.execute(
+                "init",
+                rootPath.toString(),
+                "-c", configFile.toString()
+        );
+
+        assertThat(exitCode).isEqualTo(0);
+        assertThat(Files.exists(rootPath.resolve("0=ocfl_1.0"))).isTrue();
+
+        StorageRoot storageRoot = Ocfl.loadStorageRoot(rootPath);
+        assertThat(storageRoot.getVersion()).isEqualTo(OcflVersion.V1_0);
+    }
 }

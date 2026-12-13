@@ -36,6 +36,16 @@
             <artifactId>picocli</artifactId>
         </dependency>
 
+        <!-- TOML & JSON Configuration -->
+        <dependency>
+            <groupId>com.fasterxml.jackson.dataformat</groupId>
+            <artifactId>jackson-dataformat-toml</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+        </dependency>
+
         <!-- Logging Implementation for Console Output -->
         <dependency>
             <groupId>org.slf4j</groupId>

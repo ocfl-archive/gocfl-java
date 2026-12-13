@@ -99,7 +99,7 @@
                 <version>${jimfs.version}</version>
             </dependency>
 
-            <!-- JSON -->
+            <!-- JSON & TOML -->
             <dependency>
                 <groupId>com.fasterxml.jackson.core</groupId>
                 <artifactId>jackson-databind</artifactId>
@@ -108,6 +108,11 @@
             <dependency>
                 <groupId>com.fasterxml.jackson.core</groupId>
                 <artifactId>jackson-core</artifactId>
+                <version>${jackson.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.fasterxml.jackson.dataformat</groupId>
+                <artifactId>jackson-dataformat-toml</artifactId>
                 <version>${jackson.version}</version>
             </dependency>
 
