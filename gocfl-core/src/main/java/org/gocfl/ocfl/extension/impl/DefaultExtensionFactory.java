@@ -2,6 +2,8 @@ package org.gocfl.ocfl.extension.impl;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.gocfl.extensions.initial.InitialExtensionImpl;
+import org.gocfl.extensions.manager.GocflExtensionManager;
 import org.gocfl.ocfl.extension.Extension;
 import org.gocfl.ocfl.extension.ExtensionFactory;
 import org.gocfl.ocfl.extension.ExtensionManager;

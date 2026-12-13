@@ -1,4 +1,4 @@
-package org.gocfl.ocfl.extension.impl;
+package org.gocfl.extensions.manager;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -38,21 +38,38 @@ import java.util.Objects;
 import java.util.Set;
 
 /**
- * Implementation of the OCFL {@code NNNN-gocfl-extension-manager} extension.
+ * Implementation of the OCFL {@code NNNN-gocfl-extension-manager} extension (analogous to {@code pkg/extensions/ext_NNNN_gocfl_extension_manager} in gocfl).
  * <p>
  * Manages sorted execution and sorted exclusion of active extensions across hook groups.
  */
 public class GocflExtensionManager implements ExtensionManager {
 
+    /**
+     * Unique name of the extension manager.
+     */
     public static final String NAME = ManagerConfig.GOCFL_EXTENSION_MANAGER_NAME;
+
+    /**
+     * Short description of the extension manager.
+     */
     public static final String DESCRIPTION = "initial extension for sorted exclusion and sorted execution";
+
+    /**
+     * Embedded markdown documentation for the extension.
+     */
     public static final String SPECIFICATION_DOC;
 
     static {
         String doc = "";
-        try (InputStream in = GocflExtensionManager.class.getResourceAsStream("/org/gocfl/ocfl/extension/NNNN-gocfl-extension-manager.md")) {
+        try {
+            InputStream in = GocflExtensionManager.class.getResourceAsStream("/org/gocfl/extensions/manager/NNNN-gocfl-extension-manager.md");
+            if (in == null) {
+                in = GocflExtensionManager.class.getResourceAsStream("/org/gocfl/ocfl/extension/NNNN-gocfl-extension-manager.md");
+            }
             if (in != null) {
-                doc = new String(in.readAllBytes(), StandardCharsets.UTF_8);
+                try (InputStream stream = in) {
+                    doc = new String(stream.readAllBytes(), StandardCharsets.UTF_8);
+                }
             }
         } catch (Exception ignored) {
         }

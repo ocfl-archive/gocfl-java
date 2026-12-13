@@ -19,6 +19,8 @@ open module org.gocfl {
     exports org.gocfl.ocfl.extension.hook;
     exports org.gocfl.ocfl.extension.impl;
     exports org.gocfl.ocfl.extension.io;
+    exports org.gocfl.extensions.initial;
+    exports org.gocfl.extensions.manager;
     exports org.gocfl.ocfl.storageroot;
     exports org.gocfl.ocfl.storageroot.impl;
     exports org.gocfl.ocfl.storageroot.impl.v10;

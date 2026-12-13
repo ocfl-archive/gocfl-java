@@ -1,8 +1,8 @@
 package org.gocfl.ocfl.extension;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.gocfl.extensions.initial.InitialExtensionImpl;
 import org.gocfl.ocfl.extension.config.InitialConfig;
-import org.gocfl.ocfl.extension.impl.InitialExtensionImpl;
 import org.gocfl.ocfl.extension.io.ExtensionFileSystem;
 import org.gocfl.ocfl.logger.OcflLogger;
 import org.junit.jupiter.api.DisplayName;

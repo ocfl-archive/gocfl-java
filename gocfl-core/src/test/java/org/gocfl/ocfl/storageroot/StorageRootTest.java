@@ -1,6 +1,6 @@
 package org.gocfl.ocfl.storageroot;
 
-import org.gocfl.ocfl.extension.impl.GocflExtensionManager;
+import org.gocfl.extensions.manager.GocflExtensionManager;
 import org.gocfl.ocfl.extension.io.ExtensionFileSystem;
 import org.gocfl.ocfl.inventory.DigestAlgorithm;
 import org.gocfl.ocfl.object.StatInfo;

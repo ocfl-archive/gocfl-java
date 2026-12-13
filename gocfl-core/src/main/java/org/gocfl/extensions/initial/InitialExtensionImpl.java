@@ -1,4 +1,4 @@
-package org.gocfl.ocfl.extension.impl;
+package org.gocfl.extensions.initial;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -18,18 +18,34 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * Default implementation of the OCFL {@code initial} extension.
+ * Implementation of the OCFL {@code initial} extension (analogous to {@code pkg/extensions/ext_initial} in gocfl).
+ * <p>
+ * This extension allows indication that the semantics of a particular extension takes precedence
+ * over all other extensions.
  */
 public class InitialExtensionImpl implements InitialExtension {
 
+    /**
+     * Unique name of the extension.
+     */
     public static final String NAME = InitialConfig.INITIAL_EXTENSION_NAME;
+
+    /**
+     * Embedded markdown documentation for the extension.
+     */
     public static final String SPECIFICATION_DOC;
 
     static {
         String doc = "";
-        try (InputStream in = InitialExtensionImpl.class.getResourceAsStream("/org/gocfl/ocfl/extension/initial.md")) {
+        try {
+            InputStream in = InitialExtensionImpl.class.getResourceAsStream("/org/gocfl/extensions/initial/initial.md");
+            if (in == null) {
+                in = InitialExtensionImpl.class.getResourceAsStream("/org/gocfl/ocfl/extension/initial.md");
+            }
             if (in != null) {
-                doc = new String(in.readAllBytes(), StandardCharsets.UTF_8);
+                try (InputStream stream = in) {
+                    doc = new String(stream.readAllBytes(), StandardCharsets.UTF_8);
+                }
             }
         } catch (Exception ignored) {
         }

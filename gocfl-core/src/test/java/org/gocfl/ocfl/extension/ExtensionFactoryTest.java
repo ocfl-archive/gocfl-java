@@ -1,9 +1,9 @@
 package org.gocfl.ocfl.extension;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import org.gocfl.extensions.initial.InitialExtensionImpl;
+import org.gocfl.extensions.manager.GocflExtensionManager;
 import org.gocfl.ocfl.extension.impl.DefaultExtensionFactory;
-import org.gocfl.ocfl.extension.impl.GocflExtensionManager;
-import org.gocfl.ocfl.extension.impl.InitialExtensionImpl;
 import org.gocfl.ocfl.extension.io.ExtensionFileSystem;
 import org.gocfl.ocfl.logger.OcflLogger;
 import org.gocfl.ocfl.validation.ErrorCode;
