@@ -9,57 +9,51 @@ Built for **Java 21+** (compatible with Java 25), `gocfl-java` delivers idiomati
 ## Architecture & Multi-Module Structure
 
 ```mermaid
-graph TD
-    Parent["gocfl-java (Parent POM)"] --> Utils["gocfl-utils (Module)"]
-    Parent --> Core["gocfl-core (Module)"]
-    Parent --> Extensions["gocfl-extensions (Module)"]
-    Parent --> Examples["gocfl-examples (Module)"]
-
-    Core --> Utils
-    Extensions --> Core
-    Extensions --> Utils
-    Examples --> Core
-    Examples --> Utils
-
-    subgraph UtilsPackage["gocfl-utils"]
-        CW["org.gocfl.utils.concurrentwriter<br/>(Virtual Threads & Fan-Out Pipes)"]
-        CS["org.gocfl.utils.checksum<br/>(Multi-Hash Streaming & Verification)"]
+flowchart TD
+    subgraph AppLayer ["Application Layer / Consumer"]
+        Examples["gocfl-examples<br/><i>(Lifecycle, Add, Update, Validate)</i>"]
     end
 
-    subgraph CorePackage["gocfl-core"]
-        V["org.gocfl.ocfl.version<br/>(Versions & Namaste)"]
-        VAL["org.gocfl.ocfl.validation<br/>(Error Catalogs & Status)"]
-        INV["org.gocfl.ocfl.inventory<br/>(Inventory, Manifest & State)"]
-        LOG["org.gocfl.ocfl.logger<br/>(SLF4J 2.0+ Fluent Logger)"]
-        EXT["org.gocfl.ocfl.extension<br/>(Extension SPI & Virtual I/O)"]
-        EXTS["org.gocfl.extensions<br/>(Base Extensions: initial & gocfl-manager)"]
-        SR["org.gocfl.ocfl.storageroot<br/>(Storage Root & Object Discovery)"]
-        OBJ["org.gocfl.ocfl.object<br/>(Objects, Versioning & Validation)"]
-        FACT["org.gocfl.ocfl.factory<br/>(Unified Facade & Abstract Factories)"]
+    subgraph CoreModule ["gocfl-core (Core OCFL Engine)"]
+        direction TB
+        Facade["Unified Facade & Factories<br/><code>org.gocfl.ocfl.factory</code>"]
+        Domain["Object & StorageRoot Management<br/><code>org.gocfl.ocfl.object</code> & <code>storageroot</code>"]
+        Spec["Specification, Inventory & Validation<br/><code>inventory</code>, <code>validation</code>, <code>version</code>, <code>logger</code>"]
+        SPI["Extension SPI & Base Extensions<br/><code>org.gocfl.ocfl.extension</code>"]
+        
+        Facade --> Domain
+        Domain --> Spec
+        Domain --> SPI
     end
 
-    subgraph ExtensionsPackage["gocfl-extensions"]
-        EXT_0001["0001-digest-algorithms"]
-        EXT_0002["0002-flat-direct-storage-layout"]
-        EXT_0003["0003-hash-and-id-n-tuple-storage-layout"]
-        EXT_0004["0004-hashed-n-tuple-storage-layout"]
-        EXT_0006["0006-flat-omit-prefix-storage-layout"]
-        EXT_0007["0007-n-tuple-omit-prefix-storage-layout"]
-        EXT_0009["0009-digest-algorithms"]
-        EXT_0010["0010-differential-n-tuple-omit-prefix-storage-layout"]
-        EXT_0011["0011-direct-clean-path-layout"]
-        EXT_0012["0012-hash-and-no-prefix-id-n-tuple-storage-layout"]
+    subgraph ExtModule ["gocfl-extensions"]
+        direction TB
+        LayoutExt["Storage Layouts<br/><i>(0002, 0003, 0004, 0006, 0007, 0010, 0011, 0012)</i>"]
+        DigestExt["Digest & Fixity Algorithms<br/><i>(0001, 0009)</i>"]
     end
 
-    subgraph ExamplesPackage["gocfl-examples"]
-        EX_SR["StorageRootInitExample"]
-        EX_ADD["ObjectAddExample"]
-        EX_UPD["ObjectUpdateExample"]
-        EX_VAL["ObjectValidateExample"]
-        EX_EXT["ObjectExtractExample"]
-        EX_META["ObjectMetadataExample"]
-        EX_FULL["FullLifecycleCreateExample"]
+    subgraph UtilsModule ["gocfl-utils (Streaming & Concurrency)"]
+        direction TB
+        CW["ConcurrentWriter<br/><i>(Virtual Threads & Circular Pipes)</i>"]
+        CS["Multi-Hash Checksum<br/><i>(Streaming Digests & Verification)</i>"]
     end
+
+    Examples --> CoreModule
+    Examples -.-> UtilsModule
+    ExtModule --> SPI
+    CoreModule --> UtilsModule
+    ExtModule --> UtilsModule
+
+    %% Styling
+    classDef core fill:#2b4c7e,stroke:#4a90e2,stroke-width:2px,color:#ffffff;
+    classDef utils fill:#2d6a4f,stroke:#52b788,stroke-width:2px,color:#ffffff;
+    classDef ext fill:#6c584c,stroke:#a98467,stroke-width:2px,color:#ffffff;
+    classDef app fill:#495057,stroke:#6c757d,stroke-width:2px,color:#ffffff;
+
+    class Facade,Domain,Spec,SPI core;
+    class CW,CS utils;
+    class LayoutExt,DigestExt ext;
+    class Examples app;
 ```
 
 ---
