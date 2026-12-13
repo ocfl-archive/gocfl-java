@@ -695,6 +695,29 @@ public final class Ocfl {
     // =========================================================================
 
     /**
+     * Extracts files from the head version of an OCFL object into a destination directory.
+     *
+     * @param objectPath path to the OCFL object directory
+     * @param destPath   path to destination directory
+     * @throws IOException if extraction fails
+     */
+    public static void extract(Path objectPath, Path destPath) throws IOException {
+        extract(objectPath, destPath, VersionNumber.LATEST, false, "", OcflLogger.nop());
+    }
+
+    /**
+     * Extracts files from an OCFL object directory into a destination directory for a specific version.
+     *
+     * @param objectPath path to the OCFL object directory
+     * @param destPath   path to destination directory
+     * @param version    target version (or null / {@link VersionNumber#LATEST} for head)
+     * @throws IOException if extraction fails
+     */
+    public static void extract(Path objectPath, Path destPath, VersionNumber version) throws IOException {
+        extract(objectPath, destPath, version, false, "", OcflLogger.nop());
+    }
+
+    /**
      * Extracts files from an OCFL object directory into a destination directory.
      *
      * @param objectPath   path to the OCFL object directory

@@ -12,8 +12,11 @@ Built for **Java 21+** (compatible with Java 25), `gocfl-java` delivers idiomati
 graph TD
     Parent["gocfl-java (Parent POM)"] --> Utils["gocfl-utils (Module)"]
     Parent --> Core["gocfl-core (Module)"]
+    Parent --> Examples["gocfl-examples (Module)"]
 
     Core --> Utils
+    Examples --> Core
+    Examples --> Utils
 
     subgraph UtilsPackage["gocfl-utils"]
         CW["org.gocfl.utils.concurrentwriter<br/>(Virtual Threads & Fan-Out Pipes)"]
@@ -32,17 +35,15 @@ graph TD
         FACT["org.gocfl.ocfl.factory<br/>(Unified Facade & Abstract Factories)"]
     end
 
-    Utils --> CW
-    Utils --> CS
-    Core --> V
-    Core --> VAL
-    Core --> INV
-    Core --> LOG
-    Core --> EXT
-    Core --> EXTS
-    Core --> SR
-    Core --> OBJ
-    Core --> FACT
+    subgraph ExamplesPackage["gocfl-examples"]
+        EX_SR["StorageRootInitExample"]
+        EX_ADD["ObjectAddExample"]
+        EX_UPD["ObjectUpdateExample"]
+        EX_VAL["ObjectValidateExample"]
+        EX_EXT["ObjectExtractExample"]
+        EX_META["ObjectMetadataExample"]
+        EX_FULL["FullLifecycleCreateExample"]
+    end
 ```
 
 ---
@@ -72,6 +73,19 @@ High-throughput concurrent streaming and cryptographic checksum utilities.
 |---|---|---|
 | **`org.gocfl.utils.concurrentwriter`** | Concurrent fan-out stream dispatcher backed by Java 21 Virtual Threads and non-blocking circular pipes for parallel stream consumption. | [**gocfl-utils/docs/concurrentwriter.md**](gocfl-utils/docs/concurrentwriter.md) |
 | **`org.gocfl.utils.checksum`** | Stream-oriented multi-hash digest computation (SHA-512, SHA-256, MD5, Blake2b, Size), stream copy with checksums, and constant-time verification. | [**gocfl-utils/docs/checksum.md**](gocfl-utils/docs/checksum.md) |
+
+### `gocfl-examples`
+Runnable examples and walkthroughs for OCFL operations and lifecycles.
+
+| Example Class | Corresponds to Go | Documentation |
+|---|---|---|
+| **`StorageRootInitExample`** | `storageroot_init` | [**gocfl-examples/docs/examples.md**](gocfl-examples/docs/examples.md) |
+| **`ObjectAddExample`** | `object_add` | [**gocfl-examples/docs/examples.md**](gocfl-examples/docs/examples.md) |
+| **`ObjectUpdateExample`** | `object_upd` | [**gocfl-examples/docs/examples.md**](gocfl-examples/docs/examples.md) |
+| **`ObjectValidateExample`** | `object_validate` | [**gocfl-examples/docs/examples.md**](gocfl-examples/docs/examples.md) |
+| **`ObjectExtractExample`** | `object_extract` | [**gocfl-examples/docs/examples.md**](gocfl-examples/docs/examples.md) |
+| **`ObjectMetadataExample`** | `object_metadata` | [**gocfl-examples/docs/examples.md**](gocfl-examples/docs/examples.md) |
+| **`FullLifecycleCreateExample`** | `create` | [**gocfl-examples/docs/examples.md**](gocfl-examples/docs/examples.md) |
 
 ---
 

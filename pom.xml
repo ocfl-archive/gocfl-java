@@ -15,6 +15,7 @@
     <modules>
         <module>gocfl-utils</module>
         <module>gocfl-core</module>
+        <module>gocfl-examples</module>
     </modules>
 
     <properties>
