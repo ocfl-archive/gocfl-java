@@ -422,6 +422,23 @@ public final class Ocfl {
     }
 
     /**
+     * Initializes a new OCFL Storage Root in the specified directory with logging.
+     *
+     * @param rootPath directory path where the storage root will be created
+     * @param version  OCFL specification version (e.g. {@link OcflVersion#V1_1})
+     * @param digest   primary digest algorithm (e.g. {@link DigestAlgorithm#SHA512})
+     * @param logger   target logger for capturing events
+     * @return initialized {@link StorageRoot}
+     * @throws IOException if initialization fails
+     */
+    public static StorageRoot initStorageRoot(Path rootPath,
+                                             OcflVersion version,
+                                             DigestAlgorithm digest,
+                                             OcflLogger logger) throws IOException {
+        return initStorageRoot(rootPath, version, digest, null, null, logger);
+    }
+
+    /**
      * Initializes a new OCFL Storage Root in a virtual filesystem with basic parameters.
      *
      * @param fsys    virtual filesystem where the storage root will be created

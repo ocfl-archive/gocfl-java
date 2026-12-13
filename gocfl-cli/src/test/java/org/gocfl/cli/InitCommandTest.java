@@ -1,0 +1,163 @@
+/*
+ * Copyright 2026 University Library Basel
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package org.gocfl.cli;
+
+import org.gocfl.ocfl.Ocfl;
+import org.gocfl.ocfl.storageroot.StorageRoot;
+import org.gocfl.ocfl.version.OcflVersion;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import picocli.CommandLine;
+
+import java.io.PrintWriter;
+import java.io.StringWriter;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+/**
+ * Tests for the {@code init} command of {@link GocflCli}.
+ *
+ * @author Juergen Enge
+ */
+@DisplayName("CLI Init Command Tests")
+public class InitCommandTest {
+
+    @Test
+    @DisplayName("Should initialize OCFL 1.1 storage root with default options")
+    public void testInitDefaultStorageRoot(@TempDir Path tempDir) throws Exception {
+        Path rootPath = tempDir.resolve("repo-11");
+
+        int exitCode = GocflCli.execute("init", rootPath.toString());
+        assertThat(exitCode).isEqualTo(0);
+
+        // Verify Storage Root artifacts
+        assertThat(Files.exists(rootPath)).isTrue();
+        assertThat(Files.exists(rootPath.resolve("0=ocfl_1.1"))).isTrue();
+        assertThat(Files.exists(rootPath.resolve("ocfl_spec_1.1.md"))).isTrue();
+
+        // Verify loaded via Ocfl facade
+        StorageRoot storageRoot = Ocfl.loadStorageRoot(rootPath);
+        assertThat(storageRoot.getVersion()).isEqualTo(OcflVersion.V1_1);
+    }
+
+    @Test
+    @DisplayName("Should initialize OCFL 1.0 storage root when specified")
+    public void testInitOcfl10StorageRoot(@TempDir Path tempDir) throws Exception {
+        Path rootPath = tempDir.resolve("repo-10");
+
+        int exitCode = GocflCli.execute("init", rootPath.toString(), "--ocfl-version", "1.0", "-d", "sha256");
+        assertThat(exitCode).isEqualTo(0);
+
+        assertThat(Files.exists(rootPath.resolve("0=ocfl_1.0"))).isTrue();
+        assertThat(Files.exists(rootPath.resolve("ocfl_spec_1.0.md"))).isTrue();
+
+        StorageRoot storageRoot = Ocfl.loadStorageRoot(rootPath);
+        assertThat(storageRoot.getVersion()).isEqualTo(OcflVersion.V1_0);
+    }
+
+    @Test
+    @DisplayName("Should initialize OCFL 2.0 storage root when specified")
+    public void testInitOcfl20StorageRoot(@TempDir Path tempDir) throws Exception {
+        Path rootPath = tempDir.resolve("repo-20");
+
+        int exitCode = GocflCli.execute("init", rootPath.toString(), "-v", "2.0");
+        assertThat(exitCode).isEqualTo(0);
+
+        assertThat(Files.exists(rootPath.resolve("0=ocfl_2.0"))).isTrue();
+
+        StorageRoot storageRoot = Ocfl.loadStorageRoot(rootPath);
+        assertThat(storageRoot.getVersion()).isEqualTo(OcflVersion.V2_0);
+    }
+
+    @Test
+    @DisplayName("Should fail when invalid OCFL version is provided")
+    public void testInitInvalidVersion(@TempDir Path tempDir) {
+        Path rootPath = tempDir.resolve("repo-invalid");
+
+        int exitCode = GocflCli.execute("init", rootPath.toString(), "--ocfl-version", "9.9");
+        assertThat(exitCode).isNotEqualTo(0);
+    }
+
+    @Test
+    @DisplayName("Should fail when invalid digest algorithm is provided")
+    public void testInitInvalidDigest(@TempDir Path tempDir) {
+        Path rootPath = tempDir.resolve("repo-invalid-digest");
+
+        int exitCode = GocflCli.execute("init", rootPath.toString(), "--digest", "unknown-algo");
+        assertThat(exitCode).isNotEqualTo(0);
+    }
+
+    @Test
+    @DisplayName("Should display root CLI help output")
+    public void testRootHelpOutput() {
+        StringWriter out = new StringWriter();
+        CommandLine cmd = GocflCli.createCommandLine();
+        cmd.setOut(new PrintWriter(out));
+
+        int exitCode = cmd.execute("--help");
+        assertThat(exitCode).isEqualTo(0);
+        assertThat(out.toString()).contains("Usage: gocfl", "init", "Commands:");
+    }
+
+    @Test
+    @DisplayName("Should display init command help output")
+    public void testInitHelpOutput() {
+        StringWriter out = new StringWriter();
+        CommandLine cmd = GocflCli.createCommandLine();
+        cmd.setOut(new PrintWriter(out));
+
+        int exitCode = cmd.execute("init", "--help");
+        assertThat(exitCode).isEqualTo(0);
+        assertThat(out.toString()).contains("Usage: gocfl init", "--ocfl-version", "--digest");
+    }
+
+    @Test
+    @DisplayName("Should display CLI version information")
+    public void testVersionOutput() {
+        StringWriter out = new StringWriter();
+        CommandLine cmd = GocflCli.createCommandLine();
+        cmd.setOut(new PrintWriter(out));
+
+        int exitCode = cmd.execute("--version");
+        assertThat(exitCode).isEqualTo(0);
+        assertThat(out.toString()).contains("gocfl-java", "OCFL Specification:");
+    }
+
+    @Test
+    @DisplayName("Should initialize storage root with initial extension directory")
+    public void testInitWithDefaultStorageRootExtensions(@TempDir Path tempDir) throws Exception {
+        Path extDir = tempDir.resolve("ext-configs");
+        Path pairTreeDir = extDir.resolve("0002-flat-direct-storage-layout");
+        Files.createDirectories(pairTreeDir);
+        Files.writeString(pairTreeDir.resolve("config.json"), "{\"extensionName\": \"0002-flat-direct-storage-layout\"}");
+
+        Path rootPath = tempDir.resolve("repo-ext");
+
+        int exitCode = GocflCli.execute(
+                "init",
+                rootPath.toString(),
+                "--default-storageroot-extensions", extDir.toString()
+        );
+
+        assertThat(exitCode).isEqualTo(0);
+        assertThat(Files.exists(rootPath.resolve("0=ocfl_1.1"))).isTrue();
+        assertThat(Files.exists(rootPath.resolve("ocfl_layout.json"))).isTrue();
+        assertThat(Files.readString(rootPath.resolve("ocfl_layout.json"))).contains("0002-flat-direct-storage-layout");
+    }
+}

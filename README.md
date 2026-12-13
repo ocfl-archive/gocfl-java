@@ -12,6 +12,7 @@ Built for **Java 21+** (compatible with Java 25), `gocfl-java` delivers idiomati
 flowchart TD
     subgraph AppLayer ["Application Layer / Consumer"]
         Examples["gocfl-examples<br/><i>(Lifecycle, Add, Update, Validate)</i>"]
+        CLI["gocfl-cli<br/><i>(Picocli Terminal Client)</i>"]
     end
 
     subgraph CoreModule ["gocfl-core (Core OCFL Engine)"]
@@ -40,6 +41,9 @@ flowchart TD
 
     Examples --> CoreModule
     Examples -.-> UtilsModule
+    CLI --> CoreModule
+    CLI --> ExtModule
+    CLI -.-> UtilsModule
     ExtModule --> SPI
     CoreModule --> UtilsModule
     ExtModule --> UtilsModule
@@ -53,7 +57,7 @@ flowchart TD
     class Facade,Domain,Spec,SPI core;
     class CW,CS utils;
     class LayoutExt,DigestExt ext;
-    class Examples app;
+    class Examples,CLI app;
 ```
 
 ---
@@ -100,6 +104,14 @@ Standard and community-registered extensions for OCFL storage layouts, fixities,
 | **`0010-differential-n-tuple-omit-prefix-storage-layout`** | `ExtensionStorageRootPath` | Storage root hierarchy with differential tuple lengths. | [**gocfl-extensions/docs/extensions.md**](gocfl-extensions/docs/extensions.md) |
 | **`0011-direct-clean-path-layout`** | `ExtensionStorageRootPath` | Dangerous character sanitization & `=uXXXX` UTF encoding. | [**gocfl-extensions/docs/extensions.md**](gocfl-extensions/docs/extensions.md) |
 | **`0012-hash-and-no-prefix-id-n-tuple-storage-layout`** | `ExtensionStorageRootPath` | Multi-delimiter prefix omission & hashed N-tuples. | [**gocfl-extensions/docs/extensions.md**](gocfl-extensions/docs/extensions.md) |
+
+### `gocfl-cli`
+Modern Picocli-based command-line interface for OCFL storage roots, objects, and lifecycle commands.
+
+| Command | Description | Documentation |
+|---|---|---|
+| **`init`** | Initializes an empty OCFL storage root (`0=ocfl_1.x`) with version and digest configuration. | [**gocfl-cli/docs/cli.md**](gocfl-cli/docs/cli.md) |
+| **CLI Architecture** | Picocli subcommands, option parsing, exit codes, and programmatic usage. | [**gocfl-cli/docs/cli.md**](gocfl-cli/docs/cli.md) |
 
 ### `gocfl-examples`
 Runnable examples and walkthroughs for OCFL operations and lifecycles.
