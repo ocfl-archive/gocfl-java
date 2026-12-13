@@ -3,7 +3,7 @@
 ## Overview
 
 The `gocfl-java` test suite incorporates comprehensive end-to-end integration tests that validate the interaction of all subsystems across `gocfl-utils` and `gocfl-core`:
-- **Storage Root Lifecycle & Discovery**: Managing multi-object hierarchies across OCFL 1.0, 1.1, and 2.0.
+- **Storage Root Lifecycle & Discovery**: Managing multi-object hierarchies across OCFL 1.0, 1.1, and prepared 2.0 stubs.
 - **Object Mutation & Deduplication**: Multi-version mutations (add, modify, delete, rename, restore) with content-addressable storage.
 - **Cryptographic Streaming & Fixities**: Multi-digest calculation (SHA-512, SHA-256, MD5, SHA-1) using virtual threads and pipes.
 - **Specification Compliance & Fault Injection**: Negative testing of corrupted payloads, broken sidecars, missing declarations, and sequence gaps.
@@ -23,7 +23,7 @@ graph TD
 
     subgraph "Integration Test Suites (org.gocfl.integration)"
         IT1["1. ObjectLifecycleIntegrationTest<br/>(v1→v2→v3→v4 Deduplication & Extraction)"]
-        IT2["2. StorageRootIntegrationTest<br/>(1.0/1.1/2.0 Roots & Hierarchy Discovery)"]
+        IT2["2. StorageRootIntegrationTest<br/>(1.0/1.1 Roots & 2.0 Draft Stubs)"]
         IT3["3. FixityAndChecksumIntegrationTest<br/>(Multi-Digest Streaming & Fixity Validation)"]
         IT4["4. ValidationFaultInjectionIntegrationTest<br/>(Bitflip, Sidecar & Namaste Sabotage)"]
         IT5["5. VirtualFileSystemIntegrationTest<br/>(Jimfs In-Memory & Cross-FS Export)"]
@@ -102,7 +102,7 @@ sequenceDiagram
 **Purpose:** Verifies multi-version storage root bootstrapping and deep object discovery.
 
 #### Key Verifications:
-- **Version Compatibility:** Initializing storage roots across OCFL 1.0 (`0=ocfl_1.0`), OCFL 1.1 (`0=ocfl_1.1`), and OCFL 2.0 (`0=ocfl_2.0`).
+- **Version Compatibility:** Initializing storage roots across standard OCFL 1.0 (`0=ocfl_1.0`), OCFL 1.1 (`0=ocfl_1.1`), and prepared draft 2.0 stubs (`0=ocfl_2.0`).
 - **Hierarchy Discovery:** Populates objects across flat roots, single-level subfolders (`department_a/obj-002`), and deeply nested directory trees (`archives/2026/q4/obj-003`). `storageRoot.getObjectFolders()` recursively scans and returns all 4 object paths.
 - **Automatic Version Detection:** Loads and validates each discovered object dynamically using `Ocfl.detectObjectVersion()`.
 

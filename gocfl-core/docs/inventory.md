@@ -1,6 +1,6 @@
 # OCFL Inventory Package (`org.gocfl.ocfl.inventory`)
 
-The **`org.gocfl.ocfl.inventory`** package provides a complete, modern, and type-safe Java implementation of the **OCFL Inventory (`inventory.json`)** according to the Oxford Common File Layout (OCFL) specifications (OCFL 1.0, 1.1, and 2.0).
+The **`org.gocfl.ocfl.inventory`** package provides a complete, modern, and type-safe Java implementation of the **OCFL Inventory (`inventory.json`)** according to the Oxford Common File Layout (OCFL) specifications (OCFL 1.0 and 1.1, with prepared draft stubs for 2.0).
 
 ---
 
@@ -147,7 +147,7 @@ classDiagram
    - `org.gocfl.ocfl.inventory.impl`: Common abstract base classes encapsulating standard algorithms.
    - `org.gocfl.ocfl.inventory.impl.v10`: OCFL 1.0 specific implementations.
    - `org.gocfl.ocfl.inventory.impl.v11`: OCFL 1.1 specific implementations (default).
-   - `org.gocfl.ocfl.inventory.impl.v20`: OCFL 2.0 specific implementations.
+   - `org.gocfl.ocfl.inventory.impl.v20`: OCFL 2.0 prepared draft implementations.
 
 2. **Polymorphic Jackson Deserialization**:
    Jackson automatically deserializes `inventory.json` into `InventoryV10`, `InventoryV11`, or `InventoryV20` based on the `"type"` field:

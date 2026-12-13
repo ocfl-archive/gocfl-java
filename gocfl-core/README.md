@@ -1,6 +1,6 @@
 # gocfl-core
 
-`gocfl-core` is the core engine of `gocfl-java`, providing the complete domain model and specification logic for the **Oxford Common File Layout (OCFL)** v1.0, v1.1, and v2.0.
+`gocfl-core` is the core engine of `gocfl-java`, providing the complete domain model and specification logic for the **Oxford Common File Layout (OCFL)** v1.0 and v1.1 (with prepared draft stubs for v2.0).
 
 ---
 
@@ -26,7 +26,7 @@ graph TD
 | Package | Description | Documentation |
 |---|---|---|
 | **`org.gocfl.ocfl`** | High-level orchestration facade and convenience one-liners for loading, initializing, validating, extracting, and version detection. | [**docs/ocfl.md**](docs/ocfl.md) |
-| **`org.gocfl.ocfl.version`** | OCFL version management (`1.0`, `1.1`, `2.0`), Namaste declaration file utilities, version comparison operations, and embedded specifications. | [**docs/version.md**](docs/version.md) |
+| **`org.gocfl.ocfl.version`** | OCFL version management (`1.0`, `1.1`, and prepared draft fragments for `2.0`), Namaste declaration file utilities, version comparison operations, and embedded specifications. | [**docs/version.md**](docs/version.md) |
 | **`org.gocfl.ocfl.validation`** | OCFL validation error & warning codes (`E000`–`E112`, `W000`–`W016`), immutable error instances, dynamic JSON error catalogs, and status collectors. | [**docs/validation.md**](docs/validation.md) |
 | **`org.gocfl.ocfl.inventory`** | OCFL Inventory (`inventory.json`) representation, Version history, Manifest, State, Fixity blocks, cryptographic digests, and metadata obfuscation. | [**docs/inventory.md**](docs/inventory.md) |
 | **`org.gocfl.ocfl.logger`** | Structured OCFL logging based on SLF4J 2.0+ Fluent API, contextual key-value pairs, specification version tracking, and integrated validation status collection. | [**docs/logger.md**](docs/logger.md) |
@@ -34,7 +34,7 @@ graph TD
 | **`org.gocfl.extensions`** | Base extension implementations: `org.gocfl.extensions.initial` (`initial`) and `org.gocfl.extensions.manager` (`NNNN-gocfl-extension-manager`). | [**docs/extension.md**](docs/extension.md) |
 | **`org.gocfl.ocfl.storageroot`** | Storage Root management, root conformance declarations, layout path mapping, and recursive object folder discovery. | [**docs/storageroot.md**](docs/storageroot.md) |
 | **`org.gocfl.ocfl.object`** | OCFL Object lifecycle, version mutation (`VersionWriter`), multi-hash streaming with `gocfl-utils`, extraction, and validation. | [**docs/object.md**](docs/object.md) |
-| **`org.gocfl.ocfl.factory`** | Unified Factory architecture combining object, inventory, storage root, and extension factories across OCFL specification versions (`1.0`, `1.1`, `2.0`). | [**docs/factory.md**](docs/factory.md) |
+| **`org.gocfl.ocfl.factory`** | Unified Factory architecture combining object, inventory, storage root, and extension factories across OCFL specification versions (`1.0`, `1.1`, and prepared `2.0` stubs). | [**docs/factory.md**](docs/factory.md) |
 
 ---
 

@@ -1,6 +1,6 @@
 # OCFL Unified Factory Module (`org.gocfl.ocfl.factory`)
 
-The `org.gocfl.ocfl.factory` package provides a **Unified Factory** architecture to instantiate all OCFL components (Objects, Inventories, Storage Roots, and Extensions) correctly according to specific OCFL specification versions (1.0, 1.1, and 2.0).
+The `org.gocfl.ocfl.factory` package provides a **Unified Factory** architecture to instantiate all OCFL components (Objects, Inventories, Storage Roots, and Extensions) correctly according to specific OCFL specification versions (1.0 and 1.1, with prepared draft stubs for 2.0).
 
 ---
 

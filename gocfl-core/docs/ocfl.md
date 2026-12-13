@@ -35,7 +35,7 @@ graph TD
 
 ### 1. Version Detection (`detectObjectVersion`, `detectStorageRootVersion`)
 
-Automatically identifies the OCFL specification version (`1.0`, `1.1`, or `2.0`) of an object or storage root by scanning for Namaste conformance files (`0=ocfl_object_1.x` / `0=ocfl_1.x`):
+Automatically identifies the OCFL specification version (`1.0`, `1.1`, or prepared `2.0` draft stubs) of an object or storage root by scanning for Namaste conformance files (`0=ocfl_object_1.x` / `0=ocfl_1.x`):
 
 ```java
 import org.gocfl.ocfl.Ocfl;

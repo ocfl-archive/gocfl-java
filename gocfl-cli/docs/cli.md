@@ -64,7 +64,7 @@ Options:
   -q, --quiet                Suppress informative console output
   -v, --ocfl-version=<ocflVersion>
                              OCFL specification version for new storage root (1.0,
-                               1.1, 2.0; default: 1.1)
+                               1.1; 2.0 draft/prepared; default: 1.1)
   -V, --version              Print version information and exit.
 ```
 
@@ -131,11 +131,13 @@ gocfl init /data/archive/legacy-repo --ocfl-version 1.0 -d sha256
 
 ---
 
-### 3. Future OCFL 2.0 Initialization
+### 3. Future / Experimental OCFL 2.0 Initialization (Draft / Fragmentary)
 
 ```bash
 gocfl init /data/archive/nextgen-repo -v 2.0
 ```
+
+*(Note: OCFL 2.0 is not yet an official release and is included only in a prepared/fragmentary state for future specification readiness).*
 
 ---
 

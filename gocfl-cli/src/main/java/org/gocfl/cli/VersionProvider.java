@@ -33,7 +33,7 @@ public class VersionProvider implements IVersionProvider {
 
         return new String[]{
                 "gocfl-java " + version,
-                "OCFL Specification: 1.0, 1.1, 2.0",
+                "OCFL Specification: 1.0, 1.1 (2.0 prepared / draft)",
                 "JVM: " + System.getProperty("java.version") + " (" + System.getProperty("java.vendor") + ")",
                 "OS: " + System.getProperty("os.name") + " " + System.getProperty("os.version") + " (" + System.getProperty("os.arch") + ")"
         };

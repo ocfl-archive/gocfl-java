@@ -40,7 +40,7 @@ classDiagram
 |---|---|---|---|---|---|
 | `OcflVersion.V1_0` | `V10` | `"1.0"` | `1.0` | `ocfl_spec_1.0.md` | OCFL Specification 1.0 |
 | `OcflVersion.V1_1` | `V11` | `"1.1"` | `1.1` | `ocfl_spec_1.1.md` | OCFL Specification 1.1 |
-| `OcflVersion.V2_0` | `V20` | `"2.0"` | `2.0` | *(None)* | Future OCFL 2.0 placeholder |
+| `OcflVersion.V2_0` | - | `"2.0"` | `2.0` | *(None)* | Prepared draft stub for future OCFL 2.0 (not yet officially released) |
 | `OcflVersion.DEFAULT` | - | `"1.1"` | `1.1` | `ocfl_spec_1.1.md` | Default version for new OCFL objects |
 
 ---

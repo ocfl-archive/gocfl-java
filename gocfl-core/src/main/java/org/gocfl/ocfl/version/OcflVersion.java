@@ -47,7 +47,7 @@ public enum OcflVersion implements Comparable<OcflVersion> {
     V1_1("1.1", 1.1, "ocfl_spec_1.1.md"),
 
     /**
-     * Future OCFL Version 2.0.
+     * Prepared draft stub for future OCFL Version 2.0 (not yet officially released).
      */
     V2_0("2.0", 2.0, null);
 

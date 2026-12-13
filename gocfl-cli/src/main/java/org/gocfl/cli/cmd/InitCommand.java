@@ -60,7 +60,7 @@ public class InitCommand implements Callable<Integer> {
 
     @Option(
             names = {"--ocfl-version", "-v"},
-            description = "OCFL specification version for new storage root (1.0, 1.1, 2.0; default: ${DEFAULT-VALUE})",
+            description = "OCFL specification version for new storage root (1.0, 1.1; 2.0 prepared/draft; default: ${DEFAULT-VALUE})",
             defaultValue = "1.1"
     )
     private String ocflVersion = "1.1";

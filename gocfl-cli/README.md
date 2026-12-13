@@ -10,7 +10,7 @@ Command line interface for `gocfl-java` built with [Picocli](https://picocli.inf
 
 - **Picocli 4.x Architecture:** Type-safe commands, subcommands, ANSI color output, and automatic `--help` and `--version` generation.
 - **Java 21+ & NIO.2 Native:** Integrates seamlessly with virtual threads and NIO.2 filesystem providers.
-- **Full OCFL Specification Support:** Compatible with OCFL 1.0, 1.1, and 2.0.
+- **Full OCFL Specification Support:** Compatible with OCFL 1.0 and 1.1 (with prepared experimental fragments for 2.0).
 
 ---
 
