@@ -14,6 +14,7 @@ graph TD
     
     INIT["init (InitCommand)<br/>Initializes an empty OCFL storage root"]
     ADD["add (AddCommand)<br/>Adds new object to existing storage root"]
+    INITCONF["initconfig (InitConfigCommand)<br/>Extracts user config & extension templates"]
     CREATE["create (Planned)<br/>Initializes storage root & ingests object"]
     UPD["update (Planned)<br/>Updates object version"]
     VAL["validate (Planned)<br/>Validates storage root or object"]
@@ -22,6 +23,7 @@ graph TD
     
     CLI --> INIT
     CLI --> ADD
+    CLI --> INITCONF
     CLI -.-> CREATE
     CLI -.-> UPD
     CLI -.-> VAL
@@ -35,6 +37,8 @@ graph TD
     ADD --> FACADE
     ADD --> FACTORY
     ADD --> EXT
+
+    INITCONF --> TEMPLATES["org.gocfl.cli.config.DefaultTemplates"]
 ```
 
 ---
@@ -197,6 +201,64 @@ sequenceDiagram
 
 ---
 
+### 3. `initconfig` — Initialize User Configuration & Extension Templates
+
+Initializes the GOCFL user configuration directory (default: `~/gocfl`), creates a customized `gocfl.toml` file, and extracts all default extension configuration templates (for storage roots and objects) and helper scripts.
+
+#### Syntax & Options
+
+```text
+Usage: gocfl initconfig [-fhqV] [--extension-folder=<folder>] [--extensions]
+                        [--fullconfig] [--script-folder=<folder>] [--scripts]
+                        [-t=<file>] [<config-folder>]
+
+Initializes GOCFL user configuration and extracts extension templates
+
+Parameters:
+      [<config-folder>]      Target configuration folder (default: ~/gocfl)
+
+Options:
+      --extension-folder=<folder>
+                             Subfolder for extension templates (default: extensions)
+      --extensions           Extract extension templates (default: true)
+  -f, --force                Overwrite existing configuration and template files
+      --fullconfig           Store all configuration options instead of minimal configuration
+  -h, --help                 Show this help message and exit.
+  -q, --quiet                Suppress informative console output
+      --script-folder=<folder>
+                             Subfolder for extension scripts (default: scripts)
+      --scripts              Extract extension scripts (default: true)
+  -t, --toml=<file>          Name of TOML config file (default: gocfl.toml)
+  -V, --version              Print version information and exit.
+```
+
+#### `initconfig` Lifecycle & Data Flow
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor User
+    participant CLI as GocflCli / InitConfigCommand
+    participant Templates as DefaultTemplates
+    participant FS as NIO.2 Filesystem
+
+    User->>CLI: gocfl initconfig ~/gocfl
+    CLI->>FS: Create target config folder (~/gocfl) if missing
+    opt Extract extension templates (default: true)
+        CLI->>Templates: extractExtensionTemplates(~/gocfl/extensions)
+        Templates->>FS: Write extensions/storageroot/ and extensions/object/ templates
+    end
+    opt Extract script templates (default: true)
+        CLI->>Templates: extractScriptTemplates(~/gocfl/scripts)
+        Templates->>FS: Write helper scripts (pdf2thumb, video2thumb)
+    end
+    CLI->>Templates: loadDefaultToml()
+    CLI->>FS: Write ~/gocfl/gocfl.toml (configured with extension paths)
+    CLI-->>User: Exit code 0 + Success summary
+```
+
+---
+
 ## Command Lifecycle & Data Flow
 
 When executing `gocfl init`, the command performs the following sequence:
@@ -303,6 +365,25 @@ gocfl add /data/archive/my-storage-root /tmp/sample-data \
   -a "mailto:archivist@unibas.ch" \
   -f "sha256,md5" \
   --deduplicate
+```
+
+---
+
+### 7. Initializing User Configuration & Extension Templates (`gocfl initconfig`)
+
+To create a default user configuration in `~/gocfl` with extracted extension templates and helper scripts:
+
+```bash
+gocfl initconfig
+```
+
+**Console Output:**
+```text
+Initialized GOCFL configuration:
+  Config Folder:        /home/user/gocfl
+  TOML Configuration:   /home/user/gocfl/gocfl.toml (written)
+  Extension Templates:  13 templates extracted to /home/user/gocfl/extensions
+  Script Templates:     4 scripts extracted to /home/user/gocfl/scripts
 ```
 
 ---

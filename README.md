@@ -111,7 +111,9 @@ Modern Picocli-based command-line interface for OCFL storage roots, objects, and
 | Command | Description | Documentation |
 |---|---|---|
 | **`init`** | Initializes an empty OCFL storage root (`0=ocfl_1.x`) with version and digest configuration. | [**gocfl-cli/docs/cli.md**](gocfl-cli/docs/cli.md) |
-| **CLI Architecture** | Picocli subcommands, option parsing, exit codes, and programmatic usage. | [**gocfl-cli/docs/cli.md**](gocfl-cli/docs/cli.md) |
+| **`add`** | Adds a new object to an existing OCFL storage root (`v1`) with commit metadata and fixity hashes. | [**gocfl-cli/docs/cli.md**](gocfl-cli/docs/cli.md) |
+| **`initconfig`** | Initializes GOCFL user configuration (`~/gocfl/gocfl.toml`) and extracts extension templates. | [**gocfl-cli/docs/cli.md**](gocfl-cli/docs/cli.md) |
+| **CLI Architecture** | Picocli subcommands, TOML config resolution, option parsing, and programmatic usage. | [**gocfl-cli/docs/cli.md**](gocfl-cli/docs/cli.md) |
 
 ### `gocfl-examples`
 Runnable examples and walkthroughs for OCFL operations and lifecycles.

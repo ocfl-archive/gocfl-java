@@ -17,6 +17,7 @@ package org.gocfl.cli;
 
 import org.gocfl.cli.cmd.AddCommand;
 import org.gocfl.cli.cmd.InitCommand;
+import org.gocfl.cli.cmd.InitConfigCommand;
 import picocli.CommandLine;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.HelpCommand;
@@ -41,6 +42,7 @@ import java.util.concurrent.Callable;
         subcommands = {
                 InitCommand.class,
                 AddCommand.class,
+                InitConfigCommand.class,
                 HelpCommand.class
         }
 )
