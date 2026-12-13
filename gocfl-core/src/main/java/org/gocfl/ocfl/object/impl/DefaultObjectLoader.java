@@ -56,6 +56,17 @@ public class DefaultObjectLoader implements Loader {
     }
 
     /**
+     * Sets the {@link ExtensionFactory} for resolving object extensions.
+     *
+     * @param factory extension factory
+     * @return this loader for chaining
+     */
+    public DefaultObjectLoader withExtensionFactory(ExtensionFactory factory) {
+        this.extensionFactory = factory;
+        return this;
+    }
+
+    /**
      * Sets the {@link OcflLogger} for capturing validation warnings and errors during loading.
      *
      * @param logger target logger

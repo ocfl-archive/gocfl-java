@@ -79,6 +79,16 @@ public enum InventorySpec {
     }
 
     /**
+     * Returns the appropriate {@link InventorySpec} for the given {@link OcflVersion} (alias for {@link #fromVersion(OcflVersion)}).
+     *
+     * @param version OCFL version
+     * @return matching inventory specification enum
+     */
+    public static InventorySpec fromOcflVersion(OcflVersion version) {
+        return fromVersion(version);
+    }
+
+    /**
      * Resolves an {@link InventorySpec} from its URL string.
      *
      * @param url specification type URL string

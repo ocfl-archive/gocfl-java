@@ -70,6 +70,11 @@ public abstract class AbstractOcflObject implements OcflObject {
         return logger;
     }
 
+    @Override
+    public org.gocfl.ocfl.validation.ValidationStatus getValidationStatus() {
+        return logger != null ? logger.getValidationStatus() : new org.gocfl.ocfl.validation.ValidationStatus();
+    }
+
     public AbstractOcflObject withExtensionFactory(ExtensionFactory extensionFactory) {
         this.extensionFactory = extensionFactory;
         return this;

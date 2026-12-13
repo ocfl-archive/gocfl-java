@@ -4,6 +4,7 @@ open module org.gocfl {
     requires org.slf4j;
     requires com.google.common.jimfs;
 
+    exports org.gocfl.ocfl;
     exports org.gocfl.ocfl.version;
     exports org.gocfl.ocfl.validation;
     exports org.gocfl.ocfl.inventory;
@@ -28,4 +29,9 @@ open module org.gocfl {
     exports org.gocfl.ocfl.object.impl.v10;
     exports org.gocfl.ocfl.object.impl.v11;
     exports org.gocfl.ocfl.object.impl.v20;
+    exports org.gocfl.ocfl.factory;
+    exports org.gocfl.ocfl.factory.impl;
+    exports org.gocfl.ocfl.factory.impl.v10;
+    exports org.gocfl.ocfl.factory.impl.v11;
+    exports org.gocfl.ocfl.factory.impl.v20;
 }

@@ -51,6 +51,17 @@ public class DefaultStorageRootLoader implements StorageRootLoader {
     }
 
     /**
+     * Sets the {@link ExtensionFactory} for resolving storage root extensions.
+     *
+     * @param extensionFactory extension factory
+     * @return this loader for chaining
+     */
+    public DefaultStorageRootLoader withExtensionFactory(ExtensionFactory extensionFactory) {
+        this.extensionFactory = extensionFactory;
+        return this;
+    }
+
+    /**
      * Sets the {@link OcflLogger} for capturing validation warnings and errors during loading.
      *
      * @param logger target logger

@@ -67,7 +67,7 @@ public class DefaultObjectExtractor implements Extractor {
             throw new IOException("Cannot extract: object has no inventory");
         }
 
-        VersionNumber targetVersion = versionNumber != null ? versionNumber : inventory.getHead();
+        VersionNumber targetVersion = (versionNumber != null && versionNumber.isValid() && !versionNumber.isLatest()) ? versionNumber : inventory.getHead();
         Versions versions = inventory.getVersions();
         if (versions == null || !versions.hasVersion(targetVersion)) {
             throw new FileNotFoundException("Version " + targetVersion + " not found in object " + inventory.getId());

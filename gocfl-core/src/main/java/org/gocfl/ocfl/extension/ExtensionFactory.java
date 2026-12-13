@@ -144,6 +144,15 @@ public interface ExtensionFactory {
     }
 
     /**
+     * Returns a new default {@link ExtensionFactory} instance (alias for {@link #create()}).
+     *
+     * @return default extension factory
+     */
+    static ExtensionFactory getDefault() {
+        return create();
+    }
+
+    /**
      * Creates a new default {@link ExtensionFactory} configured with external parameters and logger.
      *
      * @param params external parameters map

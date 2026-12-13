@@ -183,11 +183,27 @@ public interface OcflObject extends Closeable {
     OcflVersion getOcflVersion();
 
     /**
+     * Returns the OCFL specification version of this object (alias for {@link #getOcflVersion()}).
+     *
+     * @return OCFL version
+     */
+    default OcflVersion getVersion() {
+        return getOcflVersion();
+    }
+
+    /**
      * Checks if the object has been modified.
      *
      * @return {@code true} if modified
      */
     boolean isModified();
+
+    /**
+     * Returns the validation status containing any collected errors or warnings.
+     *
+     * @return validation status
+     */
+    org.gocfl.ocfl.validation.ValidationStatus getValidationStatus();
 
     /**
      * Writes formatted statistical and diagnostic information about the object.

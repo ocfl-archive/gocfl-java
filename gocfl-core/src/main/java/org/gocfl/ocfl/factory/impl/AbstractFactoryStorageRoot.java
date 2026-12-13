@@ -1,0 +1,114 @@
+package org.gocfl.ocfl.factory.impl;
+
+import org.gocfl.ocfl.extension.ExtensionFactory;
+import org.gocfl.ocfl.factory.FactoryStorageRoot;
+import org.gocfl.ocfl.logger.OcflLogger;
+import org.gocfl.ocfl.storageroot.StorageRoot;
+import org.gocfl.ocfl.storageroot.StorageRootInitializer;
+import org.gocfl.ocfl.storageroot.StorageRootLoader;
+import org.gocfl.ocfl.storageroot.impl.DefaultStorageRootInitializer;
+import org.gocfl.ocfl.storageroot.impl.DefaultStorageRootLoader;
+import org.gocfl.ocfl.storageroot.impl.v10.StorageRootV10;
+import org.gocfl.ocfl.storageroot.impl.v11.StorageRootV11;
+import org.gocfl.ocfl.storageroot.impl.v20.StorageRootV20;
+import org.gocfl.ocfl.version.OcflVersion;
+
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Objects;
+
+/**
+ * Abstract base class providing common implementation logic for {@link FactoryStorageRoot}.
+ */
+public abstract class AbstractFactoryStorageRoot implements FactoryStorageRoot {
+
+    protected final OcflVersion version;
+    protected ExtensionFactory extensionFactory;
+    protected OcflLogger logger;
+    protected Map<String, Object> config;
+
+    /**
+     * Constructs a new {@code AbstractFactoryStorageRoot} with the given specification version, extension factory, and logger.
+     *
+     * @param version OCFL version
+     * @param extensionFactory extension factory (falls back to default if null)
+     * @param logger OCFL logger (falls back to no-op logger if null)
+     */
+    public AbstractFactoryStorageRoot(OcflVersion version,
+                                      ExtensionFactory extensionFactory,
+                                      OcflLogger logger) {
+        this.version = Objects.requireNonNull(version, "version must not be null");
+        this.extensionFactory = extensionFactory != null ? extensionFactory : ExtensionFactory.getDefault();
+        this.logger = logger != null ? logger : OcflLogger.nop();
+        this.config = new LinkedHashMap<>();
+    }
+
+    @Override
+    public OcflVersion getVersion() {
+        return version;
+    }
+
+    @Override
+    public ExtensionFactory getExtensionFactory() {
+        return extensionFactory;
+    }
+
+    @Override
+    public OcflLogger getLogger() {
+        return logger;
+    }
+
+    @Override
+    public Map<String, Object> getConfig() {
+        return Collections.unmodifiableMap(config);
+    }
+
+    @Override
+    public FactoryStorageRoot withConfig(Map<String, Object> config) {
+        this.config = config != null ? new LinkedHashMap<>(config) : new LinkedHashMap<>();
+        return this;
+    }
+
+    @Override
+    public FactoryStorageRoot withConfig(String key, Object value) {
+        if (key != null) {
+            this.config.put(key, value);
+        }
+        return this;
+    }
+
+    @Override
+    public FactoryStorageRoot withLogger(OcflLogger logger) {
+        this.logger = logger != null ? logger : OcflLogger.nop();
+        return this;
+    }
+
+    @Override
+    public FactoryStorageRoot withExtensionFactory(ExtensionFactory extensionFactory) {
+        this.extensionFactory = extensionFactory != null ? extensionFactory : ExtensionFactory.getDefault();
+        return this;
+    }
+
+    @Override
+    public StorageRoot newStorageRoot() {
+        return switch (version) {
+            case V1_0 -> new StorageRootV10(this);
+            case V1_1 -> new StorageRootV11(this);
+            case V2_0 -> new StorageRootV20(this);
+            default -> new StorageRootV11(this);
+        };
+    }
+
+    @Override
+    public StorageRootLoader newStorageRootLoader() {
+        return new DefaultStorageRootLoader()
+                .withExtensionFactory(extensionFactory)
+                .withLogger(logger);
+    }
+
+    @Override
+    public StorageRootInitializer newStorageRootInitializer() {
+        return new DefaultStorageRootInitializer();
+    }
+}

@@ -28,6 +28,7 @@ graph TD
         EXT["org.gocfl.ocfl.extension<br/>(Extension Manager & Virtual I/O)"]
         SR["org.gocfl.ocfl.storageroot<br/>(Storage Root & Object Discovery)"]
         OBJ["org.gocfl.ocfl.object<br/>(Objects, Versioning & Validation)"]
+        FACT["org.gocfl.ocfl.factory<br/>(Unified Facade & Abstract Factories)"]
     end
 
     Utils --> CW
@@ -39,6 +40,7 @@ graph TD
     Core --> EXT
     Core --> SR
     Core --> OBJ
+    Core --> FACT
 ```
 
 ---
@@ -50,6 +52,7 @@ The core OCFL specification engine and domain models.
 
 | Package | Description | Documentation |
 |---|---|---|
+| **`org.gocfl.ocfl`** | High-level orchestration facade and convenience one-liners for loading, initializing, validating, extracting, and version detection. | [**docs/ocfl.md**](docs/ocfl.md) |
 | **`org.gocfl.ocfl.version`** | OCFL version management (`1.0`, `1.1`, `2.0`), Namaste filename generation/extraction, version comparisons, and embedded specifications. | [**docs/version.md**](docs/version.md) |
 | **`org.gocfl.ocfl.validation`** | OCFL validation error & warning codes (`E000`–`E112`, `W000`–`W016`), immutable error instances, dynamic JSON error catalogs, and status collectors. | [**docs/validation.md**](docs/validation.md) |
 | **`org.gocfl.ocfl.inventory`** | OCFL Inventory (`inventory.json`) representation, Version history, Manifest, State, Fixity blocks, cryptographic digests, and metadata obfuscation. | [**docs/inventory.md**](docs/inventory.md) |
@@ -57,6 +60,7 @@ The core OCFL specification engine and domain models.
 | **`org.gocfl.ocfl.extension`** | OCFL extension framework, initial extension (`initial`), extension manager (`NNNN-gocfl-extension-manager`), sorting/exclusion rules, and virtual file systems. | [**docs/extension.md**](docs/extension.md) |
 | **`org.gocfl.ocfl.storageroot`** | Storage Root management, root conformance declarations, layout path mapping, and recursive object folder discovery. | [**docs/storageroot.md**](docs/storageroot.md) |
 | **`org.gocfl.ocfl.object`** | OCFL Object lifecycle, version mutation (`VersionWriter`), multi-hash streaming with `gocfl-utils`, extraction, and validation. | [**docs/object.md**](docs/object.md) |
+| **`org.gocfl.ocfl.factory`** | Unified Factory architecture combining object, inventory, storage root, and extension factories across OCFL specification versions (`1.0`, `1.1`, `2.0`). | [**docs/factory.md**](docs/factory.md) |
 
 ### `gocfl-utils`
 High-throughput concurrent streaming and cryptographic checksum utilities.
@@ -70,7 +74,31 @@ High-throughput concurrent streaming and cryptographic checksum utilities.
 
 ## Quick Start
 
-### 1. Concurrent Multi-Hash Streaming (`gocfl-utils`)
+### 1. High-Level Facade (`gocfl-core`)
+
+```java
+import org.gocfl.ocfl.Ocfl;
+import org.gocfl.ocfl.inventory.DigestAlgorithm;
+import org.gocfl.ocfl.object.OcflObject;
+import org.gocfl.ocfl.validation.ValidationStatus;
+import java.nio.file.Path;
+
+// 1. Load an object with automatic OCFL version detection
+OcflObject object = Ocfl.loadObject(Path.of("/data/storage/obj-01"));
+
+// 2. Validate object structure, manifests, and fixity checksums
+ValidationStatus status = Ocfl.validateObject(Path.of("/data/storage/obj-01"));
+if (status.isValid()) {
+    System.out.println("Object is valid!");
+}
+
+// 3. Initialize a new OCFL object
+OcflObject newObj = Ocfl.initObject(Path.of("/data/storage/obj-02"), "ark:/12345/bcd987", DigestAlgorithm.SHA512);
+```
+
+---
+
+### 2. Concurrent Multi-Hash Streaming (`gocfl-utils`)
 
 ```java
 import org.gocfl.utils.checksum.*;
@@ -138,6 +166,25 @@ status.add(error);
 if (!status.isValid()) {
     System.err.println("Validation failed with " + status.getErrors().size() + " error(s)");
 }
+```
+
+---
+
+### 4. Instantiating via Unified Factory (`gocfl-core`)
+
+```java
+import org.gocfl.ocfl.factory.*;
+import org.gocfl.ocfl.object.OcflObject;
+import org.gocfl.ocfl.version.OcflVersion;
+
+// Create unified factory for OCFL 1.1
+FactoryObject objectFactory = OcflFactory.createObjectFactory(OcflVersion.V1_1);
+
+// Instantiate uninitialized object bound to version factory
+OcflObject object = objectFactory.newObject();
+
+// Or instantiate directly via convenience facade
+OcflObject quickObject = OcflFactory.createObject();
 ```
 
 ---

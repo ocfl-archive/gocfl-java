@@ -1,0 +1,112 @@
+package org.gocfl.ocfl.factory;
+
+import org.gocfl.ocfl.extension.ExtensionFactory;
+import org.gocfl.ocfl.inventory.InventoryFactory;
+import org.gocfl.ocfl.inventory.InventorySpec;
+import org.gocfl.ocfl.logger.OcflLogger;
+import org.gocfl.ocfl.object.ObjectFactory;
+import org.gocfl.ocfl.version.OcflVersion;
+
+import java.util.Map;
+
+/**
+ * Unified factory interface for OCFL Objects.
+ * <p>
+ * Combines the capabilities of {@link ObjectFactory} (for object lifecycle components such as
+ * loaders, initializers, validators, extractors, and version writers) and {@link InventoryFactory}
+ * (for inventory documents, manifests, versions, states, fixity blocks, and users).
+ * <p>
+ * Corresponds to {@code factory.Object} in the Go {@code gocfl} implementation.
+ *
+ * @see ObjectFactory
+ * @see InventoryFactory
+ * @see OcflFactory
+ */
+public interface FactoryObject extends ObjectFactory, InventoryFactory {
+
+    /**
+     * Returns the OCFL specification version associated with this unified factory.
+     *
+     * @return OCFL version
+     */
+    @Override
+    OcflVersion getVersion();
+
+    /**
+     * Returns the OCFL specification version associated with this factory (alias for {@link #getVersion()}).
+     *
+     * @return OCFL version
+     */
+    @Override
+    default OcflVersion getOcflVersion() {
+        return getVersion();
+    }
+
+    /**
+     * Returns the {@link InventorySpec} definition matching the factory's OCFL version.
+     *
+     * @return inventory specification
+     */
+    InventorySpec getSpec();
+
+    /**
+     * Returns the {@link ExtensionFactory} configured on this factory.
+     *
+     * @return extension factory
+     */
+    ExtensionFactory getExtensionFactory();
+
+    /**
+     * Returns the {@link OcflLogger} configured on this factory.
+     *
+     * @return OCFL logger
+     */
+    OcflLogger getLogger();
+
+    /**
+     * Returns the configuration parameters map for sub-component creation.
+     *
+     * @return immutable copy or view of the configuration map
+     */
+    Map<String, Object> getConfig();
+
+    /**
+     * Sets the configuration parameters for this factory.
+     *
+     * @param config configuration map
+     * @return this factory (or a new configured instance) for chaining
+     */
+    FactoryObject withConfig(Map<String, Object> config);
+
+    /**
+     * Adds or overrides a single configuration parameter.
+     *
+     * @param key configuration parameter key
+     * @param value configuration parameter value
+     * @return this factory for chaining
+     */
+    FactoryObject withConfig(String key, Object value);
+
+    /**
+     * Sets the logger to be used by all components created by this factory.
+     *
+     * @param logger target logger
+     * @return this factory for chaining
+     */
+    FactoryObject withLogger(OcflLogger logger);
+
+    /**
+     * Sets the extension factory to be used by all components created by this factory.
+     *
+     * @param extensionFactory extension factory
+     * @return this factory for chaining
+     */
+    FactoryObject withExtensionFactory(ExtensionFactory extensionFactory);
+
+    /**
+     * Creates a deep copy of this factory with identical configuration and dependencies.
+     *
+     * @return a cloned factory instance
+     */
+    FactoryObject copy();
+}
