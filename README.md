@@ -26,6 +26,8 @@ graph TD
         INV["org.gocfl.ocfl.inventory<br/>(Inventory, Manifest & State)"]
         LOG["org.gocfl.ocfl.logger<br/>(SLF4J 2.0+ Fluent Logger)"]
         EXT["org.gocfl.ocfl.extension<br/>(Extension Manager & Virtual I/O)"]
+        SR["org.gocfl.ocfl.storageroot<br/>(Storage Root & Object Discovery)"]
+        OBJ["org.gocfl.ocfl.object<br/>(Objects, Versioning & Validation)"]
     end
 
     Utils --> CW
@@ -35,6 +37,8 @@ graph TD
     Core --> INV
     Core --> LOG
     Core --> EXT
+    Core --> SR
+    Core --> OBJ
 ```
 
 ---
@@ -51,6 +55,8 @@ The core OCFL specification engine and domain models.
 | **`org.gocfl.ocfl.inventory`** | OCFL Inventory (`inventory.json`) representation, Version history, Manifest, State, Fixity blocks, cryptographic digests, and metadata obfuscation. | [**docs/inventory.md**](docs/inventory.md) |
 | **`org.gocfl.ocfl.logger`** | Structured OCFL logging based on SLF4J 2.0+ Fluent API, contextual key-value pairs, specification version tracking, and integrated validation status collection. | [**docs/logger.md**](docs/logger.md) |
 | **`org.gocfl.ocfl.extension`** | OCFL extension framework, initial extension (`initial`), extension manager (`NNNN-gocfl-extension-manager`), sorting/exclusion rules, and virtual file systems. | [**docs/extension.md**](docs/extension.md) |
+| **`org.gocfl.ocfl.storageroot`** | Storage Root management, root conformance declarations, layout path mapping, and recursive object folder discovery. | [**docs/storageroot.md**](docs/storageroot.md) |
+| **`org.gocfl.ocfl.object`** | OCFL Object lifecycle, version mutation (`VersionWriter`), multi-hash streaming with `gocfl-utils`, extraction, and validation. | [**docs/object.md**](docs/object.md) |
 
 ### `gocfl-utils`
 High-throughput concurrent streaming and cryptographic checksum utilities.

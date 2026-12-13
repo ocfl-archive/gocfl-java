@@ -22,6 +22,12 @@
             <artifactId>gocfl-utils</artifactId>
         </dependency>
 
+        <!-- In-Memory NIO.2 FileSystem -->
+        <dependency>
+            <groupId>com.google.jimfs</groupId>
+            <artifactId>jimfs</artifactId>
+        </dependency>
+
         <!-- JSON -->
         <dependency>
             <groupId>com.fasterxml.jackson.core</groupId>

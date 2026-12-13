@@ -68,4 +68,70 @@ public interface ExtensionManager extends Extension {
      * @throws IOException if writing fails
      */
     void writeLayout(ExtensionFileSystem fsys) throws IOException;
+
+    /**
+     * Builds the storage root folder path for the given object ID.
+     *
+     * @param storageRoot storage root instance
+     * @param id          object ID
+     * @return storage path string
+     * @throws IOException if calculation fails
+     */
+    default String buildStorageRootPath(Object storageRoot, String id) throws IOException {
+        return id;
+    }
+
+    /**
+     * Builds the logical state path for a file in an object version.
+     *
+     * @param ocflObject OCFL object instance
+     * @param version    version number
+     * @param path       file path
+     * @param area       area name
+     * @return logical state path
+     * @throws IOException if calculation fails
+     */
+    default String buildObjectStatePath(Object ocflObject, org.gocfl.ocfl.inventory.VersionNumber version, String path, String area) throws IOException {
+        return path;
+    }
+
+    /**
+     * Builds the physical content path for a file in an object version.
+     *
+     * @param ocflObject OCFL object instance
+     * @param version    version number
+     * @param path       file path
+     * @param area       area name
+     * @return physical manifest content path
+     * @throws IOException if calculation fails
+     */
+    default String buildObjectContentPath(Object ocflObject, org.gocfl.ocfl.inventory.VersionNumber version, String path, String area) throws IOException {
+        return (version != null ? version.toString() : "v1") + "/content/" + path;
+    }
+
+    /**
+     * Notifies extensions that a new version has been initialized.
+     *
+     * @param version new version number
+     * @throws IOException if hook execution fails
+     */
+    default void newVersion(org.gocfl.ocfl.inventory.VersionNumber version) throws IOException {
+    }
+
+    /**
+     * Returns fixity digest algorithms required by active extensions.
+     *
+     * @return list of digest algorithms
+     */
+    default List<org.gocfl.ocfl.inventory.DigestAlgorithm> getFixityDigests() {
+        return java.util.Collections.emptyList();
+    }
+
+    /**
+     * Terminates all managed extensions and cleans up any open resources.
+     *
+     * @throws IOException if termination fails
+     */
+    default void terminate() throws IOException {
+    }
 }

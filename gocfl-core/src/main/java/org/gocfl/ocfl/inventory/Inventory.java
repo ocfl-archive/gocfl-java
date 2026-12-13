@@ -110,6 +110,7 @@ public interface Inventory extends Serializable {
      *
      * @return the resolved inventory specification
      */
+    @com.fasterxml.jackson.annotation.JsonIgnore
     InventorySpec getSpec();
 
     /**
@@ -117,6 +118,7 @@ public interface Inventory extends Serializable {
      *
      * @return the OCFL specification version
      */
+    @com.fasterxml.jackson.annotation.JsonIgnore
     OcflVersion getOcflVersion();
 
     /**
@@ -200,6 +202,7 @@ public interface Inventory extends Serializable {
      *
      * @return the effective content directory name
      */
+    @com.fasterxml.jackson.annotation.JsonIgnore
     default String getRealContentDir() {
         String dir = getContentDirectory();
         return (dir != null && !dir.isBlank()) ? dir : "content";
@@ -276,6 +279,7 @@ public interface Inventory extends Serializable {
      *
      * @return {@code true} if versions are zero-padded, {@code false} otherwise
      */
+    @com.fasterxml.jackson.annotation.JsonIgnore
     boolean isPadded();
 
     /**
@@ -283,6 +287,7 @@ public interface Inventory extends Serializable {
      *
      * @return padding length or {@code -1}
      */
+    @com.fasterxml.jackson.annotation.JsonIgnore
     int getPadding();
 
     /**
@@ -500,6 +505,7 @@ public interface Inventory extends Serializable {
      * @param algorithm digest algorithm
      * @return sidecar filename string
      */
+    @com.fasterxml.jackson.annotation.JsonIgnore
     default String getSidecarFilename(DigestAlgorithm algorithm) {
         DigestAlgorithm alg = algorithm != null ? algorithm : getDigestAlgorithm();
         return INVENTORY_FILENAME + "." + alg.getIdentifier();
@@ -510,6 +516,7 @@ public interface Inventory extends Serializable {
      *
      * @return sidecar filename string
      */
+    @com.fasterxml.jackson.annotation.JsonIgnore
     default String getSidecarFilename() {
         return getSidecarFilename(getDigestAlgorithm());
     }
@@ -594,6 +601,61 @@ public interface Inventory extends Serializable {
     // =========================================================================
     // Static Factory & Parsing Methods
     // =========================================================================
+
+    /**
+     * Checks if this inventory has been modified in-memory.
+     *
+     * @return {@code true} if modified
+     */
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    default boolean isModified() {
+        return false;
+    }
+
+    /**
+     * Sets the modified status flag of this inventory.
+     *
+     * @param modified modified flag
+     */
+    default void setModified(boolean modified) {
+    }
+
+    /**
+     * Marks this inventory as modified.
+     */
+    default void setModified() {
+        setModified(true);
+    }
+
+    /**
+     * Serializes this inventory to a formatted JSON string.
+     *
+     * @return JSON string
+     */
+    default String serialize() {
+        return asJson();
+    }
+
+    /**
+     * Deserializes an inventory document from a JSON string.
+     *
+     * @param json JSON string
+     * @return parsed Inventory instance
+     */
+    static Inventory deserialize(String json) {
+        return fromJson(json);
+    }
+
+    /**
+     * Creates a new empty inventory for the given object ID and OCFL specification version.
+     *
+     * @param id object identifier
+     * @param version OCFL version
+     * @return a new inventory instance
+     */
+    static Inventory create(String id, OcflVersion version) {
+        return create(id, version, DigestAlgorithm.SHA512);
+    }
 
     /**
      * Creates a new empty inventory for the given object ID and OCFL version.

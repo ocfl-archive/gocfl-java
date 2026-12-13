@@ -74,6 +74,9 @@ public enum OcflVersion implements Comparable<OcflVersion> {
     public static final Pattern OCFL_OBJECT_VERSION_NAMASTE_PATTERN =
             Pattern.compile("^0=ocfl_object_([0-9]+\\.[0-9]+)$");
 
+    public static final Pattern STORAGE_ROOT_NAMASTE_PATTERN = OCFL_STORAGE_ROOT_VERSION_NAMASTE_PATTERN;
+    public static final Pattern OBJECT_ROOT_NAMASTE_PATTERN = OCFL_OBJECT_VERSION_NAMASTE_PATTERN;
+
     /**
      * Full markdown text of the OCFL 1.0 specification.
      */
@@ -129,6 +132,14 @@ public enum OcflVersion implements Comparable<OcflVersion> {
      */
     public String getVersionString() {
         return version;
+    }
+
+    public String getStorageRootNamasteContent() {
+        return "ocfl_" + version;
+    }
+
+    public String getObjectNamasteContent() {
+        return "ocfl_object_" + version;
     }
 
     /**

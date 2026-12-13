@@ -48,6 +48,8 @@ public abstract class AbstractInventory implements Inventory {
     @JsonProperty("fixity")
     protected Fixity fixity;
 
+    private boolean modified;
+
     protected AbstractInventory() {
         this.id = "";
         this.type = InventorySpec.SPEC_1_1.getUrl();
@@ -435,6 +437,17 @@ public abstract class AbstractInventory implements Inventory {
                 }
             }
         }
+    }
+
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    @Override
+    public boolean isModified() {
+        return modified;
+    }
+
+    @Override
+    public void setModified(boolean modified) {
+        this.modified = modified;
     }
 
     @Override

@@ -169,12 +169,13 @@ The orchestrator that collects, manages, sorts, and excludes active extensions a
 | `ExtensionStream` | `Stream` | Intercepts binary data streams for on-the-fly hashing or indexing. |
 | `ExtensionNewVersion` | `Version` | Evaluates if extra preservation/migration versions must be created. |
 
-### 5. `ExtensionFileSystem` (Virtual File System & Modern I/O)
-A lightweight, modern virtual filesystem interface:
-- **`ExtensionFileSystem.of(Path)`**: Wraps any local or remote NIO.2 `Path`.
-- **`ExtensionFileSystem.of(FileSystem)`**: Wraps any standard Java NIO `FileSystem` (e.g. ZipFileSystem, Jimfs).
-- **`ExtensionFileSystem.inMemory()`**: High-performance in-memory virtual filesystem for unit testing, serverless environments, or streaming pipelines without disk I/O.
-- Built-in UTF-8 `Reader`, `Writer`, `InputStream`, `OutputStream`, and scoped `subFileSystem(subPath)` support.
+### 5. `ExtensionFileSystem` (Standard Java NIO.2 Virtual File System)
+A fully native Java NIO.2 virtual filesystem interface and wrapper:
+- **`ExtensionFileSystem.of(Path)`**: Wraps any standard Java NIO.2 `Path` (local disk, cloud provider, etc.).
+- **`ExtensionFileSystem.of(FileSystem)`**: Wraps any standard Java NIO.2 `FileSystem` (e.g. ZipFileSystem, Jimfs, Cloud NIO.2).
+- **`ExtensionFileSystem.inMemory()`**: High-performance in-memory virtual filesystem powered by Google Jimfs (100% compliant with `java.nio.file.FileSystem`, `Path`, and `Files`).
+- **`ExtensionFileSystem.ofTempDirectory(prefix)`**: Temporary directory-backed virtual filesystem.
+- **NIO.2 Primitives**: Exposes `getRootPath()`, `getFileSystem()`, `getPath(...)`, `resolve(...)`, `walk(...)`, `list(...)`, `openByteChannel(...)`, and supports UTF-8 `Reader`/`Writer`, `InputStream`/`OutputStream`, and scoped `subFileSystem(subPath)`.
 
 ---
 

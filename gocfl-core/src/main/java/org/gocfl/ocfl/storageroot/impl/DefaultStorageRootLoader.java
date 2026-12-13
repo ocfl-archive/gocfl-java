@@ -1,0 +1,103 @@
+package org.gocfl.ocfl.storageroot.impl;
+
+import org.gocfl.ocfl.extension.ExtensionFactory;
+import org.gocfl.ocfl.extension.ExtensionManager;
+import org.gocfl.ocfl.extension.io.ExtensionFileSystem;
+import org.gocfl.ocfl.logger.OcflLogger;
+import org.gocfl.ocfl.storageroot.StorageRoot;
+import org.gocfl.ocfl.storageroot.StorageRootLoader;
+import org.gocfl.ocfl.validation.ErrorCode;
+
+import java.io.IOException;
+
+/**
+ * Standard implementation of {@link StorageRootLoader}.
+ * <p>
+ * Inspects storage root directories for OCFL conformance files,
+ * validates root layout configuration, and dynamically instantiates active
+ * extensions and extension managers.
+ */
+public class DefaultStorageRootLoader implements StorageRootLoader {
+
+    private StorageRoot storageRoot;
+    private ExtensionFactory extensionFactory;
+    private OcflLogger logger = OcflLogger.nop();
+
+    /**
+     * Constructs a new unattached {@code DefaultStorageRootLoader}.
+     */
+    public DefaultStorageRootLoader() {
+    }
+
+    /**
+     * Constructs a new {@code DefaultStorageRootLoader} bound to the given {@link StorageRoot}.
+     *
+     * @param storageRoot the storage root to load
+     */
+    public DefaultStorageRootLoader(StorageRoot storageRoot) {
+        this.storageRoot = storageRoot;
+    }
+
+    @Override
+    public StorageRootLoader setStorageRoot(StorageRoot storageRoot) {
+        this.storageRoot = storageRoot;
+        return this;
+    }
+
+    @Override
+    public StorageRootLoader setExtensionFactory(ExtensionFactory extensionFactory) {
+        this.extensionFactory = extensionFactory;
+        return this;
+    }
+
+    /**
+     * Sets the {@link OcflLogger} for capturing validation warnings and errors during loading.
+     *
+     * @param logger target logger
+     * @return this loader for chaining
+     */
+    public DefaultStorageRootLoader withLogger(OcflLogger logger) {
+        if (logger != null) {
+            this.logger = logger;
+        }
+        return this;
+    }
+
+    @Override
+    public void load() throws IOException {
+        if (storageRoot == null) {
+            throw new IllegalStateException("StorageRoot must be set before load()");
+        }
+        ExtensionFileSystem sourceFS = storageRoot.getReadFS();
+        if (sourceFS == null) {
+            throw new IOException("StorageRoot read filesystem is null");
+        }
+
+        // Check directory conformance declaration
+        storageRoot.checkDirectory();
+
+        // Load extensions if folder exists and factory is set
+        if (sourceFS.exists("extensions") && sourceFS.isDirectory("extensions")) {
+            ExtensionFactory factory = this.extensionFactory;
+            if (factory == null && storageRoot instanceof AbstractStorageRoot asr) {
+                factory = asr.getExtensionFactory();
+            }
+            if (factory != null) {
+                ExtensionFileSystem extFS = sourceFS.subFileSystem("extensions");
+                try {
+                    ExtensionManager manager = factory.loadExtensionManager(extFS);
+                    if (manager != null) {
+                        storageRoot.withExtensionManager(manager);
+                    }
+                } catch (Exception e) {
+                    logger.validationError(ErrorCode.W000, "Error loading extensions from storage root: %s", e.getMessage());
+                }
+            }
+        }
+    }
+
+    @Override
+    public void close() throws IOException {
+        // No-op
+    }
+}

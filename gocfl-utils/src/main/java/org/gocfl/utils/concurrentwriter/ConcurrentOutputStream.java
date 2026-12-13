@@ -26,7 +26,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * concurrently across multiple asynchronous {@link WriterRunner} instances via virtual-thread-backed pipes,
  * while simultaneously passing data synchronously to zero or more direct {@link OutputStream} destinations.
  *
- * <h3>Architecture &amp; Concurrency:</h3>
+ * <h2>Architecture &amp; Concurrency:</h2>
  * <ul>
  *     <li>Each {@link WriterRunner} is executed in a dedicated Java 21 Virtual Thread.</li>
  *     <li>Non-blocking, high-throughput circular pipes (default 64 KB buffer) decouple consumers.</li>

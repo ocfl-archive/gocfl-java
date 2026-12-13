@@ -1,0 +1,322 @@
+package org.gocfl.ocfl.object.impl;
+
+import org.gocfl.ocfl.extension.ExtensionManager;
+import org.gocfl.ocfl.extension.io.ExtensionFileSystem;
+import org.gocfl.ocfl.inventory.DigestAlgorithm;
+import org.gocfl.ocfl.inventory.Fixity;
+import org.gocfl.ocfl.inventory.Inventory;
+import org.gocfl.ocfl.inventory.Manifest;
+import org.gocfl.ocfl.inventory.State;
+import org.gocfl.ocfl.inventory.Version;
+import org.gocfl.ocfl.inventory.VersionNumber;
+import org.gocfl.ocfl.logger.OcflLogger;
+import org.gocfl.ocfl.object.NamesInfo;
+import org.gocfl.ocfl.object.OcflObject;
+import org.gocfl.ocfl.object.VersionWriter;
+import org.gocfl.utils.checksum.ChecksumOutputStream;
+
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * Standard implementation of {@link VersionWriter} managing OCFL version updates,
+ * multi-hash cryptographic checksum calculation, path hooks, deduplication, and inventory commits.
+ */
+public class DefaultVersionWriter implements VersionWriter {
+
+    private OcflObject object;
+    private VersionNumber versionNumber;
+    private boolean echo;
+    private String area = "";
+    private final List<String> updateFiles = new ArrayList<>();
+    private OcflLogger logger = OcflLogger.nop();
+
+    /**
+     * Constructs a new unattached {@code DefaultVersionWriter}.
+     */
+    public DefaultVersionWriter() {
+    }
+
+    /**
+     * Constructs a new {@code DefaultVersionWriter} bound to the given {@link OcflObject}.
+     *
+     * @param object the object to update
+     */
+    public DefaultVersionWriter(OcflObject object) {
+        this.object = object;
+    }
+
+    @Override
+    public VersionWriter withObject(OcflObject object) {
+        this.object = object;
+        return this;
+    }
+
+    @Override
+    public VersionWriter withEcho(boolean echo) {
+        this.echo = echo;
+        return this;
+    }
+
+    @Override
+    public OcflObject getObject() {
+        return object;
+    }
+
+    /**
+     * Sets the {@link OcflLogger} for reporting version staging progress and warnings.
+     *
+     * @param logger target logger
+     * @return this writer for chaining
+     */
+    public DefaultVersionWriter withLogger(OcflLogger logger) {
+        if (logger != null) {
+            this.logger = logger;
+        }
+        return this;
+    }
+
+    @Override
+    public void init(String message, String userName, String userAddress) throws IOException {
+        if (object == null) {
+            throw new IllegalStateException("OcflObject must be set before init()");
+        }
+        Inventory inv = object.getInventory();
+        if (inv == null) {
+            throw new IOException("OcflObject has no inventory");
+        }
+
+        if (inv.getHead() == null) {
+            inv.newVersion(message, userName, userAddress);
+        } else {
+            inv.newVersion(message, userName, userAddress);
+        }
+
+        this.versionNumber = inv.getHead();
+
+        ExtensionManager extManager = object.getExtensionManager();
+        if (extManager != null) {
+            extManager.newVersion(versionNumber);
+        }
+    }
+
+    @Override
+    public void addFolder(ExtensionFileSystem sourceFS, boolean checkDuplicate, String area) throws IOException {
+        if (sourceFS == null) {
+            throw new IllegalArgumentException("sourceFS must not be null");
+        }
+        addFolderRecursive(sourceFS, ".", checkDuplicate, area);
+    }
+
+    private void addFolderRecursive(ExtensionFileSystem sourceFS, String currentDir, boolean checkDuplicate, String area) throws IOException {
+        List<String> entries = sourceFS.listEntries(currentDir);
+        for (String entry : entries) {
+            String path = ".".equals(currentDir) ? entry : currentDir + "/" + entry;
+            if (sourceFS.isDirectory(path)) {
+                addFolderRecursive(sourceFS, path, checkDuplicate, area);
+            } else {
+                addFile(sourceFS, path, checkDuplicate, area, false, false);
+            }
+        }
+    }
+
+    @Override
+    public void addFile(ExtensionFileSystem sourceFS, String path, boolean checkDuplicate, String area, boolean noExtensionHook, boolean isDir) throws IOException {
+        if (sourceFS == null) {
+            throw new IllegalArgumentException("sourceFS must not be null");
+        }
+        try (InputStream in = sourceFS.openInputStream(path)) {
+            addReader(in, List.of(path), area, noExtensionHook, isDir);
+        }
+    }
+
+    @Override
+    public void addData(byte[] data, String path, boolean checkDuplicate, String area, boolean noExtensionHook, boolean isDir) throws IOException {
+        if (data == null) {
+            throw new IllegalArgumentException("data must not be null");
+        }
+        try (InputStream in = new ByteArrayInputStream(data)) {
+            addReader(in, List.of(path), area, noExtensionHook, isDir);
+        }
+    }
+
+    @Override
+    public String addReader(InputStream input, List<String> files, String area, boolean noExtensionHook, boolean isDir) throws IOException {
+        if (input == null) {
+            throw new IllegalArgumentException("input stream must not be null");
+        }
+        if (files == null || files.isEmpty()) {
+            throw new IllegalArgumentException("files list must not be empty");
+        }
+
+        Inventory inv = object.getInventory();
+        NamesInfo names = buildNames(files, area);
+        String internalPath = names.getInternalPath();
+        String manifestPath = names.getManifestPath();
+
+        ExtensionFileSystem writeFS = object.getWriteFS();
+
+        // Configure multi-digest calculation via ChecksumOutputStream
+        DigestAlgorithm primaryAlg = inv.getDigestAlgorithm();
+        org.gocfl.utils.checksum.DigestAlgorithm utilsPrimary = mapDigestAlgorithm(primaryAlg);
+
+        List<org.gocfl.utils.checksum.DigestAlgorithm> utilsAlgs = new ArrayList<>();
+        if (utilsPrimary != null) {
+            utilsAlgs.add(utilsPrimary);
+        }
+
+        Fixity fixity = inv.getFixity();
+        Set<DigestAlgorithm> fixityAlgs = fixity != null ? fixity.getAlgorithms() : Set.of();
+        for (DigestAlgorithm fa : fixityAlgs) {
+            org.gocfl.utils.checksum.DigestAlgorithm ufa = mapDigestAlgorithm(fa);
+            if (ufa != null && !utilsAlgs.contains(ufa)) {
+                utilsAlgs.add(ufa);
+            }
+        }
+
+        // Stream into destination file while computing checksums
+        Map<org.gocfl.utils.checksum.DigestAlgorithm, String> calculatedDigests;
+        try (OutputStream fileOut = writeFS.openOutputStream(manifestPath);
+             ChecksumOutputStream checksumOut = new ChecksumOutputStream(utilsAlgs, fileOut)) {
+            input.transferTo(checksumOut);
+            checksumOut.flush();
+            checksumOut.close();
+            calculatedDigests = checksumOut.getChecksums();
+        }
+
+        String primaryDigest = utilsPrimary != null ? calculatedDigests.get(utilsPrimary) : "";
+
+        // Register in Manifest and State
+        Manifest manifest = inv.getManifest();
+        if (manifest != null) {
+            manifest.addFile(manifestPath, primaryDigest);
+        }
+
+        Version currentVer = inv.getVersions().getVersion(versionNumber);
+        if (currentVer != null && currentVer.getState() != null) {
+            currentVer.getState().addFile(internalPath, primaryDigest);
+        }
+
+        // Register fixity checksums
+        if (fixity != null) {
+            for (DigestAlgorithm fa : fixityAlgs) {
+                org.gocfl.utils.checksum.DigestAlgorithm ufa = mapDigestAlgorithm(fa);
+                if (ufa != null && calculatedDigests.containsKey(ufa)) {
+                    fixity.addFile(manifestPath, fa, calculatedDigests.get(ufa));
+                }
+            }
+        }
+
+        updateFiles.add(internalPath);
+        return primaryDigest;
+    }
+
+    private org.gocfl.utils.checksum.DigestAlgorithm mapDigestAlgorithm(DigestAlgorithm alg) {
+        if (alg == null) return null;
+        return switch (alg) {
+            case SHA512 -> org.gocfl.utils.checksum.DigestAlgorithm.SHA512;
+            case SHA256 -> org.gocfl.utils.checksum.DigestAlgorithm.SHA256;
+            case SHA1 -> org.gocfl.utils.checksum.DigestAlgorithm.SHA1;
+            case MD5 -> org.gocfl.utils.checksum.DigestAlgorithm.MD5;
+            case BLAKE2B_512 -> org.gocfl.utils.checksum.DigestAlgorithm.BLAKE2B_512;
+            default -> org.gocfl.utils.checksum.DigestAlgorithm.from(alg.getStandardAlgorithmName()).orElse(null);
+        };
+    }
+
+    @Override
+    public void deleteFile(String virtualFilename, String digest) throws IOException {
+        Inventory inv = object.getInventory();
+        Version currentVer = inv.getVersions().getVersion(versionNumber);
+        if (currentVer != null && currentVer.getState() != null) {
+            currentVer.getState().deleteFile(virtualFilename);
+        }
+    }
+
+    @Override
+    public void renameFile(String virtualFilenameSource, String virtualFilenameDest, String digest) throws IOException {
+        Inventory inv = object.getInventory();
+        Version currentVer = inv.getVersions().getVersion(versionNumber);
+        if (currentVer != null && currentVer.getState() != null) {
+            currentVer.getState().renameFile(virtualFilenameSource, virtualFilenameDest);
+        }
+    }
+
+    @Override
+    public String getId() {
+        return object != null ? object.getId() : "";
+    }
+
+    @Override
+    public ExtensionFileSystem getFS() {
+        return object != null ? object.getWriteFS() : null;
+    }
+
+    @Override
+    public void beginArea(String area) {
+        this.area = area != null ? area : "";
+        this.updateFiles.clear();
+    }
+
+    @Override
+    public void endArea() throws IOException {
+        this.updateFiles.clear();
+        this.area = "";
+    }
+
+    @Override
+    public NamesInfo buildNames(List<String> files, String area) throws IOException {
+        String base = files.get(0);
+        String internalPath = base;
+        String manifestPath = versionNumber + "/content/" + base;
+
+        ExtensionManager extManager = object.getExtensionManager();
+        if (extManager != null) {
+            String statePath = extManager.buildObjectStatePath(object, versionNumber, base, area);
+            if (statePath != null && !statePath.isBlank()) {
+                internalPath = statePath;
+            }
+            String contentPath = extManager.buildObjectContentPath(object, versionNumber, base, area);
+            if (contentPath != null && !contentPath.isBlank()) {
+                manifestPath = contentPath;
+            }
+        }
+
+        return new NamesInfo(files, internalPath, manifestPath);
+    }
+
+    @Override
+    public void close() throws IOException {
+        Inventory inv = object.getInventory();
+        if (inv == null) {
+            return;
+        }
+
+        ExtensionFileSystem writeFS = object.getWriteFS();
+        String json = inv.serialize();
+        String sidecarDigest;
+        try {
+            sidecarDigest = inv.calculateSidecarDigest();
+        } catch (Exception e) {
+            throw new IOException("Failed to calculate sidecar digest: " + e.getMessage(), e);
+        }
+        String sidecarExtension = "." + inv.getDigestAlgorithm().getValue().toLowerCase();
+
+        // 1. Write inventory in version folder (e.g. v1/inventory.json and v1/inventory.json.sha512)
+        String vDir = versionNumber.toString();
+        writeFS.writeString(vDir + "/inventory.json", json);
+        writeFS.writeString(vDir + "/inventory.json" + sidecarExtension, sidecarDigest + " inventory.json\n");
+
+        // 2. Write inventory in root folder (inventory.json and inventory.json.sha512)
+        writeFS.writeString("inventory.json", json);
+        writeFS.writeString("inventory.json" + sidecarExtension, sidecarDigest + " inventory.json\n");
+
+        inv.setModified(true);
+    }
+}

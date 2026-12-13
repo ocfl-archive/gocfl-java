@@ -27,6 +27,7 @@
         <bouncycastle.version>1.80</bouncycastle.version>
         <junit.version>5.11.4</junit.version>
         <assertj.version>3.27.7</assertj.version>
+        <jimfs.version>1.3.0</jimfs.version>
     </properties>
 
     <dependencyManagement>
@@ -41,6 +42,13 @@
                 <groupId>org.gocfl</groupId>
                 <artifactId>gocfl-core</artifactId>
                 <version>${project.version}</version>
+            </dependency>
+
+            <!-- In-Memory NIO.2 FileSystem -->
+            <dependency>
+                <groupId>com.google.jimfs</groupId>
+                <artifactId>jimfs</artifactId>
+                <version>${jimfs.version}</version>
             </dependency>
 
             <!-- JSON -->

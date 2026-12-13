@@ -2,6 +2,7 @@ open module org.gocfl {
     requires transitive org.gocfl.utils;
     requires com.fasterxml.jackson.databind;
     requires org.slf4j;
+    requires com.google.common.jimfs;
 
     exports org.gocfl.ocfl.version;
     exports org.gocfl.ocfl.validation;
@@ -17,4 +18,14 @@ open module org.gocfl {
     exports org.gocfl.ocfl.extension.hook;
     exports org.gocfl.ocfl.extension.impl;
     exports org.gocfl.ocfl.extension.io;
+    exports org.gocfl.ocfl.storageroot;
+    exports org.gocfl.ocfl.storageroot.impl;
+    exports org.gocfl.ocfl.storageroot.impl.v10;
+    exports org.gocfl.ocfl.storageroot.impl.v11;
+    exports org.gocfl.ocfl.storageroot.impl.v20;
+    exports org.gocfl.ocfl.object;
+    exports org.gocfl.ocfl.object.impl;
+    exports org.gocfl.ocfl.object.impl.v10;
+    exports org.gocfl.ocfl.object.impl.v11;
+    exports org.gocfl.ocfl.object.impl.v20;
 }

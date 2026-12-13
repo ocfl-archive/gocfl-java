@@ -68,6 +68,18 @@ public enum DigestAlgorithm {
         return identifier;
     }
 
+    public String getValue() {
+        return identifier;
+    }
+
+    public String getAlgorithmName() {
+        return standardAlgorithmName;
+    }
+
+    public static DigestAlgorithm fromValue(String value) {
+        return fromIdentifier(value);
+    }
+
     /**
      * Returns the standard Java Security {@link MessageDigest} algorithm name (e.g. {@code "SHA-512"}).
      *
