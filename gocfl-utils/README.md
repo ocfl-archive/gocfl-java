@@ -4,10 +4,10 @@
 
 ## Included Packages
 
-- **`org.gocfl.utils.concurrentwriter`**: Concurrent fan-out stream dispatcher backed by Java 21 Virtual Threads and non-blocking circular pipes. (See [documentation](../../docs/concurrentwriter.md))
-- **`org.gocfl.utils.checksum`**: High-throughput concurrent multi-hash streaming calculation and constant-time verification. (See [documentation](../../docs/checksum.md))
+- **`org.gocfl.utils.concurrentwriter`**: Concurrent fan-out stream dispatcher backed by Java 21 Virtual Threads and non-blocking circular pipes. (See [documentation](docs/concurrentwriter.md))
+- **`org.gocfl.utils.checksum`**: High-throughput concurrent multi-hash streaming calculation and constant-time verification. (See [documentation](docs/checksum.md))
 
 ## Documentation
 
-- [ConcurrentWriter Documentation](../../docs/concurrentwriter.md)
-- [Checksum Documentation](../../docs/checksum.md)
+- [ConcurrentWriter Documentation](docs/concurrentwriter.md)
+- [Checksum Documentation](docs/checksum.md)
