@@ -55,6 +55,33 @@ public class ValidationStatus implements Serializable, Iterable<ValidationError>
     }
 
     /**
+     * Appends a validation error or warning for the given error code and description.
+     *
+     * @param code error code
+     * @param description specific error description
+     */
+    public synchronized void add(ErrorCode code, String description) {
+        if (code != null) {
+            ValidationError err = ValidationErrors.getValidationError(code);
+            add(err.appendDescription(description));
+        }
+    }
+
+    /**
+     * Appends a validation error or warning for the given error code, context and description.
+     *
+     * @param code error code
+     * @param context architectural context
+     * @param description specific error description
+     */
+    public synchronized void add(ErrorCode code, String context, String description) {
+        if (code != null) {
+            ValidationError err = ValidationErrors.getValidationError(code);
+            add(err.appendContext(context).appendDescription(description));
+        }
+    }
+
+    /**
      * Appends all given validation errors to this status.
      *
      * @param validationErrors collection of validation errors to add
@@ -80,8 +107,10 @@ public class ValidationStatus implements Serializable, Iterable<ValidationError>
      * Removes duplicate errors from this Status and sorts them.
      * Two entries are considered duplicates if they have the same context, error code, and description2.
      * Errors with "storage root" in the context are sorted first.
+     *
+     * @return this ValidationStatus for method chaining
      */
-    public synchronized void compact() {
+    public synchronized ValidationStatus compact() {
         Collections.sort(errors);
 
         List<ValidationError> compacted = new ArrayList<>();
@@ -96,6 +125,7 @@ public class ValidationStatus implements Serializable, Iterable<ValidationError>
 
         errors.clear();
         errors.addAll(compacted);
+        return this;
     }
 
     private static boolean isDuplicate(ValidationError e1, ValidationError e2) {
@@ -160,6 +190,32 @@ public class ValidationStatus implements Serializable, Iterable<ValidationError>
      */
     public synchronized boolean hasWarnings() {
         return errors.stream().anyMatch(ValidationError::isWarning);
+    }
+
+    /**
+     * Checks if this status contains an entry with the specified error code.
+     *
+     * @param code error code to check
+     * @return true if present, false otherwise
+     */
+    public synchronized boolean hasCode(ErrorCode code) {
+        if (code == null) {
+            return false;
+        }
+        return errors.stream().anyMatch(e -> e.getCode() == code);
+    }
+
+    /**
+     * Checks if this status contains an entry with the specified error code string.
+     *
+     * @param codeString error code string (e.g. "E036")
+     * @return true if present, false otherwise
+     */
+    public synchronized boolean hasCode(String codeString) {
+        if (codeString == null || codeString.isBlank()) {
+            return false;
+        }
+        return errors.stream().anyMatch(e -> e.getCode().getCode().equalsIgnoreCase(codeString.trim()));
     }
 
     /**

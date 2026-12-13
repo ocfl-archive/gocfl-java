@@ -3,4 +3,9 @@ open module org.gocfl {
 
     exports org.gocfl.ocfl.version;
     exports org.gocfl.ocfl.validation;
+    exports org.gocfl.ocfl.inventory;
+    exports org.gocfl.ocfl.inventory.impl;
+    exports org.gocfl.ocfl.inventory.impl.v10;
+    exports org.gocfl.ocfl.inventory.impl.v11;
+    exports org.gocfl.ocfl.inventory.impl.v20;
 }

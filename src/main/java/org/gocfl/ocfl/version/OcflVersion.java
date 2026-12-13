@@ -251,7 +251,7 @@ public enum OcflVersion implements Comparable<OcflVersion> {
      *
      * @param ver  first version
      * @param ver2 second version
-     * @return {@code true} if ver < ver2
+     * @return {@code true} if {@code ver} is less than {@code ver2}
      */
     public static boolean less(OcflVersion ver, OcflVersion ver2) {
         if (!isValidVersion(ver) || !isValidVersion(ver2)) {

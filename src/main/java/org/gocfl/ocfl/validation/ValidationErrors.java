@@ -104,6 +104,16 @@ public final class ValidationErrors {
     }
 
     /**
+     * Retrieves a base ValidationError template for the default OCFL version and given error code.
+     *
+     * @param code the error or warning code
+     * @return the ValidationError instance
+     */
+    public static ValidationError getValidationError(ErrorCode code) {
+        return getValidationError(OcflVersion.DEFAULT, code);
+    }
+
+    /**
      * Retrieves a base ValidationError template for the given OCFL version and error code.
      * If the code is not directly present for the version, mapping is checked.
      * If still not found, returns an unknown error (E000) or unknown warning (W000) instance.

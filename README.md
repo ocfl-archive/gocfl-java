@@ -12,6 +12,7 @@ Built for **Java 21+** (compatible with Java 25), `gocfl-java` delivers idiomati
 graph TD
     A[org.gocfl] --> B[org.gocfl.ocfl.version]
     A --> C[org.gocfl.ocfl.validation]
+    A --> D[org.gocfl.ocfl.inventory]
     
     subgraph Versioning
         B --> B1[OcflVersion Enum]
@@ -27,6 +28,17 @@ graph TD
         C3 -.->|Loads| C5[(JSON Resources 1.0 & 1.1)]
     end
 
+    subgraph Inventory
+        D --> D1[Inventory Root Document]
+        D --> D2[Versions & Version]
+        D --> D3[State & Manifest Maps]
+        D --> D4[Fixity Block]
+        D --> D5[VersionNumber & DigestAlgorithm]
+        D --> D6[Metadata & Obfuscation]
+    end
+
+    D --> B1
+    D --> C4
     C2 -->|References| B1
 ```
 
@@ -38,6 +50,7 @@ graph TD
 |---|---|---|
 | **`org.gocfl.ocfl.version`** | OCFL version management (`1.0`, `1.1`, `2.0`), Namaste filename generation/extraction, version comparisons, and embedded specifications. | [**docs/version.md**](docs/version.md) |
 | **`org.gocfl.ocfl.validation`** | OCFL validation error & warning codes (`E000`–`E112`, `W000`–`W016`), immutable error instances, dynamic JSON error catalogs, and status collectors. | [**docs/validation.md**](docs/validation.md) |
+| **`org.gocfl.ocfl.inventory`** | OCFL Inventory (`inventory.json`) representation, Version history, Manifest, State, Fixity blocks, cryptographic digests, and metadata obfuscation. | [**docs/inventory.md**](docs/inventory.md) |
 
 ---
 
@@ -88,6 +101,40 @@ if (!status.isValid()) {
 ```
 
 For full details, see the [OCFL Validation Documentation](docs/validation.md).
+
+### 3. Creating and Managing OCFL Inventories
+
+```java
+import org.gocfl.ocfl.inventory.*;
+import org.gocfl.ocfl.version.OcflVersion;
+
+// Create an Inventory
+Inventory inventory = Inventory.create("urn:uuid:6c3104e1-722a-4318-97ec-54f3c72d6215", OcflVersion.V1_1, DigestAlgorithm.SHA512);
+
+// Add initial version
+VersionNumber v1 = inventory.getVersions().newVersion(
+        "Initial dataset upload",
+        "Dr. Jane Doe",
+        "mailto:jane.doe@university.edu"
+);
+
+// Register a file
+String digest = "1a873f7ee602d253faa48a3fb64dde4202194611264f5f33541daaec4400a808c2100b90cda575c1f1a8b0465fa1f8d8c8c4336decd6845d26fbb904060937ea";
+inventory.addFile(
+        List.of("data/results.csv"),
+        inventory.buildManifestName("data/results.csv"),
+        Map.of(DigestAlgorithm.SHA512, digest)
+);
+
+// Validate and serialize to JSON
+ValidationStatus invStatus = inventory.validate();
+if (invStatus.isValid()) {
+    String json = inventory.toFormattedJson();
+    String sidecarDigest = inventory.calculateInventoryDigest();
+}
+```
+
+For full details, see the [OCFL Inventory Documentation](docs/inventory.md).
 
 ---
 
