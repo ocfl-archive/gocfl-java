@@ -312,6 +312,56 @@ public final class Ocfl {
     }
 
     /**
+     * Loads an existing OCFL Storage Root from the given local path with a custom extension factory and logging.
+     *
+     * @param rootPath   directory path of the storage root
+     * @param extFactory custom extension factory
+     * @param logger     target logger
+     * @return loaded {@link StorageRoot}
+     * @throws IOException if loading fails
+     */
+    public static StorageRoot loadStorageRoot(Path rootPath, ExtensionFactory extFactory, OcflLogger logger) throws IOException {
+        Objects.requireNonNull(rootPath, "rootPath must not be null");
+        return loadStorageRoot(ExtensionFileSystem.of(rootPath), extFactory, logger);
+    }
+
+    /**
+     * Loads an existing OCFL Storage Root from a virtual filesystem with a custom extension factory and logging.
+     *
+     * @param fsys       virtual filesystem scoped to the storage root
+     * @param extFactory custom extension factory
+     * @param logger     target logger
+     * @return loaded {@link StorageRoot}
+     * @throws IOException if loading fails
+     */
+    public static StorageRoot loadStorageRoot(ExtensionFileSystem fsys, ExtensionFactory extFactory, OcflLogger logger) throws IOException {
+        Objects.requireNonNull(fsys, "fsys must not be null");
+        if (logger == null) {
+            logger = OcflLogger.nop();
+        }
+        if (extFactory == null) {
+            extFactory = ExtensionFactory.create();
+        }
+
+        Optional<OcflVersion> detectedVersion = detectStorageRootVersion(fsys);
+        OcflVersion version = detectedVersion.orElse(OcflVersion.DEFAULT);
+        logger.withVersion(version);
+
+        FactoryStorageRoot factory = OcflFactory.createStorageRootFactory(version, extFactory, logger);
+
+        StorageRoot sr = factory.newStorageRoot()
+                .withReadFS(fsys)
+                .withWriteFS(fsys)
+                .withDigestAlgorithm(DigestAlgorithm.SHA512);
+
+        try (var loader = sr.getLoader()) {
+            loader.load();
+        }
+
+        return sr;
+    }
+
+    /**
      * Loads an existing OCFL Storage Root from the given local path with extension parameters, config, and logging.
      *
      * @param rootPath        directory path of the storage root
@@ -578,6 +628,75 @@ public final class Ocfl {
                                         OcflVersion version,
                                         DigestAlgorithm digest) throws IOException {
         return initObject(objectPath, version, id, digest, null, null, OcflLogger.nop());
+    }
+
+    /**
+     * Initializes a new OCFL Object with explicit identifier, version, digest, custom extension factory, and logging.
+     *
+     * @param objectPath directory path
+     * @param id         unique persistent identifier
+     * @param version    OCFL specification version
+     * @param digest     primary digest algorithm
+     * @param extFactory custom extension factory
+     * @param logger     target logger
+     * @return initialized {@link OcflObject}
+     * @throws IOException if initialization fails
+     */
+    public static OcflObject initObject(Path objectPath,
+                                        String id,
+                                        OcflVersion version,
+                                        DigestAlgorithm digest,
+                                        ExtensionFactory extFactory,
+                                        OcflLogger logger) throws IOException {
+        Objects.requireNonNull(objectPath, "objectPath must not be null");
+        return initObject(ExtensionFileSystem.of(objectPath), id, version, digest, extFactory, logger);
+    }
+
+    /**
+     * Initializes a new OCFL Object with explicit identifier, version, digest, custom extension factory, and logging in a virtual filesystem.
+     *
+     * @param fsys       virtual filesystem where the object will be created
+     * @param id         unique persistent identifier
+     * @param version    OCFL specification version
+     * @param digest     primary digest algorithm
+     * @param extFactory custom extension factory
+     * @param logger     target logger
+     * @return initialized {@link OcflObject}
+     * @throws IOException if initialization fails
+     */
+    public static OcflObject initObject(ExtensionFileSystem fsys,
+                                        String id,
+                                        OcflVersion version,
+                                        DigestAlgorithm digest,
+                                        ExtensionFactory extFactory,
+                                        OcflLogger logger) throws IOException {
+        Objects.requireNonNull(fsys, "fsys must not be null");
+        Objects.requireNonNull(id, "id must not be null");
+        if (version == null) {
+            version = OcflVersion.DEFAULT;
+        }
+        if (digest == null) {
+            digest = DigestAlgorithm.SHA512;
+        }
+        if (logger == null) {
+            logger = OcflLogger.nop();
+        }
+        if (extFactory == null) {
+            extFactory = ExtensionFactory.create();
+        }
+
+        logger.withVersion(version).with("objectId", id);
+
+        FactoryObject factory = OcflFactory.createObjectFactory(version, extFactory, logger);
+        OcflObject obj = factory.newObject()
+                .withReadFS(fsys)
+                .withWriteFS(fsys);
+
+        try (var initializer = obj.getInitializer()) {
+            initializer.init(id, digest, null);
+        }
+
+        return obj;
     }
 
     /**

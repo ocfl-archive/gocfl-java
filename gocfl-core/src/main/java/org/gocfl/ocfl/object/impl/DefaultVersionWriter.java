@@ -51,6 +51,7 @@ public class DefaultVersionWriter implements VersionWriter {
     private boolean echo;
     private String area = "";
     private final List<String> updateFiles = new ArrayList<>();
+    private final Set<DigestAlgorithm> additionalFixityAlgs = new HashSet<>();
     private OcflLogger logger = OcflLogger.nop();
 
     /**
@@ -71,6 +72,14 @@ public class DefaultVersionWriter implements VersionWriter {
     @Override
     public VersionWriter withObject(OcflObject object) {
         this.object = object;
+        return this;
+    }
+
+    @Override
+    public VersionWriter withFixity(java.util.Collection<DigestAlgorithm> algorithms) {
+        if (algorithms != null) {
+            this.additionalFixityAlgs.addAll(algorithms);
+        }
         return this;
     }
 
@@ -194,6 +203,7 @@ public class DefaultVersionWriter implements VersionWriter {
         } else if (object.getExtensionManager() != null && object.getExtensionManager().getFixityDigests() != null) {
             fixityAlgs.addAll(object.getExtensionManager().getFixityDigests());
         }
+        fixityAlgs.addAll(additionalFixityAlgs);
         for (DigestAlgorithm fa : fixityAlgs) {
             org.gocfl.utils.checksum.DigestAlgorithm ufa = mapDigestAlgorithm(fa);
             if (ufa != null && !utilsAlgs.contains(ufa)) {

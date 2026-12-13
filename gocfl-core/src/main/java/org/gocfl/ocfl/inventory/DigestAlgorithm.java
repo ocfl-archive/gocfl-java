@@ -117,6 +117,17 @@ public enum DigestAlgorithm {
     }
 
     /**
+     * Resolves a {@link DigestAlgorithm} from its OCFL identifier or standard JCA name.
+     *
+     * @param identifier algorithm identifier (e.g. {@code "sha512"}, {@code "sha256"}, {@code "md5"})
+     * @return matching {@link DigestAlgorithm}
+     * @throws IllegalArgumentException if identifier is null, blank, or unsupported
+     */
+    public static DigestAlgorithm from(String identifier) {
+        return fromIdentifier(identifier);
+    }
+
+    /**
      * Returns the standard Java Security {@link MessageDigest} algorithm name (e.g. {@code "SHA-512"}).
      *
      * @return standard JCA algorithm name

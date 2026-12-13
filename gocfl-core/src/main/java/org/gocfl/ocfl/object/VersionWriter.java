@@ -39,6 +39,26 @@ public interface VersionWriter extends Closeable {
     void init(String message, String userName, String userAddress) throws IOException;
 
     /**
+     * Configures auxiliary fixity digest algorithms to compute and record during file staging.
+     *
+     * @param algorithms collection of fixity digest algorithms
+     * @return this writer instance for chaining
+     */
+    default VersionWriter withFixity(java.util.Collection<org.gocfl.ocfl.inventory.DigestAlgorithm> algorithms) {
+        return this;
+    }
+
+    /**
+     * Configures auxiliary fixity digest algorithms to compute and record during file staging.
+     *
+     * @param algorithms array of fixity digest algorithms
+     * @return this writer instance for chaining
+     */
+    default VersionWriter withFixity(org.gocfl.ocfl.inventory.DigestAlgorithm... algorithms) {
+        return withFixity(java.util.List.of(algorithms));
+    }
+
+    /**
      * Adds all files from a source directory into the current version state.
      *
      * @param sourceFS       source virtual filesystem

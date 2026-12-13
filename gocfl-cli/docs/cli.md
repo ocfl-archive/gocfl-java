@@ -13,16 +13,16 @@ graph TD
     CLI["gocfl (GocflCli)<br/>--help, --version"]
     
     INIT["init (InitCommand)<br/>Initializes an empty OCFL storage root"]
+    ADD["add (AddCommand)<br/>Adds new object to existing storage root"]
     CREATE["create (Planned)<br/>Initializes storage root & ingests object"]
-    ADD["add (Planned)<br/>Adds version to object"]
     UPD["update (Planned)<br/>Updates object version"]
     VAL["validate (Planned)<br/>Validates storage root or object"]
     EXTR["extract (Planned)<br/>Extracts object version"]
     STAT["stat (Planned)<br/>Displays OCFL metadata"]
     
     CLI --> INIT
+    CLI --> ADD
     CLI -.-> CREATE
-    CLI -.-> ADD
     CLI -.-> UPD
     CLI -.-> VAL
     CLI -.-> EXTR
@@ -31,6 +31,10 @@ graph TD
     INIT --> FACADE["org.gocfl.ocfl.Ocfl<br/>(High-Level Facade)"]
     INIT --> FACTORY["org.gocfl.ocfl.factory.OcflFactory"]
     INIT --> EXT["org.gocfl.extensions.GocflExtensions"]
+
+    ADD --> FACADE
+    ADD --> FACTORY
+    ADD --> EXT
 ```
 
 ---
@@ -66,6 +70,77 @@ Options:
                              OCFL specification version for new storage root (1.0,
                                1.1; 2.0 draft/prepared; default: 1.1)
   -V, --version              Print version information and exit.
+```
+
+---
+
+### 2. `add` — Add Object to Storage Root
+
+Opens an existing OCFL storage root and creates a new object with an initial version (`v1`) containing all files from the specified source folder. If an object with the given ID already exists in the storage root, an error is returned.
+
+#### Syntax & Options
+
+```text
+Usage: gocfl add [-hqV] [--deduplicate] [-d=<digest>] [-f=<algorithms>]
+                 -i=<id> -m=<message> [--no-compress] -u=<name> -a=<address>
+                 [--default-object-extensions=<folder>] <storage-root> <source-path>
+
+Adds a new object to an existing OCFL storage root
+
+Parameters:
+      <storage-root>         Path to the OCFL storage root directory
+      <source-path>          Path to the source folder containing files to add
+
+Options:
+  -a, --user-address=<address>
+                             User address (email or URI) for the new object version
+  -d, --digest=<digest>      Digest algorithm for OCFL checksums (sha512, sha256,
+                               blake2b-512; default: sha512)
+      --deduplicate          Check and deduplicate files with identical checksums
+      --default-object-extensions=<folder>
+                             Folder with initial extension configurations for new
+                               OCFL objects
+  -f, --fixity=<algorithms>  Comma-separated list of digest algorithms for fixity
+                               (e.g. sha256,md5)
+  -h, --help                 Show this help message and exit.
+  -i, --object-id=<id>       Object ID for the new OCFL object
+  -m, --message=<message>    Commit message for the new object version
+      --no-compress          Do not compress data in zip file
+  -q, --quiet                Suppress informative console output
+  -u, --user-name=<name>     User name for the new object version
+  -V, --version              Print version information and exit.
+```
+
+---
+
+#### `add` Command Lifecycle & Data Flow
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor User
+    participant CLI as GocflCli / AddCommand
+    participant Ext as GocflExtensions / ExtensionFactory
+    participant Root as StorageRoot
+    participant Obj as OcflObject / VersionWriter
+    participant FS as NIO.2 Filesystem
+
+    User->>CLI: gocfl add ./my-repo ./data -i "urn:obj:1" -m "Initial" -u "Alice" -a "mailto:alice@example.org"
+    CLI->>FS: Check storage root and source path existence
+    CLI->>Ext: Initialize ExtensionFactory & load object default extensions
+    CLI->>Root: Ocfl.loadStorageRoot(storageRootPath, factory)
+    CLI->>Root: Check root.objectExists(objectId)
+    alt Object already exists
+        CLI-->>User: Exit code 1 (Error: Object already exists)
+    else Object is new
+        CLI->>Root: root.idToFolder(objectId) -> compute object target path
+        CLI->>Obj: Ocfl.initObject(objPath, id, version, digest, factory)
+        CLI->>Obj: obj.startUpdate(message, userName, userAddress)
+        Obj->>FS: Stream files from source path, compute primary & fixity digests
+        Obj->>FS: Write v1/content/, v1/inventory.json, inventory.json & sidecars
+        Obj->>FS: Write 0=ocfl_object_1.x Namaste marker
+        CLI-->>User: Exit code 0 + Success confirmation
+    end
 ```
 
 ---
@@ -148,6 +223,34 @@ To initialize a storage root preconfigured with a storage layout extension (such
 ```bash
 gocfl init /data/archive/layout-repo \
   --default-storageroot-extensions /etc/gocfl/extensions
+```
+
+---
+
+### 5. Adding a New OCFL Object (`gocfl add`)
+
+To ingest a new digital object with ID `urn:example:obj-123` containing files from `/tmp/sample-data`:
+
+```bash
+gocfl add /data/archive/my-storage-root /tmp/sample-data \
+  -i "urn:example:obj-123" \
+  -m "Initial ingest of research dataset" \
+  -u "Jane Doe" \
+  -a "mailto:jane.doe@unibas.ch"
+```
+
+---
+
+### 6. Adding an Object with Fixity Checksums and Deduplication
+
+```bash
+gocfl add /data/archive/my-storage-root /tmp/sample-data \
+  -i "urn:example:obj-124" \
+  -m "Ingest with secondary fixity hashes" \
+  -u "Archivist" \
+  -a "mailto:archivist@unibas.ch" \
+  -f "sha256,md5" \
+  --deduplicate
 ```
 
 ---

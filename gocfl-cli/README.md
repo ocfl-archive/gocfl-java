@@ -42,8 +42,9 @@ java -jar gocfl-cli/target/gocfl-cli-1.0.0-SNAPSHOT.jar init /path/to/my-storage
 | Command | Description | Status |
 | :--- | :--- | :--- |
 | **`init`** | Initializes an empty OCFL storage root (`0=ocfl_1.x`) | ✅ Available |
+| **`add`** | Adds a new object to an existing OCFL storage root (`v1`) | ✅ Available |
 | **`create`** | Initializes an OCFL storage root and creates the initial object version | ⏳ Planned |
-| **`add`** / **`update`** | Commits a new version to an existing OCFL object | ⏳ Planned |
+| **`update`** | Commits a new version to an existing OCFL object (`v2`, `v3`, ...) | ⏳ Planned |
 | **`validate`** | Validates an OCFL storage root or object against the specification | ⏳ Planned |
 | **`extract`** | Exports an object version or metadata to a target folder | ⏳ Planned |
 | **`stat`** | Displays structured inventory and version details | ⏳ Planned |
