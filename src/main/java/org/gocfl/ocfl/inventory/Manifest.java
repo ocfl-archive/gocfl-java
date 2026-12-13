@@ -2,6 +2,7 @@ package org.gocfl.ocfl.inventory;
 
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import org.gocfl.ocfl.inventory.impl.v11.ManifestV11;
+import org.gocfl.ocfl.logger.OcflLogger;
 import org.gocfl.ocfl.validation.ValidationStatus;
 
 import java.io.Serializable;
@@ -151,6 +152,17 @@ public interface Manifest extends Serializable {
     void validate(ValidationStatus status);
 
     /**
+     * Validates structural constraints on manifest paths and digests, recording issues in the logger.
+     *
+     * @param logger OCFL logger
+     */
+    default void validate(OcflLogger logger) {
+        if (logger != null) {
+            validate(logger.getValidationStatus());
+        }
+    }
+
+    /**
      * Validates the manifest against actual disk contents and referenced state digests.
      *
      * @param diskContent mapping of digest to physical paths found on disk
@@ -177,6 +189,19 @@ public interface Manifest extends Serializable {
                     }
                 }
             }
+        }
+    }
+
+    /**
+     * Validates the manifest against actual disk contents and referenced state digests, recording issues in the logger.
+     *
+     * @param diskContent mapping of digest to physical paths found on disk
+     * @param usedDigests set of digests referenced in version state blocks
+     * @param logger OCFL logger
+     */
+    default void validate(Map<String, List<String>> diskContent, java.util.Set<String> usedDigests, OcflLogger logger) {
+        if (logger != null) {
+            validate(diskContent, usedDigests, logger.getValidationStatus());
         }
     }
 

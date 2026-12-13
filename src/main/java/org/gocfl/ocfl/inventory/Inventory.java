@@ -8,6 +8,7 @@ import org.gocfl.ocfl.inventory.impl.DefaultInventoryFactory;
 import org.gocfl.ocfl.inventory.impl.v10.InventoryV10;
 import org.gocfl.ocfl.inventory.impl.v11.InventoryV11;
 import org.gocfl.ocfl.inventory.impl.v20.InventoryV20;
+import org.gocfl.ocfl.logger.OcflLogger;
 import org.gocfl.ocfl.validation.ValidationStatus;
 import org.gocfl.ocfl.version.OcflVersion;
 
@@ -553,6 +554,17 @@ public interface Inventory extends Serializable {
      * @param status validation status collector to append errors and warnings to
      */
     void validate(ValidationStatus status);
+
+    /**
+     * Performs comprehensive validation of this inventory document and records results in the logger's validation status.
+     *
+     * @param logger OCFL logger to record validation issues
+     */
+    default void validate(OcflLogger logger) {
+        if (logger != null) {
+            validate(logger.getValidationStatus());
+        }
+    }
 
     /**
      * Performs validation of this inventory and returns a new {@link ValidationStatus}.

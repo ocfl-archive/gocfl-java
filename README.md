@@ -13,6 +13,7 @@ graph TD
     A[org.gocfl] --> B[org.gocfl.ocfl.version]
     A --> C[org.gocfl.ocfl.validation]
     A --> D[org.gocfl.ocfl.inventory]
+    A --> E[org.gocfl.ocfl.logger]
     
     subgraph Versioning
         B --> B1[OcflVersion Enum]
@@ -37,9 +38,17 @@ graph TD
         D --> D6[Metadata & Obfuscation]
     end
 
+    subgraph Logging
+        E --> E1[OcflLogger API]
+        E --> E2[Slf4jOcflLogger Structured Logging]
+        E --> E3[NopOcflLogger]
+    end
+
     D --> B1
     D --> C4
     C2 -->|References| B1
+    E --> C4
+    E --> B1
 ```
 
 ---
@@ -51,6 +60,7 @@ graph TD
 | **`org.gocfl.ocfl.version`** | OCFL version management (`1.0`, `1.1`, `2.0`), Namaste filename generation/extraction, version comparisons, and embedded specifications. | [**docs/version.md**](docs/version.md) |
 | **`org.gocfl.ocfl.validation`** | OCFL validation error & warning codes (`E000`–`E112`, `W000`–`W016`), immutable error instances, dynamic JSON error catalogs, and status collectors. | [**docs/validation.md**](docs/validation.md) |
 | **`org.gocfl.ocfl.inventory`** | OCFL Inventory (`inventory.json`) representation, Version history, Manifest, State, Fixity blocks, cryptographic digests, and metadata obfuscation. | [**docs/inventory.md**](docs/inventory.md) |
+| **`org.gocfl.ocfl.logger`** | Structured OCFL logging based on SLF4J 2.0+ Fluent API, contextual key-value pairs, specification version tracking, and integrated validation status collection. | [**docs/logger.md**](docs/logger.md) |
 
 ---
 
@@ -135,6 +145,32 @@ if (invStatus.isValid()) {
 ```
 
 For full details, see the [OCFL Inventory Documentation](docs/inventory.md).
+
+### 4. Structured Logging & Validation Tracking
+
+```java
+import org.gocfl.ocfl.logger.OcflLogger;
+import org.gocfl.ocfl.validation.ErrorCode;
+import org.gocfl.ocfl.version.OcflVersion;
+
+// Create contextual logger backed by SLF4J 2.0+
+OcflLogger logger = OcflLogger.getLogger(MyService.class, OcflVersion.V1_1)
+                              .with("objectId", "urn:uuid:6c3104e1-722a-4318-97ec-54f3c72d6215")
+                              .with("version", "v1");
+
+// Standard structured logging
+logger.info("Processing OCFL object validation");
+
+// Register and log validation error simultaneously
+logger.validationError(ErrorCode.E001, "Missing inventory sidecar in root");
+
+// Verify validation state
+if (!logger.isValid()) {
+    System.err.println("Validation failed with " + logger.getValidationErrors().size() + " issues.");
+}
+```
+
+For full details, see the [OCFL Logger Documentation](docs/logger.md).
 
 ---
 

@@ -127,6 +127,15 @@ public enum OcflVersion implements Comparable<OcflVersion> {
      *
      * @return the version string
      */
+    public String getVersionString() {
+        return version;
+    }
+
+    /**
+     * Alias for {@link #getVersion()}.
+     *
+     * @return the version string
+     */
     public String version() {
         return version;
     }

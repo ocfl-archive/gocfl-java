@@ -2,6 +2,7 @@ package org.gocfl.ocfl.inventory;
 
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import org.gocfl.ocfl.inventory.impl.v11.StateV11;
+import org.gocfl.ocfl.logger.OcflLogger;
 import org.gocfl.ocfl.validation.ValidationStatus;
 
 import java.io.Serializable;
@@ -142,6 +143,17 @@ public interface State extends Serializable {
     void validate(ValidationStatus status);
 
     /**
+     * Validates structural constraints on logical paths, recording issues in the logger.
+     *
+     * @param logger OCFL logger
+     */
+    default void validate(OcflLogger logger) {
+        if (logger != null) {
+            validate(logger.getValidationStatus());
+        }
+    }
+
+    /**
      * Validates that all digests referenced in this state are present in the object manifest.
      *
      * @param version version number of this state
@@ -157,6 +169,19 @@ public interface State extends Serializable {
                     status.add(org.gocfl.ocfl.validation.ErrorCode.E050, "State digest '" + digest + "' in version " + verStr + " not found in manifest");
                 }
             }
+        }
+    }
+
+    /**
+     * Validates that all digests referenced in this state are present in the object manifest, recording issues in the logger.
+     *
+     * @param version version number of this state
+     * @param manifestDigests set of all digests in the object manifest
+     * @param logger OCFL logger
+     */
+    default void validate(VersionNumber version, java.util.Set<String> manifestDigests, OcflLogger logger) {
+        if (logger != null) {
+            validate(version, manifestDigests, logger.getValidationStatus());
         }
     }
 
