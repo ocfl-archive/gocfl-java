@@ -146,6 +146,30 @@ public class DefaultExtensionFactory implements ExtensionFactory {
         }
     }
 
+    @Override
+    public ExtensionManager createStorageRootExtensionManager() throws IOException {
+        InitialExtension initial = createDefaultInitial();
+        ExtensionManager manager = createDefaultManager(initial.getExtension());
+        for (Extension ext : defaultStorageRoot) {
+            manager.add(ext);
+        }
+        manager.finalizeManager();
+        manager.setInitial(initial);
+        return manager;
+    }
+
+    @Override
+    public ExtensionManager createObjectExtensionManager() throws IOException {
+        InitialExtension initial = createDefaultInitial();
+        ExtensionManager manager = createDefaultManager(initial.getExtension());
+        for (Extension ext : defaultObject) {
+            manager.add(ext);
+        }
+        manager.finalizeManager();
+        manager.setInitial(initial);
+        return manager;
+    }
+
     private Map<String, String> effectiveParams() {
         Map<String, String> params = new HashMap<>(extensionParams);
         params.put(PARAM_STRICT_EXTENSION_CONFIG, String.valueOf(strictExtensionConfig));

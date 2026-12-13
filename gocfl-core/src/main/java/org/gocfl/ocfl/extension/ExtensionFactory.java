@@ -139,6 +139,22 @@ public interface ExtensionFactory {
     }
 
     /**
+     * Creates an initialized {@link ExtensionManager} for storage roots containing default storage root extensions.
+     *
+     * @return storage root extension manager
+     * @throws IOException if initialization fails
+     */
+    ExtensionManager createStorageRootExtensionManager() throws IOException;
+
+    /**
+     * Creates an initialized {@link ExtensionManager} for objects containing default object extensions.
+     *
+     * @return object extension manager
+     * @throws IOException if initialization fails
+     */
+    ExtensionManager createObjectExtensionManager() throws IOException;
+
+    /**
      * Returns an unmodifiable map of registered extension names to their documentation.
      *
      * @return documentation map

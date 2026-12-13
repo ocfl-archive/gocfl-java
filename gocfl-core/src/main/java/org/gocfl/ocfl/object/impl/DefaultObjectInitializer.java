@@ -129,18 +129,23 @@ public class DefaultObjectInitializer implements Initializer {
         }
 
         List<DigestAlgorithm> effectiveFixities = new ArrayList<>();
-        if (fixityAlgorithms != null) {
+        if (fixityAlgorithms != null && !fixityAlgorithms.isEmpty()) {
             for (DigestAlgorithm fa : fixityAlgorithms) {
                 if (!allowedFixities.contains(fa)) {
                     throw new IOException("Forbidden digest algorithm for fixity: " + fa + ". Allowed algorithms: " + allowedFixities);
                 }
                 effectiveFixities.add(fa);
             }
+        } else if (extensionManager != null && extensionManager.getFixityDigests() != null) {
+            effectiveFixities.addAll(extensionManager.getFixityDigests());
         }
 
         // 4. Create Empty Initial Inventory
         Inventory newInventory = Inventory.create(id, version, digest);
         Fixity fixity = Fixity.create();
+        for (DigestAlgorithm fa : effectiveFixities) {
+            fixity.addAlgorithm(fa);
+        }
         newInventory.setFixity(fixity);
 
         object.withInventory(newInventory);

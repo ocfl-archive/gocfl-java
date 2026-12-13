@@ -1,0 +1,183 @@
+/*
+ * Copyright 2026 University Library Basel
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package org.gocfl.extensions.integration;
+
+import com.google.common.jimfs.Configuration;
+import com.google.common.jimfs.Jimfs;
+import org.gocfl.extensions.GocflExtensions;
+import org.gocfl.extensions.digest0009.DigestAlgorithms0009Extension;
+import org.gocfl.extensions.layout0004.HashedNTupleStorageLayout0004Config;
+import org.gocfl.extensions.layout0004.HashedNTupleStorageLayout0004Extension;
+import org.gocfl.extensions.layout0011.DirectCleanPathLayout0011Config;
+import org.gocfl.extensions.layout0011.DirectCleanPathLayout0011Extension;
+import org.gocfl.ocfl.Ocfl;
+import org.gocfl.ocfl.extension.ExtensionFactory;
+import org.gocfl.ocfl.factory.OcflFactory;
+import org.gocfl.ocfl.inventory.DigestAlgorithm;
+import org.gocfl.ocfl.inventory.Fixity;
+import org.gocfl.ocfl.inventory.VersionNumber;
+import org.gocfl.ocfl.logger.OcflLogger;
+import org.gocfl.ocfl.object.OcflObject;
+import org.gocfl.ocfl.object.VersionWriter;
+import org.gocfl.ocfl.storageroot.StorageRoot;
+import org.gocfl.ocfl.validation.ValidationStatus;
+import org.gocfl.ocfl.version.OcflVersion;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.nio.file.FileSystem;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+/**
+ * End-to-end integration test combining multiple extensions (layout 0004, fixity 0009, sanitization 0011)
+ * across multi-version lifecycles, file deduplication, and Google Jimfs in-memory storage.
+ *
+ * @author Juergen Enge
+ */
+@DisplayName("Multi-Extension & In-Memory Storage Root Integration Tests")
+public class MultiExtensionStorageRootIntegrationTest {
+
+    @Test
+    @DisplayName("Should orchestrate multiple extensions with deduplication and in-memory Jimfs")
+    public void testMultiExtensionInMemoryE2E() throws Exception {
+        try (FileSystem fs = Jimfs.newFileSystem(Configuration.unix())) {
+            Path rootPath = fs.getPath("/ocfl-repo");
+            Files.createDirectories(rootPath);
+
+            // 1. Setup factory with combined extensions:
+            // - StorageRoot default: 0004 Hashed N-Tuple layout
+            // - Object default: 0009 Fixity Digest Algorithms (all 9 algorithms)
+            ExtensionFactory extFactory = GocflExtensions.createFactory();
+            extFactory.addStorageRootDefaultExtension(new HashedNTupleStorageLayout0004Extension(
+                    new HashedNTupleStorageLayout0004Config("0004-hashed-n-tuple-storage-layout", "sha256", 3, 3, false)
+            ));
+            extFactory.addObjectDefaultExtension(new DigestAlgorithms0009Extension());
+
+            var srFactory = OcflFactory.createStorageRootFactory(OcflVersion.V1_1, extFactory, OcflLogger.nop());
+            var objFactory = OcflFactory.createObjectFactory(OcflVersion.V1_1, extFactory, OcflLogger.nop());
+
+            // 2. Initialize storage root
+            StorageRoot sr = srFactory.newStorageRoot();
+            sr.withWritePath(rootPath).withReadPath(rootPath);
+            sr.getInitializer().init();
+
+            String objectId = "ark:/12345/collection-item-99";
+            String relFolder = sr.idToFolder(objectId);
+            Path objectPath = rootPath.resolve(relFolder);
+            Files.createDirectories(objectPath);
+
+            OcflObject obj = objFactory.newObject();
+            obj.withWritePath(objectPath).withReadPath(objectPath);
+            obj.getInitializer().init(objectId, DigestAlgorithm.SHA512, List.of());
+
+            String reusedContent = "Payload that will be created in v1, deleted in v2, and restored in v3";
+            String docContent = "Documentation file content";
+
+            // --- Version 1 ---
+            try (VersionWriter writer = obj.startUpdate("v1: initial commit", "Alice", "mailto:alice@example.org")) {
+                writer.addData(reusedContent, "common/reused.txt");
+                writer.addData(docContent, "docs/manual.md");
+            }
+
+            // --- Version 2: Delete reused.txt, add update.txt ---
+            try (VersionWriter writer = obj.startUpdate("v2: delete reused file", "Alice", "mailto:alice@example.org")) {
+                writer.delete("common/reused.txt");
+                writer.addData("New update file", "update.txt");
+            }
+
+            // --- Version 3: Restore reused.txt (Deduplication check) ---
+            try (VersionWriter writer = obj.startUpdate("v3: restore reused file without writing payload", "Alice", "mailto:alice@example.org")) {
+                writer.addData(reusedContent, "common/reused.txt");
+            }
+
+            // 3. Verify deduplication: reused.txt should NOT exist in v3/content/
+            assertThat(Files.exists(objectPath.resolve("v3/content/common/reused.txt"))).isFalse();
+            assertThat(Files.exists(objectPath.resolve("v1/content/common/reused.txt"))).isTrue();
+
+            // 4. Verify fixity block contains all 9 algorithms from 0009
+            Fixity fixity = obj.getInventory().getFixity();
+            assertThat(fixity).isNotNull();
+            List<String> algNames = List.of("blake2b-160", "blake2b-256", "blake2b-384", "blake2b-512", "md5", "sha512", "sha256", "sha1", "size");
+            for (String alg : algNames) {
+                assertThat(fixity.getJsonMap().get(alg))
+                        .as("Fixity block must contain entries for algorithm '%s'", alg)
+                        .isNotNull()
+                        .isNotEmpty();
+            }
+
+            // 5. Discover object through Storage Root
+            List<String> discovered = sr.getObjectFolders();
+            assertThat(discovered).containsExactly(relFolder);
+
+            // 6. Validate object
+            ValidationStatus status = Ocfl.validateObject(objectPath);
+            assertThat(status.isValid()).isTrue();
+            assertThat(status.getErrors()).isEmpty();
+
+            // 7. Extract Version 3 and verify content
+            Path exportPath = fs.getPath("/export/v3");
+            Files.createDirectories(exportPath);
+            Ocfl.extract(objectPath, exportPath, VersionNumber.of(3));
+
+            assertThat(Files.readString(exportPath.resolve("common/reused.txt"))).isEqualTo(reusedContent);
+            assertThat(Files.readString(exportPath.resolve("docs/manual.md"))).isEqualTo(docContent);
+            assertThat(Files.readString(exportPath.resolve("update.txt"))).isEqualTo("New update file");
+        }
+    }
+
+    @Test
+    @DisplayName("Should run multi-extension workflow on physical disk storage (@TempDir)")
+    public void testMultiExtensionPhysicalDiskE2E(@TempDir Path tempDir) throws Exception {
+        Path rootPath = tempDir.resolve("physical-repo");
+
+        ExtensionFactory extFactory = GocflExtensions.createFactory();
+        DirectCleanPathLayout0011Config config0011 = new DirectCleanPathLayout0011Config();
+        config0011.setReplacementString("_");
+        extFactory.addStorageRootDefaultExtension(new DirectCleanPathLayout0011Extension(config0011));
+        extFactory.addObjectDefaultExtension(new DigestAlgorithms0009Extension());
+
+        var srFactory = OcflFactory.createStorageRootFactory(OcflVersion.V1_1, extFactory, OcflLogger.nop());
+        var objFactory = OcflFactory.createObjectFactory(OcflVersion.V1_1, extFactory, OcflLogger.nop());
+
+        StorageRoot sr = srFactory.newStorageRoot();
+        sr.withWritePath(rootPath).withReadPath(rootPath);
+        sr.getInitializer().init();
+
+        String id = "urn:uuid:photo:2026:item?*1";
+        String relFolder = sr.idToFolder(id);
+        Path objectPath = rootPath.resolve(relFolder);
+        Files.createDirectories(objectPath);
+
+        OcflObject obj = objFactory.newObject();
+        obj.withWritePath(objectPath).withReadPath(objectPath);
+        obj.getInitializer().init(id, DigestAlgorithm.SHA512, List.of());
+
+        try (VersionWriter writer = obj.startUpdate("v1", "Bob", "mailto:bob@example.org")) {
+            writer.addData("Clean path payload content", "sample.txt");
+        }
+
+        ValidationStatus status = Ocfl.validateObject(objectPath);
+        assertThat(status.isValid()).isTrue();
+
+        List<String> discovered = sr.getObjectFolders();
+        assertThat(discovered).containsExactly(relFolder);
+    }
+}

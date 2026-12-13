@@ -81,8 +81,19 @@ public abstract class AbstractFixity implements Fixity {
     @JsonValue
     public Map<String, Map<String, List<String>>> getJsonMap() {
         Map<String, Map<String, List<String>>> result = new LinkedHashMap<>();
-        fixityMap.forEach((alg, map) -> result.put(alg.getIdentifier(), Collections.unmodifiableMap(map)));
+        fixityMap.forEach((alg, map) -> {
+            if (!map.isEmpty()) {
+                result.put(alg.getIdentifier(), Collections.unmodifiableMap(map));
+            }
+        });
         return Collections.unmodifiableMap(result);
+    }
+
+    @Override
+    public void addAlgorithm(DigestAlgorithm algorithm) {
+        if (algorithm != null) {
+            fixityMap.computeIfAbsent(algorithm, k -> new LinkedHashMap<>());
+        }
     }
 
     @Override

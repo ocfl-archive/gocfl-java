@@ -188,7 +188,12 @@ public class DefaultVersionWriter implements VersionWriter {
         }
 
         Fixity fixity = inv.getFixity();
-        Set<DigestAlgorithm> fixityAlgs = fixity != null ? fixity.getAlgorithms() : Set.of();
+        Set<DigestAlgorithm> fixityAlgs = new HashSet<>();
+        if (fixity != null && !fixity.getAlgorithms().isEmpty()) {
+            fixityAlgs.addAll(fixity.getAlgorithms());
+        } else if (object.getExtensionManager() != null && object.getExtensionManager().getFixityDigests() != null) {
+            fixityAlgs.addAll(object.getExtensionManager().getFixityDigests());
+        }
         for (DigestAlgorithm fa : fixityAlgs) {
             org.gocfl.utils.checksum.DigestAlgorithm ufa = mapDigestAlgorithm(fa);
             if (ufa != null && !utilsAlgs.contains(ufa)) {
@@ -208,9 +213,21 @@ public class DefaultVersionWriter implements VersionWriter {
 
         String primaryDigest = utilsPrimary != null ? calculatedDigests.get(utilsPrimary) : "";
 
-        // Register in Manifest and State
+        // Register in Manifest (with deduplication) and State
         Manifest manifest = inv.getManifest();
-        if (manifest != null) {
+        boolean isDuplicate = false;
+        if (manifest != null && manifest.hasChecksum(primaryDigest)) {
+            List<String> existingFiles = manifest.getFiles(primaryDigest);
+            if (existingFiles != null && !existingFiles.isEmpty() && !existingFiles.contains(manifestPath)) {
+                isDuplicate = true;
+                try {
+                    writeFS.delete(manifestPath);
+                } catch (Exception ignored) {
+                }
+            } else {
+                manifest.addFile(manifestPath, primaryDigest);
+            }
+        } else if (manifest != null) {
             manifest.addFile(manifestPath, primaryDigest);
         }
 
@@ -219,8 +236,8 @@ public class DefaultVersionWriter implements VersionWriter {
             currentVer.getState().addFile(internalPath, primaryDigest);
         }
 
-        // Register fixity checksums
-        if (fixity != null) {
+        // Register fixity checksums if not a deduplicated file
+        if (fixity != null && !isDuplicate) {
             for (DigestAlgorithm fa : fixityAlgs) {
                 org.gocfl.utils.checksum.DigestAlgorithm ufa = mapDigestAlgorithm(fa);
                 if (ufa != null && calculatedDigests.containsKey(ufa)) {
@@ -240,8 +257,12 @@ public class DefaultVersionWriter implements VersionWriter {
             case SHA256 -> org.gocfl.utils.checksum.DigestAlgorithm.SHA256;
             case SHA1 -> org.gocfl.utils.checksum.DigestAlgorithm.SHA1;
             case MD5 -> org.gocfl.utils.checksum.DigestAlgorithm.MD5;
+            case BLAKE2B_160 -> org.gocfl.utils.checksum.DigestAlgorithm.BLAKE2B_160;
+            case BLAKE2B_256 -> org.gocfl.utils.checksum.DigestAlgorithm.BLAKE2B_256;
+            case BLAKE2B_384 -> org.gocfl.utils.checksum.DigestAlgorithm.BLAKE2B_384;
             case BLAKE2B_512 -> org.gocfl.utils.checksum.DigestAlgorithm.BLAKE2B_512;
-            default -> org.gocfl.utils.checksum.DigestAlgorithm.from(alg.getStandardAlgorithmName()).orElse(null);
+            case SIZE -> org.gocfl.utils.checksum.DigestAlgorithm.SIZE;
+            default -> org.gocfl.utils.checksum.DigestAlgorithm.from(alg.getIdentifier()).orElse(null);
         };
     }
 

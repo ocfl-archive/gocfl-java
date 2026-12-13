@@ -74,6 +74,16 @@ public abstract class AbstractOcflObject implements OcflObject {
         this.version = Objects.requireNonNull(version, "version must not be null");
         this.factory = factory != null ? factory : ObjectFactory.forVersion(version);
         this.logger = OcflLogger.nop().withVersion(version);
+        if (factory instanceof org.gocfl.ocfl.factory.FactoryObject fo) {
+            this.extensionFactory = fo.getExtensionFactory();
+            this.logger = fo.getLogger();
+            if (this.extensionFactory != null) {
+                try {
+                    this.extensionManager = this.extensionFactory.createObjectExtensionManager();
+                } catch (Exception ignored) {
+                }
+            }
+        }
     }
 
     public AbstractOcflObject withLogger(OcflLogger logger) {

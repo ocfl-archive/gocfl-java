@@ -48,6 +48,12 @@
             <artifactId>slf4j-api</artifactId>
         </dependency>
 
+        <!-- Cryptography for BLAKE2b/Blake2s extensions -->
+        <dependency>
+            <groupId>org.bouncycastle</groupId>
+            <artifactId>bcprov-jdk18on</artifactId>
+        </dependency>
+
         <!-- Testing -->
         <dependency>
             <groupId>org.slf4j</groupId>

@@ -67,6 +67,16 @@ public abstract class AbstractStorageRoot implements StorageRoot {
         this.version = Objects.requireNonNull(version, "version must not be null");
         this.factory = factory != null ? factory : StorageRootFactory.forVersion(version);
         this.logger = OcflLogger.nop().withVersion(version);
+        if (factory instanceof org.gocfl.ocfl.factory.FactoryStorageRoot fsr) {
+            this.extensionFactory = fsr.getExtensionFactory();
+            this.logger = fsr.getLogger();
+            if (this.extensionFactory != null) {
+                try {
+                    this.extensionManager = this.extensionFactory.createStorageRootExtensionManager();
+                } catch (Exception ignored) {
+                }
+            }
+        }
     }
 
     /**

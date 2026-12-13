@@ -19,6 +19,7 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.MessageDigest;
@@ -150,9 +151,13 @@ public enum DigestAlgorithm {
      */
     public MessageDigest createMessageDigest() {
         try {
-            return MessageDigest.getInstance(standardAlgorithmName);
-        } catch (NoSuchAlgorithmException e) {
-            throw new IllegalStateException("Digest algorithm not available in current JVM: " + standardAlgorithmName, e);
+            return org.gocfl.utils.checksum.DigestRegistry.getDigest(identifier);
+        } catch (Exception e) {
+            try {
+                return MessageDigest.getInstance(standardAlgorithmName);
+            } catch (NoSuchAlgorithmException ex) {
+                throw new IllegalStateException("Digest algorithm not available in current JVM: " + standardAlgorithmName, ex);
+            }
         }
     }
 
@@ -160,10 +165,13 @@ public enum DigestAlgorithm {
      * Calculates the lowercase hex-encoded checksum of the given byte array.
      *
      * @param data byte array to hash
-     * @return lowercase hex-encoded digest string
+     * @return lowercase hex-encoded digest string (or byte count for SIZE)
      */
     public String calculateChecksum(byte[] data) {
         Objects.requireNonNull(data, "data must not be null");
+        if (this == SIZE) {
+            return String.valueOf(data.length);
+        }
         MessageDigest md = createMessageDigest();
         byte[] digest = md.digest(data);
         return HexFormat.of().formatHex(digest);
@@ -182,7 +190,7 @@ public enum DigestAlgorithm {
      * Calculates the lowercase hex-encoded checksum of data from the given input stream.
      *
      * @param in input stream to read
-     * @return lowercase hex-encoded digest string
+     * @return lowercase hex-encoded digest string (or byte count for SIZE)
      * @throws RuntimeException if an I/O error occurs
      */
     public String calculateChecksum(InputStream in) {
@@ -194,7 +202,11 @@ public enum DigestAlgorithm {
             while ((read = in.read(buffer)) != -1) {
                 md.update(buffer, 0, read);
             }
-            return HexFormat.of().formatHex(md.digest());
+            byte[] digest = md.digest();
+            if (this == SIZE) {
+                return new String(digest, StandardCharsets.UTF_8);
+            }
+            return HexFormat.of().formatHex(digest);
         } catch (Exception e) {
             throw new RuntimeException("Failed to calculate checksum: " + e.getMessage(), e);
         }

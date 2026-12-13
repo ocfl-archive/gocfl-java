@@ -19,6 +19,7 @@
 open module org.gocfl.extensions {
     requires transitive org.gocfl;
     requires transitive org.gocfl.utils;
+    requires com.google.common.jimfs;
     requires com.fasterxml.jackson.databind;
     requires com.fasterxml.jackson.core;
     requires org.slf4j;

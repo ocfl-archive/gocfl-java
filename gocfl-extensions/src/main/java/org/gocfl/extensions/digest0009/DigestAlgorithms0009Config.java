@@ -23,7 +23,7 @@ import java.io.Serializable;
 import java.util.Objects;
 
 /**
- * Configuration for OCFL Community Extension {@code 0009-digest-algorithms}.
+ * Configuration for OCFL extension {@code 0009-digest-algorithms}.
  *
  * @author Juergen Enge
  */

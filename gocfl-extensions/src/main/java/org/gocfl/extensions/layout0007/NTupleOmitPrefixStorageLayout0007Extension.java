@@ -163,7 +163,13 @@ public class NTupleOmitPrefixStorageLayout0007Extension implements Extension, Ex
             }
         }
 
-        int targetLength = config.getTupleSize() * config.getNumberOfTuples();
+        int tupleSize = config.getTupleSize();
+        int numberOfTuples = config.getNumberOfTuples();
+        if (tupleSize < 0 || numberOfTuples < 0) {
+            throw new IllegalArgumentException("tupleSize and numberOfTuples must not be negative");
+        }
+
+        int targetLength = tupleSize * numberOfTuples;
         int l = id.length();
 
         if (targetLength > l) {
@@ -194,7 +200,6 @@ public class NTupleOmitPrefixStorageLayout0007Extension implements Extension, Ex
         }
 
         List<String> res = new ArrayList<>();
-        int tupleSize = config.getTupleSize();
         for (int i = 0; i < config.getNumberOfTuples(); i++) {
             res.add(base.substring(i * tupleSize, (i + 1) * tupleSize));
         }

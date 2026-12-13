@@ -130,6 +130,14 @@ public interface Fixity extends Serializable {
     }
 
     /**
+     * Adds an algorithm to this fixity block so that subsequent operations know it is configured.
+     *
+     * @param algorithm digest algorithm to register
+     */
+    default void addAlgorithm(DigestAlgorithm algorithm) {
+    }
+
+    /**
      * Replaces the contents of this fixity block with a copy from another fixity block.
      *
      * @param other source fixity block
