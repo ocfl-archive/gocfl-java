@@ -179,6 +179,147 @@ A fully native Java NIO.2 virtual filesystem interface and wrapper:
 
 ---
 
+## Extension Registration & Custom Extension Development
+
+### 1. Built-in Extensions Auto-Registration
+The built-in base extensions (`initial` and `NNNN-gocfl-extension-manager`) are **automatically registered** upon construction of `DefaultExtensionFactory`:
+
+```java
+// DefaultExtensionFactory.java (internal constructor initialization)
+private void registerBuiltInExtensions() {
+    registerExtension(InitialExtensionImpl.NAME, InitialExtensionImpl::new, InitialExtensionImpl.SPECIFICATION_DOC);
+    registerExtension(GocflExtensionManager.NAME, GocflExtensionManager::new, GocflExtensionManager.SPECIFICATION_DOC);
+}
+```
+
+Whenever you instantiate a factory via `ExtensionFactory.create()` or `ExtensionFactory.getDefault()`, both `initial` and `NNNN-gocfl-extension-manager` are immediately ready to resolve and load extension configurations.
+
+---
+
+### 2. How to Implement a New Custom or Community Extension
+
+To create a new extension (e.g. a storage layout or metadata hook), follow these 3 steps:
+
+#### Step A: Implement the `Extension` Interface and Desired Hooks
+Implement `org.gocfl.ocfl.extension.Extension` along with any specific hook interfaces (such as `ExtensionStorageRootPath` for storage layouts or `ExtensionContentChange` for change listeners).
+
+```java
+package org.gocfl.extensions.layout.pairtree;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import org.gocfl.ocfl.extension.Extension;
+import org.gocfl.ocfl.extension.hook.ExtensionStorageRootPath;
+import org.gocfl.ocfl.extension.io.ExtensionFileSystem;
+import org.gocfl.ocfl.logger.OcflLogger;
+
+import java.io.IOException;
+import java.util.Map;
+
+public class PairTreeExtension implements Extension, ExtensionStorageRootPath {
+
+    public static final String NAME = "0002-layout-pairtree";
+
+    private String prefix = "";
+    private OcflLogger logger = OcflLogger.nop();
+
+    @Override
+    public String getName() {
+        return NAME;
+    }
+
+    @Override
+    public Object getConfig() {
+        return Map.of("extensionName", NAME, "prefix", prefix);
+    }
+
+    @Override
+    public void load(JsonNode data, ExtensionFileSystem extFS) throws IOException {
+        if (data != null && data.has("prefix")) {
+            this.prefix = data.get("prefix").asText();
+        }
+    }
+
+    @Override
+    public void writeConfig(ExtensionFileSystem fsys) throws IOException {
+        fsys.writeString("config.json", "{\"extensionName\": \"" + NAME + "\", \"prefix\": \"" + prefix + "\"}");
+    }
+
+    @Override
+    public boolean isRegistered() {
+        return true;
+    }
+
+    @Override
+    public void terminate() {
+        // Resource cleanup if needed
+    }
+
+    @Override
+    public Extension withLogger(OcflLogger logger) {
+        this.logger = logger != null ? logger : OcflLogger.nop();
+        return this;
+    }
+
+    @Override
+    public OcflLogger getLogger() {
+        return logger;
+    }
+
+    // --- Hook Implementation ---
+    @Override
+    public String buildStorageRootPath(Object storageRoot, String id) {
+        // Transform object ID to PairTree path structure
+        return "pairtree_root/" + id.replaceAll("(?<=..)(..)", "/$1") + "/" + id;
+    }
+
+    @Override
+    public void writeLayout(ExtensionFileSystem fsys) throws IOException {
+        fsys.writeString("ocfl_layout.json", """
+        {
+          "extension": "0002-layout-pairtree",
+          "description": "PairTree Storage Root Layout"
+        }
+        """);
+    }
+}
+```
+
+---
+
+#### Step B: Register the Extension with `ExtensionFactory`
+
+You can register your new extension with an `ExtensionFactory` using `registerExtension` or `addCreator`:
+
+```java
+import org.gocfl.ocfl.extension.ExtensionFactory;
+
+// 1. Create or obtain the factory
+ExtensionFactory factory = ExtensionFactory.create();
+
+// 2. Register with a constructor Supplier and Markdown documentation
+factory.registerExtension(
+    PairTreeExtension.NAME,
+    PairTreeExtension::new,
+    "# PairTree Extension Specification\nEncodes object IDs into pairtree paths."
+);
+```
+
+---
+
+#### Step C: Configure Default Extensions for Storage Roots or Objects (Optional)
+
+If your extension should always be active by default when creating new storage roots or objects, register it as a default extension:
+
+```java
+// Register as default for newly created storage roots
+factory.addStorageRootDefaultExtension(new PairTreeExtension());
+
+// Or register as default for newly created objects
+factory.addObjectDefaultExtension(new MyObjectExtension());
+```
+
+---
+
 ## Code Examples
 
 ### 1. Loading an Extension Manager from Virtual File System
@@ -187,7 +328,7 @@ A fully native Java NIO.2 virtual filesystem interface and wrapper:
 import org.gocfl.ocfl.extension.*;
 import org.gocfl.ocfl.extension.io.ExtensionFileSystem;
 
-// 1. Create factory
+// 1. Create factory (built-ins 'initial' and 'NNNN-gocfl-extension-manager' are ready)
 ExtensionFactory factory = ExtensionFactory.create();
 
 // 2. Wrap virtual or physical directory
@@ -212,7 +353,7 @@ System.out.println("Active manager: " + manager.getName());
 System.out.println("Initial extension: " + manager.getInitial().getExtension());
 ```
 
-### 2. Registering a Custom Extension
+### 2. Registering and Using a Custom Extension
 
 ```java
 import org.gocfl.ocfl.extension.*;
@@ -222,6 +363,9 @@ ExtensionFactory factory = ExtensionFactory.create();
 // Register supplier builder and documentation
 factory.registerExtension("my-custom-extension", MyCustomExtension::new, "My custom markdown docs");
 
-// Load extension from config
+// Load extension from config JSON string
 Extension ext = factory.loadExtensionData("{\"extensionName\": \"my-custom-extension\"}", null);
+
+System.out.println("Loaded custom extension: " + ext.getName());
+System.out.println("Registered doc: " + factory.getExtensionDocs().get("my-custom-extension"));
 ```
