@@ -1,59 +1,48 @@
 # gocfl-java
 
-A modern, type-safe Java port of the [`gocfl`](https://github.com/ocfl-archive/gocfl) library for the **Oxford Common File Layout (OCFL)** specification.
+A modern, type-safe Java port of the [`gocfl`](https://github.com/ocfl-archive/gocfl) library and utilities for the **Oxford Common File Layout (OCFL)** specification.
 
-Built for **Java 21+** (compatible with Java 25), `gocfl-java` delivers idiomatic, performant, and reliable OCFL primitives and validation tools.
+Built for **Java 21+** (compatible with Java 25), `gocfl-java` delivers idiomatic, performant, and reliable OCFL primitives, stream multiplexing utilities, and validation tools.
 
 ---
 
-## Architecture & Module Structure
+## Architecture & Multi-Module Structure
 
 ```mermaid
 graph TD
-    A[org.gocfl] --> B[org.gocfl.ocfl.version]
-    A --> C[org.gocfl.ocfl.validation]
-    A --> D[org.gocfl.ocfl.inventory]
-    A --> E[org.gocfl.ocfl.logger]
-    
-    subgraph Versioning
-        B --> B1[OcflVersion Enum]
-        B --> B2[Embedded Specs 1.0 & 1.1]
-        B --> B3[Namaste Detection & Generation]
-    end
-    
-    subgraph Validation
-        C --> C1[ErrorCode E000-E112 / W000-W016]
-        C --> C2[ValidationError]
-        C --> C3[ValidationErrors Catalog]
-        C --> C4[ValidationStatus / Status Collector]
-        C3 -.->|Loads| C5[(JSON Resources 1.0 & 1.1)]
+    Parent["gocfl-java (Parent POM)"] --> Utils["gocfl-utils (Module)"]
+    Parent --> Core["gocfl-core (Module)"]
+
+    Core --> Utils
+
+    subgraph UtilsPackage["gocfl-utils"]
+        CW["org.gocfl.utils.concurrentwriter<br/>(Virtual Threads & Fan-Out Pipes)"]
+        CS["org.gocfl.utils.checksum<br/>(Multi-Hash Streaming & Verification)"]
     end
 
-    subgraph Inventory
-        D --> D1[Inventory Root Document]
-        D --> D2[Versions & Version]
-        D --> D3[State & Manifest Maps]
-        D --> D4[Fixity Block]
-        D --> D5[VersionNumber & DigestAlgorithm]
-        D --> D6[Metadata & Obfuscation]
+    subgraph CorePackage["gocfl-core"]
+        V["org.gocfl.ocfl.version<br/>(Versions & Namaste)"]
+        VAL["org.gocfl.ocfl.validation<br/>(Error Catalogs & Status)"]
+        INV["org.gocfl.ocfl.inventory<br/>(Inventory, Manifest & State)"]
+        LOG["org.gocfl.ocfl.logger<br/>(SLF4J 2.0+ Fluent Logger)"]
+        EXT["org.gocfl.ocfl.extension<br/>(Extension Manager & Virtual I/O)"]
     end
 
-    subgraph Logging
-        E --> E1[OcflLogger API]
-        E --> E2[Slf4jOcflLogger Structured Logging]
-        E --> E3[NopOcflLogger]
-    end
-
-    D --> B1
-    D --> C4
-    C2 -->|References| B1
-    E --> C4
-    E --> B1
+    Utils --> CW
+    Utils --> CS
+    Core --> V
+    Core --> VAL
+    Core --> INV
+    Core --> LOG
+    Core --> EXT
 ```
 
 ---
 
-## Packages & Detailed Documentation
+## Modules & Detailed Documentation
+
+### `gocfl-core`
+The core OCFL specification engine and domain models.
 
 | Package | Description | Documentation |
 |---|---|---|
@@ -61,12 +50,49 @@ graph TD
 | **`org.gocfl.ocfl.validation`** | OCFL validation error & warning codes (`E000`–`E112`, `W000`–`W016`), immutable error instances, dynamic JSON error catalogs, and status collectors. | [**docs/validation.md**](docs/validation.md) |
 | **`org.gocfl.ocfl.inventory`** | OCFL Inventory (`inventory.json`) representation, Version history, Manifest, State, Fixity blocks, cryptographic digests, and metadata obfuscation. | [**docs/inventory.md**](docs/inventory.md) |
 | **`org.gocfl.ocfl.logger`** | Structured OCFL logging based on SLF4J 2.0+ Fluent API, contextual key-value pairs, specification version tracking, and integrated validation status collection. | [**docs/logger.md**](docs/logger.md) |
+| **`org.gocfl.ocfl.extension`** | OCFL extension framework, initial extension (`initial`), extension manager (`NNNN-gocfl-extension-manager`), sorting/exclusion rules, and virtual file systems. | [**docs/extension.md**](docs/extension.md) |
+
+### `gocfl-utils`
+High-throughput concurrent streaming and cryptographic checksum utilities.
+
+| Package | Description | Documentation |
+|---|---|---|
+| **`org.gocfl.utils.concurrentwriter`** | Concurrent fan-out stream dispatcher backed by Java 21 Virtual Threads and non-blocking circular pipes for parallel stream consumption. | [**docs/concurrentwriter.md**](docs/concurrentwriter.md) |
+| **`org.gocfl.utils.checksum`** | Stream-oriented multi-hash digest computation (SHA-512, SHA-256, MD5, Blake2b, Size), stream copy with checksums, and constant-time verification. | [**docs/checksum.md**](docs/checksum.md) |
 
 ---
 
 ## Quick Start
 
-### 1. Working with OCFL Versions
+### 1. Concurrent Multi-Hash Streaming (`gocfl-utils`)
+
+```java
+import org.gocfl.utils.checksum.*;
+import java.io.FileOutputStream;
+import java.util.List;
+import java.util.Map;
+
+List<DigestAlgorithm> algorithms = List.of(
+        DigestAlgorithm.SHA512,
+        DigestAlgorithm.SHA256,
+        DigestAlgorithm.MD5,
+        DigestAlgorithm.SIZE
+);
+
+try (ChecksumOutputStream cos = ChecksumOutputStream.of(algorithms, new FileOutputStream("object-content.bin"))) {
+    // Write data once - SHA-512, SHA-256, MD5, and size are computed concurrently in virtual threads
+    cos.write(payloadBytes);
+    cos.flush();
+}
+
+Map<DigestAlgorithm, String> checksums = cos.getChecksums();
+System.out.println("SHA-512: " + checksums.get(DigestAlgorithm.SHA512));
+System.out.println("Byte Size: " + checksums.get(DigestAlgorithm.SIZE));
+```
+
+---
+
+### 2. Working with OCFL Versions (`gocfl-core`)
 
 ```java
 import org.gocfl.ocfl.version.OcflVersion;
@@ -86,9 +112,9 @@ String namaste = version.getStorageRootNamasteFileName(); // "0=ocfl_1.1"
 String spec11 = OcflVersion.OCFL_SPEC_1_1;
 ```
 
-For full details, see the [OCFL Version Documentation](docs/version.md).
+---
 
-### 2. Validating and Reporting Issues
+### 3. Validating and Reporting Issues (`gocfl-core`)
 
 ```java
 import org.gocfl.ocfl.validation.*;
@@ -97,105 +123,33 @@ import org.gocfl.ocfl.version.OcflVersion;
 // Instantiate and enrich a validation error
 ValidationError error = ValidationErrors.getValidationError(OcflVersion.V1_1, ErrorCode.E001)
         .appendContext("object root")
-        .appendDescription("unexpected file found: %s", "corrupt.tmp");
+        .appendDescription("Missing mandatory 0=ocfl_object_1.1 file");
 
-// Collect validation status
-ValidationStatus status = ValidationStatus.newStatus();
+// Collect issues in a thread-safe status collector
+ValidationStatus status = new ValidationStatus();
 status.add(error);
-status.compact();
 
 if (!status.isValid()) {
-    System.err.println("Validation failed with " + status.getErrors().size() + " errors.");
-    status.getErrors().forEach(e -> System.err.println(e.getMessage()));
+    System.err.println("Validation failed with " + status.getErrors().size() + " error(s)");
 }
 ```
-
-For full details, see the [OCFL Validation Documentation](docs/validation.md).
-
-### 3. Creating and Managing OCFL Inventories
-
-```java
-import org.gocfl.ocfl.inventory.*;
-import org.gocfl.ocfl.version.OcflVersion;
-
-// Create an Inventory
-Inventory inventory = Inventory.create("urn:uuid:6c3104e1-722a-4318-97ec-54f3c72d6215", OcflVersion.V1_1, DigestAlgorithm.SHA512);
-
-// Add initial version
-VersionNumber v1 = inventory.getVersions().newVersion(
-        "Initial dataset upload",
-        "Dr. Jane Doe",
-        "mailto:jane.doe@university.edu"
-);
-
-// Register a file
-String digest = "1a873f7ee602d253faa48a3fb64dde4202194611264f5f33541daaec4400a808c2100b90cda575c1f1a8b0465fa1f8d8c8c4336decd6845d26fbb904060937ea";
-inventory.addFile(
-        List.of("data/results.csv"),
-        inventory.buildManifestName("data/results.csv"),
-        Map.of(DigestAlgorithm.SHA512, digest)
-);
-
-// Validate and serialize to JSON
-ValidationStatus invStatus = inventory.validate();
-if (invStatus.isValid()) {
-    String json = inventory.toFormattedJson();
-    String sidecarDigest = inventory.calculateInventoryDigest();
-}
-```
-
-For full details, see the [OCFL Inventory Documentation](docs/inventory.md).
-
-### 4. Structured Logging & Validation Tracking
-
-```java
-import org.gocfl.ocfl.logger.OcflLogger;
-import org.gocfl.ocfl.validation.ErrorCode;
-import org.gocfl.ocfl.version.OcflVersion;
-
-// Create contextual logger backed by SLF4J 2.0+
-OcflLogger logger = OcflLogger.getLogger(MyService.class, OcflVersion.V1_1)
-                              .with("objectId", "urn:uuid:6c3104e1-722a-4318-97ec-54f3c72d6215")
-                              .with("version", "v1");
-
-// Standard structured logging
-logger.info("Processing OCFL object validation");
-
-// Register and log validation error simultaneously
-logger.validationError(ErrorCode.E001, "Missing inventory sidecar in root");
-
-// Verify validation state
-if (!logger.isValid()) {
-    System.err.println("Validation failed with " + logger.getValidationErrors().size() + " issues.");
-}
-```
-
-For full details, see the [OCFL Logger Documentation](docs/logger.md).
 
 ---
 
-## Original OCFL Specifications
+## Building & Verification
 
-The repository bundles the official OCFL Markdown specifications:
-- `src/main/resources/org/gocfl/ocfl/version/ocfl_spec_1.0.md`
-- `src/main/resources/org/gocfl/ocfl/version/ocfl_spec_1.1.md`
+Ensure **JDK 21+** is installed:
 
-They are accessible programmatically via `OcflVersion.OCFL_SPEC_1_0`, `OcflVersion.OCFL_SPEC_1_1`, or `OcflVersion.getSpec()`.
-
----
-
-## Build and Test
-
-### Requirements
-- **Java 21** or newer (Java 25 compatible)
-- Maven 3.9+ (or use the provided Maven Wrapper `mvnw` / `mvnw.cmd`)
-
-### Running Tests
 ```powershell
+# Run all unit tests across all modules
 .\mvnw.cmd clean test
-```
 
-### Packaging JAR
-```powershell
+# Build and package all module JARs
 .\mvnw.cmd clean package
 ```
+
+---
+
+## License
+
+This project is licensed under the Apache License 2.0.

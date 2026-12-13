@@ -1,0 +1,144 @@
+package org.gocfl.ocfl.extension;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import org.gocfl.ocfl.extension.impl.DefaultExtensionFactory;
+import org.gocfl.ocfl.extension.impl.GocflExtensionManager;
+import org.gocfl.ocfl.extension.impl.InitialExtensionImpl;
+import org.gocfl.ocfl.extension.io.ExtensionFileSystem;
+import org.gocfl.ocfl.logger.OcflLogger;
+import org.gocfl.ocfl.validation.ErrorCode;
+import org.gocfl.ocfl.validation.ValidationStatus;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+import java.io.IOException;
+import java.util.Map;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+@DisplayName("ExtensionFactory Tests")
+public class ExtensionFactoryTest {
+
+    private static class CustomExtension implements Extension {
+        private String name = "custom-extension-001";
+        private String customParam = "";
+
+        @Override
+        public String getName() {
+            return name;
+        }
+
+        @Override
+        public Object getConfig() {
+            return Map.of("extensionName", name, "customParam", customParam);
+        }
+
+        @Override
+        public void load(JsonNode data, ExtensionFileSystem extFS) {
+            if (data != null && data.has("customParam")) {
+                this.customParam = data.get("customParam").asText();
+            }
+        }
+
+        @Override
+        public void setParams(Map<String, String> params) {}
+
+        @Override
+        public void writeConfig(ExtensionFileSystem fsys) throws IOException {
+            fsys.writeString("config.json", "{\"extensionName\": \"" + name + "\", \"customParam\": \"" + customParam + "\"}");
+        }
+
+        @Override
+        public boolean isRegistered() {
+            return true;
+        }
+
+        @Override
+        public void terminate() {}
+
+        @Override
+        public Extension withLogger(OcflLogger logger) {
+            return this;
+        }
+
+        @Override
+        public OcflLogger getLogger() {
+            return OcflLogger.nop();
+        }
+    }
+
+    @Test
+    @DisplayName("Should load default manager and initial from empty filesystem")
+    void testLoadEmptyDirectory() throws IOException {
+        ExtensionFactory factory = ExtensionFactory.create();
+        ExtensionFileSystem fs = ExtensionFileSystem.inMemory();
+
+        ExtensionManager manager = factory.loadExtensionManager(fs);
+
+        assertThat(manager).isNotNull();
+        assertThat(manager.getName()).isEqualTo(GocflExtensionManager.NAME);
+        assertThat(manager.getInitial()).isNotNull();
+        assertThat(manager.getInitial().getName()).isEqualTo(InitialExtensionImpl.NAME);
+        assertThat(manager.getInitial().getExtension()).isEqualTo(GocflExtensionManager.NAME);
+    }
+
+    @Test
+    @DisplayName("Should register and load custom extensions")
+    void testRegisterAndLoadCustomExtension() throws IOException {
+        ExtensionFactory factory = ExtensionFactory.create();
+        factory.registerExtension("custom-extension-001", CustomExtension::new, "Custom Doc");
+
+        ExtensionFileSystem fs = ExtensionFileSystem.inMemory();
+        ExtensionFileSystem extSub = fs.subFileSystem("custom-extension-001");
+        extSub.writeString("config.json", "{\"extensionName\": \"custom-extension-001\", \"customParam\": \"val123\"}");
+
+        ExtensionManager manager = factory.loadExtensionManager(fs);
+
+        assertThat(manager.getExtensions()).hasSize(1);
+        Extension loaded = manager.getExtensions().get(0);
+        assertThat(loaded.getName()).isEqualTo("custom-extension-001");
+        assertThat(((CustomExtension) loaded).customParam).isEqualTo("val123");
+
+        assertThat(factory.getExtensionDocs()).containsEntry("custom-extension-001", "Custom Doc");
+    }
+
+    @Test
+    @DisplayName("Should report validation error E067 for non-directory files in extensions folder")
+    void testNonDirectoryInExtensionsFolder() throws IOException {
+        ValidationStatus status = new ValidationStatus();
+        OcflLogger logger = OcflLogger.nop().withValidationStatus(status);
+        ExtensionFactory factory = ExtensionFactory.create(Map.of(), logger);
+
+        ExtensionFileSystem fs = ExtensionFileSystem.inMemory();
+        fs.writeString("invalid_file.txt", "not a folder");
+
+        factory.loadExtensionManager(fs);
+
+        assertThat(status.getErrors()).anyMatch(e -> e.getCode() == ErrorCode.E067);
+    }
+
+    @Test
+    @DisplayName("Should reject unknown extension in strict mode")
+    void testStrictUnknownExtension() {
+        ValidationStatus status = new ValidationStatus();
+        OcflLogger logger = OcflLogger.nop().withValidationStatus(status);
+        ExtensionFactory factory = ExtensionFactory.create(Map.of(ExtensionFactory.PARAM_STRICT_EXTENSION_CONFIG, "true"), logger);
+
+        assertThatThrownBy(() -> factory.loadExtensionData("{\"extensionName\": \"unknown-ext\"}", null))
+                .isInstanceOf(IOException.class);
+
+        assertThat(status.getErrors()).anyMatch(e -> e.getCode() == ErrorCode.E000);
+    }
+
+    @Test
+    @DisplayName("Should support adding default storage root and object extensions")
+    void testDefaultExtensions() {
+        ExtensionFactory factory = ExtensionFactory.create();
+        CustomExtension ext1 = new CustomExtension();
+        CustomExtension ext2 = new CustomExtension();
+
+        factory.addStorageRootDefaultExtension(ext1);
+        factory.addObjectDefaultExtension(ext2);
+    }
+}
