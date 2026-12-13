@@ -9,8 +9,27 @@
     <packaging>pom</packaging>
 
     <name>gocfl-java (Parent)</name>
-    <description>Modern Java implementation of the gocfl library and utilities for Oxford Common File Layout (OCFL)</description>
+    <description>Modern Java implementation of the Oxford Common File Layout (OCFL) specification, based on the original Go gocfl library</description>
     <url>https://github.com/ocfl-archive/gocfl</url>
+
+    <organization>
+        <name>University Library Basel</name>
+        <url>https://ub.unibas.ch</url>
+    </organization>
+
+    <developers>
+        <developer>
+            <id>jenge</id>
+            <name>Juergen Enge</name>
+            <email>juergen.enge@unibas.ch</email>
+            <organization>University Library Basel</organization>
+            <organizationUrl>https://ub.unibas.ch</organizationUrl>
+            <roles>
+                <role>Architect</role>
+                <role>Developer</role>
+            </roles>
+        </developer>
+    </developers>
 
     <licenses>
         <license>

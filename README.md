@@ -221,6 +221,10 @@ Ensure **JDK 21+** is installed:
 
 ---
 
-## License
+## License & Credits
 
-This project is licensed under the Apache License 2.0.
+This project is licensed under the [Apache License 2.0](LICENSE).
+Copyright 2026 University Library Basel.
+
+### Acknowledgements & Origins
+`gocfl-java` is a modern Java port based on the original Go implementation [`gocfl`](https://github.com/ocfl-archive/gocfl) created and maintained by **Juergen Enge** ([University Library Basel](https://ub.unibas.ch)).
