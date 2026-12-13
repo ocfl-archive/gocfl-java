@@ -1,0 +1,82 @@
+/*
+ * Copyright 2026 University Library Basel
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package org.gocfl.extensions.digest0001;
+
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
+
+import java.io.Serial;
+import java.io.Serializable;
+import java.util.Objects;
+
+/**
+ * Configuration for OCFL extension {@code 0001-digest-algorithms}.
+ *
+ * @author Juergen Enge
+ */
+public class DigestAlgorithms0001Config implements Serializable {
+
+    @Serial
+    private static final long serialVersionUID = 1L;
+
+    @JsonProperty("extensionName")
+    private String extensionName;
+
+    /**
+     * Constructs a default configuration.
+     */
+    public DigestAlgorithms0001Config() {
+        this.extensionName = DigestAlgorithms0001Extension.NAME;
+    }
+
+    /**
+     * Constructs a configuration with the specified extension name.
+     *
+     * @param extensionName extension name
+     */
+    @JsonCreator
+    public DigestAlgorithms0001Config(@JsonProperty("extensionName") String extensionName) {
+        this.extensionName = extensionName != null ? extensionName : DigestAlgorithms0001Extension.NAME;
+    }
+
+    public String getExtensionName() {
+        return extensionName;
+    }
+
+    public void setExtensionName(String extensionName) {
+        this.extensionName = extensionName;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        DigestAlgorithms0001Config that = (DigestAlgorithms0001Config) o;
+        return Objects.equals(extensionName, that.extensionName);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(extensionName);
+    }
+
+    @Override
+    public String toString() {
+        return "DigestAlgorithms0001Config{" +
+                "extensionName='" + extensionName + '\'' +
+                '}';
+    }
+}

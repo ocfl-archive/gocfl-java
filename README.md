@@ -12,9 +12,12 @@ Built for **Java 21+** (compatible with Java 25), `gocfl-java` delivers idiomati
 graph TD
     Parent["gocfl-java (Parent POM)"] --> Utils["gocfl-utils (Module)"]
     Parent --> Core["gocfl-core (Module)"]
+    Parent --> Extensions["gocfl-extensions (Module)"]
     Parent --> Examples["gocfl-examples (Module)"]
 
     Core --> Utils
+    Extensions --> Core
+    Extensions --> Utils
     Examples --> Core
     Examples --> Utils
 
@@ -33,6 +36,19 @@ graph TD
         SR["org.gocfl.ocfl.storageroot<br/>(Storage Root & Object Discovery)"]
         OBJ["org.gocfl.ocfl.object<br/>(Objects, Versioning & Validation)"]
         FACT["org.gocfl.ocfl.factory<br/>(Unified Facade & Abstract Factories)"]
+    end
+
+    subgraph ExtensionsPackage["gocfl-extensions"]
+        EXT_0001["0001-digest-algorithms"]
+        EXT_0002["0002-flat-direct-storage-layout"]
+        EXT_0003["0003-hash-and-id-n-tuple-storage-layout"]
+        EXT_0004["0004-hashed-n-tuple-storage-layout"]
+        EXT_0006["0006-flat-omit-prefix-storage-layout"]
+        EXT_0007["0007-n-tuple-omit-prefix-storage-layout"]
+        EXT_0009["0009-digest-algorithms"]
+        EXT_0010["0010-differential-n-tuple-omit-prefix-storage-layout"]
+        EXT_0011["0011-direct-clean-path-layout"]
+        EXT_0012["0012-hash-and-no-prefix-id-n-tuple-storage-layout"]
     end
 
     subgraph ExamplesPackage["gocfl-examples"]
@@ -74,6 +90,22 @@ High-throughput concurrent streaming and cryptographic checksum utilities.
 |---|---|---|
 | **`org.gocfl.utils.concurrentwriter`** | Concurrent fan-out stream dispatcher backed by Java 21 Virtual Threads and non-blocking circular pipes for parallel stream consumption. | [**gocfl-utils/docs/concurrentwriter.md**](gocfl-utils/docs/concurrentwriter.md) |
 | **`org.gocfl.utils.checksum`** | Stream-oriented multi-hash digest computation (SHA-512, SHA-256, MD5, Blake2b, Size), stream copy with checksums, and constant-time verification. | [**gocfl-utils/docs/checksum.md**](gocfl-utils/docs/checksum.md) |
+
+### `gocfl-extensions`
+Standard and community-registered extensions for OCFL storage layouts, fixities, and path sanitization.
+
+| Extension | Hook | Description | Documentation |
+|---|---|---|---|
+| **`0001-digest-algorithms`** | `ExtensionFixityDigest` | Blake2b (160, 256, 384) & SHA algorithms for fixities. | [**gocfl-extensions/docs/extensions.md**](gocfl-extensions/docs/extensions.md) |
+| **`0002-flat-direct-storage-layout`** | `ExtensionStorageRootPath` | Direct 1:1 mapping of identifiers to storage paths. | [**gocfl-extensions/docs/extensions.md**](gocfl-extensions/docs/extensions.md) |
+| **`0003-hash-and-id-n-tuple-storage-layout`** | `ExtensionStorageRootPath` | Hashed N-tuple tree with escaped ID leaf directory. | [**gocfl-extensions/docs/extensions.md**](gocfl-extensions/docs/extensions.md) |
+| **`0004-hashed-n-tuple-storage-layout`** | `ExtensionStorageRootPath` | Pure hashed N-tuple storage hierarchy. | [**gocfl-extensions/docs/extensions.md**](gocfl-extensions/docs/extensions.md) |
+| **`0006-flat-omit-prefix-storage-layout`** | `ExtensionStorageRootPath` | Flat layout omitting ID prefixes before delimiter. | [**gocfl-extensions/docs/extensions.md**](gocfl-extensions/docs/extensions.md) |
+| **`0007-n-tuple-omit-prefix-storage-layout`** | `ExtensionStorageRootPath` | Pairtree hierarchy from prefix-omitted IDs with padding. | [**gocfl-extensions/docs/extensions.md**](gocfl-extensions/docs/extensions.md) |
+| **`0009-digest-algorithms`** | `ExtensionFixityDigest` | Extended fixity digest catalog (Blake2b, MD5, SHA, Size). | [**gocfl-extensions/docs/extensions.md**](gocfl-extensions/docs/extensions.md) |
+| **`0010-differential-n-tuple-omit-prefix-storage-layout`** | `ExtensionStorageRootPath` | Storage root hierarchy with differential tuple lengths. | [**gocfl-extensions/docs/extensions.md**](gocfl-extensions/docs/extensions.md) |
+| **`0011-direct-clean-path-layout`** | `ExtensionStorageRootPath` | Dangerous character sanitization & `=uXXXX` UTF encoding. | [**gocfl-extensions/docs/extensions.md**](gocfl-extensions/docs/extensions.md) |
+| **`0012-hash-and-no-prefix-id-n-tuple-storage-layout`** | `ExtensionStorageRootPath` | Multi-delimiter prefix omission & hashed N-tuples. | [**gocfl-extensions/docs/extensions.md**](gocfl-extensions/docs/extensions.md) |
 
 ### `gocfl-examples`
 Runnable examples and walkthroughs for OCFL operations and lifecycles.

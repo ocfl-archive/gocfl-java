@@ -61,9 +61,29 @@ public enum DigestAlgorithm {
     MD5("md5", "MD5"),
 
     /**
+     * BLAKE2b-160 (Allowed for fixity blocks).
+     */
+    BLAKE2B_160("blake2b-160", "BLAKE2b-160"),
+
+    /**
+     * BLAKE2b-256 (Allowed for fixity blocks).
+     */
+    BLAKE2B_256("blake2b-256", "BLAKE2b-256"),
+
+    /**
+     * BLAKE2b-384 (Allowed for fixity blocks).
+     */
+    BLAKE2B_384("blake2b-384", "BLAKE2b-384"),
+
+    /**
      * BLAKE2b-512 (Allowed for fixity blocks).
      */
-    BLAKE2B_512("blake2b-512", "BLAKE2b-512");
+    BLAKE2B_512("blake2b-512", "BLAKE2b-512"),
+
+    /**
+     * Size in bytes (Allowed for fixity blocks).
+     */
+    SIZE("size", "SIZE");
 
     private final String identifier;
     private final String standardAlgorithmName;
