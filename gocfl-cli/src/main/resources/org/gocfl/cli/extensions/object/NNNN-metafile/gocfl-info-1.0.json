@@ -127,7 +127,7 @@
           "description": "unstructured additional data"
         }
       },
-      "additionalProperties": true,
+      "additionalProperties": false,
       "type": "object",
       "required": [
         "signature",

@@ -36,7 +36,7 @@ public final class DefaultTemplates {
      * Relative paths of all embedded default extension configuration templates.
      */
     public static final List<String> EXTENSION_TEMPLATES = List.of(
-            "object/0009-digest-algorithms/config.json",
+            "object/0001-digest-algorithms/config.json",
             "object/0011-direct-clean-path-layout/config.json",
             "object/initial/config.json",
             "object/NNNN-filesystem/config.json",
@@ -44,10 +44,12 @@ public final class DefaultTemplates {
             "object/NNNN-indexer/config.json",
             "object/NNNN-metafile/config.json",
             "object/NNNN-metafile/gocfl-info-1.0.json",
+            "object/NNNN-ro-crate/config.json",
             "object/NNNN-thumbnail/config.json",
             "storageroot/0006-flat-omit-prefix-storage-layout/config.json",
             "storageroot/initial/config.json",
             "storageroot/NNNN-direct-clean-path-layout/config.json",
+            "storageroot/NNNN-direct-path-layout/config.json",
             "storageroot/NNNN-gocfl-extension-manager/config.json"
     );
 

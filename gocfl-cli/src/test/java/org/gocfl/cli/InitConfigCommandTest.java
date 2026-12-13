@@ -56,12 +56,16 @@ public class InitConfigCommandTest {
         assertThat(srManager).exists().isRegularFile();
         Path srFlat = configFolder.resolve("extensions/storageroot/0006-flat-omit-prefix-storage-layout/config.json");
         assertThat(srFlat).exists().isRegularFile();
+        Path srDirectPath = configFolder.resolve("extensions/storageroot/NNNN-direct-path-layout/config.json");
+        assertThat(srDirectPath).exists().isRegularFile();
 
         // 3. Verify object extension templates
         Path objInitial = configFolder.resolve("extensions/object/initial/config.json");
         assertThat(objInitial).exists().isRegularFile();
-        Path objDigests = configFolder.resolve("extensions/object/0009-digest-algorithms/config.json");
+        Path objDigests = configFolder.resolve("extensions/object/0001-digest-algorithms/config.json");
         assertThat(objDigests).exists().isRegularFile();
+        Path objRoCrate = configFolder.resolve("extensions/object/NNNN-ro-crate/config.json");
+        assertThat(objRoCrate).exists().isRegularFile();
         Path objMetafile = configFolder.resolve("extensions/object/NNNN-metafile/config.json");
         assertThat(objMetafile).exists().isRegularFile();
         Path objMetafileSchema = configFolder.resolve("extensions/object/NNNN-metafile/gocfl-info-1.0.json");
