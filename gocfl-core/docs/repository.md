@@ -233,9 +233,9 @@ OcflRepository repo = OcflRepository.of(Path.of("/data/archive"));
 
 // Option B: Initialize a new repository with custom configuration via Builder
 OcflRepository customRepo = OcflRepository.builder()
-        .storageRootPath(Path.of("/data/archive"))
-        .defaultOcflVersion(OcflVersion.V1_1)
-        .defaultDigestAlgorithm(DigestAlgorithm.SHA512)
+        .withPath(Path.of("/data/archive"))
+        .withDefaultVersion(OcflVersion.V1_1)
+        .withDefaultDigestAlgorithm(DigestAlgorithm.SHA512)
         .build();
 
 // Option C: Using the Ocfl facade
@@ -244,7 +244,75 @@ OcflRepository facadeRepo = Ocfl.repository(Path.of("/data/archive"));
 
 ---
 
-### 2. Ingesting an Entire Directory (`putObject`)
+### 2. Configuring Initial Extensions (Storage Root & Object Extensions)
+
+Just as in `gocfl-cli` (where default extensions are specified via `storagerootextensions` in `[init]` and `objectextensions` in `[add]`), initial extension configurations can be provided programmatically when creating storage roots and initializing objects:
+
+#### A. Initializing Storage-Root Extensions (`storagerootextensions`)
+
+When creating a new OCFL storage root, pass the template configuration directory via `ExtensionFileSystem`:
+
+```java
+import org.gocfl.ocfl.Ocfl;
+import org.gocfl.ocfl.extension.io.ExtensionFileSystem;
+import org.gocfl.ocfl.inventory.DigestAlgorithm;
+import org.gocfl.ocfl.repository.OcflRepository;
+import org.gocfl.ocfl.storageroot.StorageRoot;
+import org.gocfl.ocfl.version.OcflVersion;
+import java.nio.file.Path;
+import java.util.Map;
+
+// 1. Point to your storage root extensions template folder
+ExtensionFileSystem storageRootExtFS = ExtensionFileSystem.of(Path.of("/path/to/storagerootextensions"));
+
+// 2. Initialize the storage root with layout and root extensions
+StorageRoot storageRoot = Ocfl.initStorageRoot(
+        Path.of("/data/archive"),
+        OcflVersion.V1_1,
+        DigestAlgorithm.SHA512,
+        Map.of(),              // Optional parameter overrides
+        storageRootExtFS,      // Extension config directory
+        OcflLogger.nop()
+);
+
+// 3. Wrap into an OcflRepository
+OcflRepository repo = OcflRepository.builder()
+        .withStorageRoot(storageRoot)
+        .build();
+```
+
+#### B. Pre-Configuring Object Extensions (`objectextensions`)
+
+For objects with specialized extensions (e.g. `0011-direct-clean-path-layout`, `NNNN-indexer`), initialize the object before the first commit or update:
+
+```java
+String objectId = "urn:item:001";
+
+// 1. Obtain the write filesystem for the object folder within the storage root
+String relFolder = repo.getStorageRoot().idToFolder(objectId);
+ExtensionFileSystem objWriteFS = repo.getStorageRoot().getWriteFS().subFileSystem(relFolder);
+
+// 2. Point to the object extensions template folder
+ExtensionFileSystem objExtFS = ExtensionFileSystem.of(Path.of("/path/to/objectextensions"));
+
+// 3. Initialize object extensions
+Ocfl.initObject(
+        objWriteFS,
+        OcflVersion.V1_1,
+        objectId,
+        DigestAlgorithm.SHA512,
+        Map.of(),
+        objExtFS,
+        OcflLogger.nop()
+);
+
+// 4. Ingest files normally - OcflRepository automatically preserves and executes the configured extensions
+repo.putObject(objectId, Path.of("/data/ingest-files"), VersionInfo.of("Initial commit"));
+```
+
+---
+
+### 3. Ingesting an Entire Directory (`putObject`)
 
 Import an entire directory tree as a new object or new version:
 
@@ -262,7 +330,7 @@ repo.putObject("ark:/12345/d1234", Path.of("/data/uploads/deposit-01"),
 
 ---
 
-### 3. Granular Updates with Throwing Lambdas (`updateObject`)
+### 4. Granular Updates with Throwing Lambdas (`updateObject`)
 
 Using `ObjectUpdaterAction`, mutations can be chained naturally inside a lambda without checked-exception boilerplate:
 
@@ -285,7 +353,7 @@ repo.updateObject("ark:/12345/d1234", VersionInfo.of("Add metadata and remove dr
 
 ---
 
-### 4. Reading Content Safely
+### 5. Reading Content Safely
 
 `OcflRepository` offers ergonomic reading methods with built-in resource protection:
 
@@ -312,7 +380,7 @@ try (InputStream in = repo.openFile("ark:/12345/d1234", "documents/final-report.
 
 ---
 
-### 5. Inspecting Objects with Java 21 Records & Sequenced Collections
+### 6. Inspecting Objects with Java 21 Records & Sequenced Collections
 
 `findObject` returns an `Optional<ObjectDetails>`, avoiding exception-driven control flow:
 
@@ -343,7 +411,7 @@ if (opt.isPresent()) {
 
 ---
 
-### 6. Lazy ID Streaming for Large Repositories (`streamObjectIds`)
+### 7. Lazy ID Streaming for Large Repositories (`streamObjectIds`)
 
 Repositories with 100,000+ objects avoid high memory consumption by streaming IDs lazily:
 
@@ -357,7 +425,7 @@ try (var idStream = repo.streamObjectIds()) {
 
 ---
 
-### 7. Fast Parallel Validation via Java 21 Virtual Threads
+### 8. Fast Parallel Validation via Java 21 Virtual Threads
 
 `validateRepository()` discovers all object directories and verifies their compliance concurrently using Java 21 lightweight virtual threads:
 
@@ -376,7 +444,7 @@ if (repoStatus.isValid()) {
 
 ---
 
-### 8. Domain-Specific Exception Handling
+### 9. Domain-Specific Exception Handling
 
 Instead of catching generic `FileNotFoundException`, callers can catch specific typed exceptions:
 
@@ -395,7 +463,7 @@ try {
 
 ---
 
-### 9. Transparent Version Upgrades ("Upgrade on Write")
+### 10. Transparent Version Upgrades ("Upgrade on Write")
 
 When managing long-lived digital archives containing older OCFL 1.0 objects, `OcflRepository` can automatically and transparently upgrade objects to OCFL 1.1 whenever a new version (`v2`, `v3`, ...) is committed, avoiding risky mass-migration batch jobs:
 

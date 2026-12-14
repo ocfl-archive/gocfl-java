@@ -369,3 +369,57 @@ Extension ext = factory.loadExtensionData("{\"extensionName\": \"my-custom-exten
 System.out.println("Loaded custom extension: " + ext.getName());
 System.out.println("Registered doc: " + factory.getExtensionDocs().get("my-custom-extension"));
 ```
+
+---
+
+### 3. Setting Initial Extensions for Storage Roots and Objects (CLI Equivalent)
+
+In `gocfl-cli`, default template folders are configured via `storagerootextensions` (in `[init]`) and `objectextensions` (in `[add]`). In Java code, the same templates are passed via `ExtensionFileSystem`:
+
+#### Storage-Root Extensions:
+```java
+import org.gocfl.ocfl.Ocfl;
+import org.gocfl.ocfl.extension.io.ExtensionFileSystem;
+import org.gocfl.ocfl.inventory.DigestAlgorithm;
+import org.gocfl.ocfl.repository.OcflRepository;
+import org.gocfl.ocfl.storageroot.StorageRoot;
+import org.gocfl.ocfl.version.OcflVersion;
+import java.nio.file.Path;
+import java.util.Map;
+
+// Template folder containing storageroot extension configs
+ExtensionFileSystem rootExtFS = ExtensionFileSystem.of(Path.of("/path/to/storagerootextensions"));
+
+StorageRoot storageRoot = Ocfl.initStorageRoot(
+    Path.of("/data/archive"),
+    OcflVersion.V1_1,
+    DigestAlgorithm.SHA512,
+    Map.of(),
+    rootExtFS,
+    OcflLogger.nop()
+);
+
+OcflRepository repo = OcflRepository.builder()
+    .withStorageRoot(storageRoot)
+    .build();
+```
+
+#### Object Extensions:
+```java
+// Template folder containing object extension configs
+ExtensionFileSystem objExtFS = ExtensionFileSystem.of(Path.of("/path/to/objectextensions"));
+
+String objectId = "urn:item:001";
+String relFolder = repo.getStorageRoot().idToFolder(objectId);
+ExtensionFileSystem objWriteFS = repo.getStorageRoot().getWriteFS().subFileSystem(relFolder);
+
+Ocfl.initObject(
+    objWriteFS,
+    OcflVersion.V1_1,
+    objectId,
+    DigestAlgorithm.SHA512,
+    Map.of(),
+    objExtFS,
+    OcflLogger.nop()
+);
+```
