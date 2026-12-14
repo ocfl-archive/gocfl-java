@@ -11,7 +11,7 @@ Both libraries implement the [Oxford Common File Layout (OCFL)](https://ocfl.io)
 | Feature / Dimension | `gocfl-core` (`gocfl-java`) | `OCFL/ocfl-java` |
 |---|---|---|
 | **Origin & Heritage** | Java 21+ port of the Go [`gocfl`](https://github.com/ocfl-archive/gocfl) reference tool. | Official Java OCFL implementation by OCFL community (UW–Madison). |
-| **Primary Architectural Pattern** | Specification Primitives & Domain Engine (`OcflObject`, `StorageRoot`, `OcflFactory`, `OcflFacade`). | High-Level Repository Pattern (`OcflRepository`, `MutableOcflRepository`). |
+| **Primary Architectural Pattern** | Specification Primitives & Domain Engine (`OcflObject`, `StorageRoot`), complemented by an **optional High-Level Repository Facade** (`org.gocfl.ocfl.repository.OcflRepository`) modeled after `ocfl-java`. | High-Level Repository Pattern (`OcflRepository`, `MutableOcflRepository`). |
 | **Java Baseline** | **Java 21+** (compatible with Java 25). | **Java 11+** (LTS baseline). |
 | **Modern Concurrency** | Java 21 Virtual Threads, non-blocking circular pipes (`gocfl-utils`). | `CompletableFuture`, classical thread pools (`ExecutorService`). |
 | **Storage Backends** | Generic NIO.2 `FileSystem` / `ExtensionFileSystem`, local disk, Jimfs. | Local FileSystem, native Amazon S3 (`ocfl-java-aws` via AWS SDK v2 & CRT). |
@@ -29,7 +29,7 @@ Both libraries implement the [Oxford Common File Layout (OCFL)](https://ocfl.io)
 ## 2. High-Level Architecture Comparison
 
 ### 2.1. `gocfl-core` Modular Architecture
-`gocfl-core` is structured around domain entities representing the OCFL specification itself (`OcflObject`, `StorageRoot`, `Inventory`, `Version`), supported by specialized companion modules for high-throughput streaming and layout extensions.
+`gocfl-core` is structured around domain entities representing the OCFL specification itself (`OcflObject`, `StorageRoot`, `Inventory`, `Version`), complemented by an optional high-level repository facade (`org.gocfl.ocfl.repository`) and supported by companion modules for high-throughput streaming and layout extensions.
 
 ```mermaid
 graph TB
@@ -38,6 +38,7 @@ graph TB
         Examples["gocfl-examples<br/><i>(Lifecycle & API Examples)</i>"]
         
         subgraph GocflCore ["gocfl-core (Core Engine)"]
+            Repo["Repository Facade (Optional)<br/><code>org.gocfl.ocfl.repository</code>"]
             Facade["Ocfl Facade<br/><code>org.gocfl.ocfl.Ocfl</code>"]
             Factory["Unified Factories<br/><code>FactoryObject</code> / <code>FactoryStorageRoot</code>"]
             Domain["Domain Models<br/><code>OcflObject</code> & <code>StorageRoot</code>"]
@@ -61,6 +62,8 @@ graph TB
     GocflCore --> GocflUtils
     GocflExt --> SPI
     GocflExt --> GocflUtils
+    Repo --> Domain
+    Facade --> Repo
     Facade --> Factory
     Factory --> Domain
     Domain --> Inv
@@ -297,7 +300,8 @@ graph LR
 ### 8.1. `gocfl-core` (`gocfl-java`)
 
 #### Advantages (Pros)
-- **Modern Java 21+ Architecture**: Leverages Virtual Threads, records, pattern matching, and modern stream APIs for maximum throughput and minimal overhead.
+- **Modern Java 21+ Architecture**: Leverages Virtual Threads, records, pattern matching, sequenced collections, and modern stream APIs for maximum throughput and minimal overhead.
+- **Optional High-Level Repository Facade (Inspired by `ocfl-java`)**: Provides `org.gocfl.ocfl.repository.OcflRepository` for developers seeking the high-level DX of `ocfl-java` (`putObject`, `updateObject`, `readFile`, `streamObjectIds`, `validateRepository`) while maintaining direct-write streaming and zero scratch-disk requirements.
 - **High-Throughput Streaming (`gocfl-utils`)**: `ConcurrentWriter` fans out incoming streams to multiple checksum algorithms and storage targets concurrently via non-blocking circular pipes without intermediate disk buffering.
 - **No Mandatory Scratch / Work Directory**: Writes directly to target storage or virtual filesystems, eliminating filesystem boundary limitations and `ATOMIC_MOVE` mount restrictions.
 - **Comprehensive Extension SPI**: 11 lifecycle hooks allow fine-grained customization (stream filtering, metadata injection, path transformation, fixity computation).
@@ -352,9 +356,9 @@ flowchart TD
     
     HookQ -- Yes --> ChoiceGocfl["<b>Choose gocfl-core / gocfl-java</b><br/>• Java 21 Virtual Thread streaming<br/>• Direct-write ChecksumOutputStream<br/>• 11 Extension Lifecycle Hooks<br/>• Full Validation Error Catalog<br/>• Turnkey gocfl-cli"]
     
-    HookQ -- No --> PrefQ{"Preference for Go gocfl parity<br/>or high-level repository API?"}
-    PrefQ -- High-Level Repo API --> ChoiceOcflJava
-    PrefQ -- Go gocfl Parity / Streaming --> ChoiceGocfl
+    HookQ -- No --> PrefQ{"Primary focus:<br/>Database clustering/S3 or Java 21 repository?"}
+    PrefQ -- Multi-node DB locks / S3 --> ChoiceOcflJava
+    PrefQ -- Java 21 / High-Level Repo / Streaming --> ChoiceGocfl
 ```
 
 ### Choose `OCFL/ocfl-java` if:

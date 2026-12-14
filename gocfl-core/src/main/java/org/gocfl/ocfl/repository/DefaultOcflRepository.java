@@ -1,0 +1,427 @@
+/*
+ * Copyright 2026 University Library Basel
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package org.gocfl.ocfl.repository;
+
+import org.gocfl.ocfl.Ocfl;
+import org.gocfl.ocfl.extension.io.ExtensionFileSystem;
+import org.gocfl.ocfl.inventory.DigestAlgorithm;
+import org.gocfl.ocfl.inventory.Inventory;
+import org.gocfl.ocfl.inventory.State;
+import org.gocfl.ocfl.inventory.Version;
+import org.gocfl.ocfl.inventory.VersionNumber;
+import org.gocfl.ocfl.inventory.Versions;
+import org.gocfl.ocfl.object.Extractor;
+import org.gocfl.ocfl.object.OcflObject;
+import org.gocfl.ocfl.object.VersionWriter;
+import org.gocfl.ocfl.logger.OcflLogger;
+import org.gocfl.ocfl.storageroot.StorageRoot;
+import org.gocfl.ocfl.validation.ErrorCode;
+import org.gocfl.ocfl.validation.ValidationStatus;
+import org.gocfl.ocfl.version.OcflVersion;
+
+import java.io.FileNotFoundException;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.stream.Stream;
+
+/**
+ * Standard implementation of the {@link OcflRepository} interface.
+ */
+public class DefaultOcflRepository implements OcflRepository {
+
+    private final StorageRoot storageRoot;
+    private final OcflVersion defaultVersion;
+    private final DigestAlgorithm defaultDigestAlgorithm;
+    private final OcflLogger logger;
+
+    /**
+     * Constructs a new {@code DefaultOcflRepository}.
+     *
+     * @param storageRoot            underlying storage root
+     * @param defaultVersion         default OCFL version for newly created objects
+     * @param defaultDigestAlgorithm default digest algorithm for newly created objects
+     * @param logger                 target logger
+     */
+    public DefaultOcflRepository(StorageRoot storageRoot,
+                                 OcflVersion defaultVersion,
+                                 DigestAlgorithm defaultDigestAlgorithm,
+                                 OcflLogger logger) {
+        this.storageRoot = Objects.requireNonNull(storageRoot, "storageRoot must not be null");
+        this.defaultVersion = defaultVersion != null ? defaultVersion : storageRoot.getVersion();
+        this.defaultDigestAlgorithm = defaultDigestAlgorithm != null ? defaultDigestAlgorithm : storageRoot.getDigest();
+        this.logger = logger != null ? logger : OcflLogger.nop();
+    }
+
+    @Override
+    public boolean containsObject(String objectId) throws IOException {
+        Objects.requireNonNull(objectId, "objectId must not be null");
+        return storageRoot.objectExists(objectId);
+    }
+
+    @Override
+    public Optional<ObjectDetails> findObject(String objectId) throws IOException {
+        Objects.requireNonNull(objectId, "objectId must not be null");
+        if (!storageRoot.objectExists(objectId)) {
+            return Optional.empty();
+        }
+
+        String relFolder = storageRoot.idToFolder(objectId);
+        ExtensionFileSystem objFS = storageRoot.getReadFS().subFileSystem(relFolder);
+        OcflObject obj = Ocfl.loadObject(objFS, null, logger);
+
+        Inventory inv = obj.getInventory();
+        if (inv == null) {
+            throw new IOException("Object has no inventory: " + objectId);
+        }
+
+        // Collect version history
+        List<ObjectDetails.VersionDetail> versionDetails = new ArrayList<>();
+        Versions versions = inv.getVersions();
+        if (versions != null) {
+            for (VersionNumber vNum : versions.getVersionNumbers()) {
+                Version v = versions.getVersion(vNum);
+                String msg = v.getMessage() != null ? v.getMessage() : "";
+                String user = v.getUser() != null && v.getUser().getName() != null ? v.getUser().getName() : "";
+                String address = v.getUser() != null && v.getUser().getAddress() != null ? v.getUser().getAddress() : "";
+                versionDetails.add(new ObjectDetails.VersionDetail(vNum, v.getCreated(), msg, user, address));
+            }
+        }
+
+        // Collect HEAD state files
+        Map<String, String> filesMap = new LinkedHashMap<>();
+        VersionNumber head = inv.getHead();
+        if (versions != null && head != null && versions.hasVersion(head)) {
+            Version headVer = versions.getVersion(head);
+            State headState = headVer.getState();
+            if (headState != null) {
+                for (Map.Entry<String, List<String>> entry : headState.getMap().entrySet()) {
+                    String digest = entry.getKey();
+                    for (String path : entry.getValue()) {
+                        filesMap.put(path, digest);
+                    }
+                }
+            }
+        }
+
+        return Optional.of(new ObjectDetails(
+                inv.getId(),
+                obj.getVersion(),
+                head,
+                inv.getDigestAlgorithm(),
+                versionDetails,
+                filesMap
+        ));
+    }
+
+    @Override
+    public ObjectDetails describeObject(String objectId) throws IOException {
+        return findObject(objectId).orElseThrow(() -> new OcflObjectNotFoundException(objectId));
+    }
+
+    @Override
+    public void putObject(String objectId, Path sourceDir, VersionInfo versionInfo) throws IOException {
+        Objects.requireNonNull(sourceDir, "sourceDir must not be null");
+        updateObject(objectId, versionInfo, updater -> updater.addFolder(sourceDir));
+    }
+
+    @Override
+    public void putObject(String objectId, ExtensionFileSystem sourceFS, VersionInfo versionInfo) throws IOException {
+        Objects.requireNonNull(sourceFS, "sourceFS must not be null");
+        updateObject(objectId, versionInfo, updater -> updater.addFolder(sourceFS));
+    }
+
+    @Override
+    public void updateObject(String objectId, VersionInfo versionInfo, ObjectUpdaterAction updaterAction) throws IOException {
+        Objects.requireNonNull(objectId, "objectId must not be null");
+        Objects.requireNonNull(updaterAction, "updaterAction must not be null");
+        if (versionInfo == null) {
+            versionInfo = VersionInfo.empty();
+        }
+
+        if (!storageRoot.isWriteable()) {
+            throw new IllegalStateException("Cannot update object: repository storage root is read-only");
+        }
+
+        String relFolder = storageRoot.idToFolder(objectId);
+        ExtensionFileSystem objWriteFS = storageRoot.getWriteFS().subFileSystem(relFolder);
+
+        OcflObject obj;
+        if (!storageRoot.objectExists(objectId)) {
+            obj = Ocfl.initObject(objWriteFS, defaultVersion, objectId, defaultDigestAlgorithm, null, null, logger);
+        } else {
+            obj = Ocfl.loadObject(objWriteFS, null, logger);
+        }
+
+        try (VersionWriter writer = obj.startUpdate(versionInfo.message(), versionInfo.userName(), versionInfo.userAddress())) {
+            ObjectUpdater updater = new DefaultObjectUpdater(writer);
+            updaterAction.update(updater);
+        }
+
+        storageRoot.setModified();
+    }
+
+    @Override
+    public void getObject(String objectId, VersionNumber version, Path destinationDirectory) throws IOException {
+        Objects.requireNonNull(destinationDirectory, "destinationDirectory must not be null");
+        ExtensionFileSystem destFS = ExtensionFileSystem.of(destinationDirectory);
+        getObject(objectId, version, destFS);
+    }
+
+    @Override
+    public void getObject(String objectId, VersionNumber version, ExtensionFileSystem destFS) throws IOException {
+        Objects.requireNonNull(objectId, "objectId must not be null");
+        Objects.requireNonNull(destFS, "destFS must not be null");
+        if (!containsObject(objectId)) {
+            throw new OcflObjectNotFoundException(objectId);
+        }
+
+        String relFolder = storageRoot.idToFolder(objectId);
+        ExtensionFileSystem objFS = storageRoot.getReadFS().subFileSystem(relFolder);
+        OcflObject obj = Ocfl.loadObject(objFS, null, logger);
+
+        try (Extractor extractor = obj.getExtractor().withDestFS(destFS)) {
+            extractor.extract(version, false, "");
+        }
+    }
+
+    @Override
+    public InputStream openFile(String objectId, VersionNumber version, String logicalPath) throws IOException {
+        Objects.requireNonNull(objectId, "objectId must not be null");
+        Objects.requireNonNull(logicalPath, "logicalPath must not be null");
+        if (!containsObject(objectId)) {
+            throw new OcflObjectNotFoundException(objectId);
+        }
+
+        String relFolder = storageRoot.idToFolder(objectId);
+        ExtensionFileSystem objFS = storageRoot.getReadFS().subFileSystem(relFolder);
+        OcflObject obj = Ocfl.loadObject(objFS, null, logger);
+
+        if (version == null || version.isLatest()) {
+            try {
+                return obj.getExtractor().getFileReader(logicalPath);
+            } catch (FileNotFoundException e) {
+                throw new OcflFileNotFoundException(objectId, logicalPath, e.getMessage());
+            }
+        }
+
+        Inventory inv = obj.getInventory();
+        if (inv == null) {
+            throw new IOException("Object has no inventory");
+        }
+        Versions versions = inv.getVersions();
+        if (versions == null || !versions.hasVersion(version)) {
+            throw new FileNotFoundException("Version " + version + " not found in object " + objectId);
+        }
+
+        Version targetVersion = versions.getVersion(version);
+        State state = targetVersion.getState();
+        if (state == null) {
+            throw new FileNotFoundException("Version " + version + " has no state");
+        }
+
+        String digest = state.getDigest(logicalPath);
+        if (digest == null) {
+            throw new OcflFileNotFoundException(objectId, logicalPath);
+        }
+
+        List<String> physicalPaths = inv.getManifest().getFiles(digest);
+        if (physicalPaths.isEmpty()) {
+            throw new FileNotFoundException("Physical file not found in manifest for digest: " + digest);
+        }
+
+        return obj.getReadFS().openInputStream(physicalPaths.get(0));
+    }
+
+    @Override
+    public Stream<String> streamObjectIds() throws IOException {
+        List<String> folders = storageRoot.getObjectFolders();
+        ExtensionFileSystem readFS = storageRoot.getReadFS();
+        return folders.stream()
+                .map(folder -> {
+                    try {
+                        ExtensionFileSystem objFS = readFS.subFileSystem(folder);
+                        OcflObject obj = Ocfl.loadObject(objFS, null, OcflLogger.nop());
+                        if (obj != null && obj.getInventory() != null && obj.getInventory().getId() != null) {
+                            return obj.getInventory().getId();
+                        }
+                    } catch (Exception e) {
+                        logger.warn("Failed to load object at '%s' during repository scan: %s", folder, e.getMessage());
+                    }
+                    return null;
+                })
+                .filter(Objects::nonNull);
+    }
+
+    @Override
+    public ValidationStatus validateObject(String objectId) throws IOException {
+        Objects.requireNonNull(objectId, "objectId must not be null");
+        if (!containsObject(objectId)) {
+            throw new OcflObjectNotFoundException(objectId);
+        }
+
+        String relFolder = storageRoot.idToFolder(objectId);
+        ExtensionFileSystem objFS = storageRoot.getReadFS().subFileSystem(relFolder);
+        return Ocfl.validateObject(objFS, null, logger);
+    }
+
+    @Override
+    public ValidationStatus validateRepository() throws IOException {
+        ValidationStatus status = new ValidationStatus();
+        try {
+            storageRoot.check();
+        } catch (Exception e) {
+            status.add(ErrorCode.E076, "Storage root validation failed: " + e.getMessage());
+        }
+
+        List<String> folders = storageRoot.getObjectFolders();
+        if (folders.isEmpty()) {
+            return status;
+        }
+
+        // Parallel object validation with Java 21 virtual threads
+        try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {
+            List<Future<ValidationStatus>> futures = folders.stream()
+                    .map(folder -> executor.submit(() -> {
+                        ValidationStatus itemStatus = new ValidationStatus();
+                        try {
+                            ExtensionFileSystem objFS = storageRoot.getReadFS().subFileSystem(folder);
+                            return Ocfl.validateObject(objFS, null, logger);
+                        } catch (Exception e) {
+                            itemStatus.add(ErrorCode.E001, "Error validating object at " + folder + ": " + e.getMessage());
+                            return itemStatus;
+                        }
+                    }))
+                    .toList();
+
+            for (Future<ValidationStatus> future : futures) {
+                try {
+                    ValidationStatus objStatus = future.get();
+                    if (!objStatus.isValid()) {
+                        status.addAll(objStatus.getErrors());
+                    }
+                    status.addAll(objStatus.getWarnings());
+                } catch (Exception e) {
+                    status.add(ErrorCode.E001, "Validation task execution error: " + e.getMessage());
+                }
+            }
+        }
+
+        return status;
+    }
+
+    @Override
+    public void purgeObject(String objectId) throws IOException {
+        Objects.requireNonNull(objectId, "objectId must not be null");
+        if (!storageRoot.isWriteable()) {
+            throw new IllegalStateException("Cannot purge object: repository storage root is read-only");
+        }
+
+        if (!containsObject(objectId)) {
+            throw new OcflObjectNotFoundException(objectId);
+        }
+
+        String relFolder = storageRoot.idToFolder(objectId);
+        ExtensionFileSystem writeFS = storageRoot.getWriteFS();
+        Path folderPath = writeFS.resolve(relFolder);
+
+        if (Files.exists(folderPath)) {
+            try (Stream<Path> walk = Files.walk(folderPath)) {
+                List<Path> paths = walk.sorted(Comparator.reverseOrder()).toList();
+                for (Path p : paths) {
+                    Files.delete(p);
+                }
+            }
+            storageRoot.setModified();
+        }
+    }
+
+    @Override
+    public StorageRoot getStorageRoot() {
+        return storageRoot;
+    }
+
+    @Override
+    public void close() throws IOException {
+        storageRoot.close();
+    }
+
+    /**
+     * Standard Builder implementation for {@link OcflRepository}.
+     */
+    public static class Builder implements OcflRepository.Builder {
+        private StorageRoot storageRoot;
+        private OcflVersion defaultVersion = OcflVersion.V1_1;
+        private DigestAlgorithm defaultDigestAlgorithm = DigestAlgorithm.SHA512;
+        private OcflLogger logger = OcflLogger.nop();
+
+        @Override
+        public Builder withStorageRoot(StorageRoot storageRoot) {
+            this.storageRoot = storageRoot;
+            return this;
+        }
+
+        @Override
+        public Builder withPath(Path path) throws IOException {
+            Objects.requireNonNull(path, "path must not be null");
+            this.storageRoot = Ocfl.loadStorageRoot(path, logger);
+            return this;
+        }
+
+        @Override
+        public Builder withFileSystem(ExtensionFileSystem fs) throws IOException {
+            Objects.requireNonNull(fs, "fs must not be null");
+            this.storageRoot = Ocfl.loadStorageRoot(fs, null, logger);
+            return this;
+        }
+
+        @Override
+        public Builder withDefaultVersion(OcflVersion version) {
+            this.defaultVersion = version;
+            return this;
+        }
+
+        @Override
+        public Builder withDefaultDigestAlgorithm(DigestAlgorithm algorithm) {
+            this.defaultDigestAlgorithm = algorithm;
+            return this;
+        }
+
+        @Override
+        public Builder withLogger(OcflLogger logger) {
+            this.logger = logger;
+            return this;
+        }
+
+        @Override
+        public OcflRepository build() {
+            if (storageRoot == null) {
+                throw new IllegalStateException("StorageRoot must be specified (via withStorageRoot, withPath, or withFileSystem)");
+            }
+            return new DefaultOcflRepository(storageRoot, defaultVersion, defaultDigestAlgorithm, logger);
+        }
+    }
+}

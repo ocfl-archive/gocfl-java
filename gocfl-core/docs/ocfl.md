@@ -218,3 +218,33 @@ try (ExtensionFileSystem memFS = ExtensionFileSystem.inMemory()) {
     assert status.isValid();
 }
 ```
+
+---
+
+### 7. High-Level Repository Facade (`repository`, `createRepository`)
+
+For applications seeking an intuitive repository abstraction modeled after `ocfl-java` (with convenient `putObject`, `updateObject`, `readFile`, and `validateRepository` methods), the `Ocfl` facade provides one-line factories:
+
+```java
+import org.gocfl.ocfl.Ocfl;
+import org.gocfl.ocfl.inventory.DigestAlgorithm;
+import org.gocfl.ocfl.repository.OcflRepository;
+import org.gocfl.ocfl.repository.VersionInfo;
+import org.gocfl.ocfl.version.OcflVersion;
+import java.nio.file.Path;
+
+// Open an existing repository
+OcflRepository repo = Ocfl.repository(Path.of("/data/storage"));
+
+// Or bootstrap a new repository
+OcflRepository newRepo = Ocfl.createRepository(
+        Path.of("/data/new-storage"),
+        OcflVersion.V1_1,
+        DigestAlgorithm.SHA512
+);
+
+// Ingest object with 1 line
+repo.putObject("ark:/12345/d1234", Path.of("/data/upload"), VersionInfo.of("Initial commit"));
+```
+
+For full details on the optional repository facade, see [**High-Level Repository Facade Documentation (`repository.md`)**](repository.md).

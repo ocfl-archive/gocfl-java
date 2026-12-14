@@ -17,11 +17,13 @@ flowchart TD
 
     subgraph CoreModule ["gocfl-core (Core OCFL Engine)"]
         direction TB
+        RepoFacade["High-Level Repository Facade<br/><code>org.gocfl.ocfl.repository</code>"]
         Facade["Unified Facade & Factories<br/><code>org.gocfl.ocfl.factory</code>"]
         Domain["Object & StorageRoot Management<br/><code>org.gocfl.ocfl.object</code> & <code>storageroot</code>"]
         Spec["Specification, Inventory & Validation<br/><code>inventory</code>, <code>validation</code>, <code>version</code>, <code>logger</code>"]
         SPI["Extension SPI & Base Extensions<br/><code>org.gocfl.ocfl.extension</code>"]
         
+        RepoFacade --> Domain
         Facade --> Domain
         Domain --> Spec
         Domain --> SPI
@@ -54,7 +56,7 @@ flowchart TD
     classDef ext fill:#6c584c,stroke:#a98467,stroke-width:2px,color:#ffffff;
     classDef app fill:#495057,stroke:#6c757d,stroke-width:2px,color:#ffffff;
 
-    class Facade,Domain,Spec,SPI core;
+    class RepoFacade,Facade,Domain,Spec,SPI core;
     class CW,CS utils;
     class LayoutExt,DigestExt ext;
     class Examples,CLI app;
@@ -70,6 +72,7 @@ The core OCFL specification engine and domain models.
 | Package | Description | Documentation |
 |---|---|---|
 | **`org.gocfl.ocfl`** | High-level orchestration facade and convenience one-liners for loading, initializing, validating, extracting, and version detection. | [**gocfl-core/docs/ocfl.md**](gocfl-core/docs/ocfl.md) |
+| **`org.gocfl.ocfl.repository`** | High-level repository abstraction (modeled after `ocfl-java`, optional DX facade) for ingesting, updating, reading, streaming, and validating OCFL objects. | [**gocfl-core/docs/repository.md**](gocfl-core/docs/repository.md) |
 | **`org.gocfl.ocfl.version`** | OCFL version management (`1.0`, `1.1`, and prepared draft fragments for `2.0`), Namaste filename generation/extraction, version comparisons, and embedded specifications. | [**gocfl-core/docs/version.md**](gocfl-core/docs/version.md) |
 | **`org.gocfl.ocfl.validation`** | OCFL validation error & warning codes (`E000`–`E112`, `W000`–`W016`), immutable error instances, dynamic JSON error catalogs, and status collectors. | [**gocfl-core/docs/validation.md**](gocfl-core/docs/validation.md) |
 | **`org.gocfl.ocfl.inventory`** | OCFL Inventory (`inventory.json`) representation, Version history, Manifest, State, Fixity blocks, cryptographic digests, and metadata obfuscation. | [**gocfl-core/docs/inventory.md**](gocfl-core/docs/inventory.md) |
