@@ -395,6 +395,63 @@ try {
 
 ---
 
+### 9. Transparent Version Upgrades ("Upgrade on Write")
+
+When managing long-lived digital archives containing older OCFL 1.0 objects, `OcflRepository` can automatically and transparently upgrade objects to OCFL 1.1 whenever a new version (`v2`, `v3`, ...) is committed, avoiding risky mass-migration batch jobs:
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Caller as Service / Application Task
+    participant Repo as OcflRepository
+    participant Lock as ObjectLock
+    participant Obj as OcflObject
+    participant Writer as VersionWriter
+    participant Storage as Storage (ExtensionFileSystem)
+
+    Caller->>Repo: updateObject("ark:/12345/d1", info, updater -> ...)
+    Repo->>Lock: doInWriteLock("ark:/12345/d1")
+    Repo->>Storage: Read existing object
+    Storage-->>Repo: Object loaded (detected as OCFL 1.0)
+
+    alt upgradeObjectsOnWrite == true && obj.version < repo.defaultVersion (1.1)
+        Repo->>Obj: withTargetVersion(OcflVersion.V1_1)
+    end
+
+    Repo->>Obj: startUpdate(...)
+    Obj-->>Writer: VersionWriter initialized
+    Repo->>Caller: updaterAction.update(updater)
+    Caller->>Writer: addData(...) / removeFile(...)
+    Caller-->>Repo: Update actions finished
+
+    Writer->>Writer: close() / commit()
+    opt Upgrade Active
+        Writer->>Storage: Delete '0=ocfl_object_1.0'
+        Writer->>Storage: Write '0=ocfl_object_1.1'
+        Writer->>Writer: Update inventory 'type' to 1.1 spec URL
+    end
+    Writer->>Storage: Write 'v2/inventory.json' (1.1) & Sidecar
+    Writer->>Storage: Write 'inventory.json' (1.1) & Sidecar
+    Writer-->>Repo: Version finalized
+    Repo-->>Caller: Commit complete (Object is now valid OCFL 1.1)
+```
+
+#### Configuring Upgrade on Write
+Enable the option on the `OcflRepository.builder()`:
+
+```java
+OcflRepository repo = OcflRepository.builder()
+        .withPath(Path.of("/data/archive"))
+        .withDefaultVersion(OcflVersion.V1_1)
+        .withUpgradeObjectsOnWrite(true) // Automatically upgrade older OCFL 1.0 objects when written
+        .build();
+```
+
+- **Historical Integrity**: Previous version directories (e.g. `v1/inventory.json`) remain strictly untouched as OCFL 1.0.
+- **Specification Conformance**: The object root Namaste declaration is atomically updated to `0=ocfl_object_1.1` and passes all standard OCFL 1.1 validation checks.
+
+---
+
 ## Distributed Locking & Clustering (`org.gocfl.ocfl.lock`)
 
 To safely coordinate concurrent mutations across multiple threads or clustered application nodes, `gocfl-core` includes a first-class, modern Java locking framework.

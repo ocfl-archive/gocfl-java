@@ -248,6 +248,7 @@ classDiagram
 ### 6.1. Specification Versions
 - **`gocfl-core`**:
   - Implements **OCFL 1.0** and **OCFL 1.1**.
+  - Features automated transparent version upgrading: `upgradeObjectsOnWrite(true)` in `OcflRepository` upgrades legacy OCFL 1.0 objects to OCFL 1.1 upon the next version write operation.
   - Includes prepared structural stubs and factories for the upcoming **OCFL 2.0** (`OcflVersion.V2_0`, `OcflObjectV20`, `StorageRootV20`).
 - **`OCFL/ocfl-java`**:
   - Implements **OCFL 1.0** and **OCFL 1.1**.
@@ -302,6 +303,7 @@ graph LR
 #### Advantages (Pros)
 - **Modern Java 21+ Architecture**: Leverages Virtual Threads, records, pattern matching, sequenced collections, and modern stream APIs for maximum throughput and minimal overhead.
 - **Optional High-Level Repository Facade (Inspired by `ocfl-java`)**: Provides `org.gocfl.ocfl.repository.OcflRepository` for developers seeking the high-level DX of `ocfl-java` (`putObject`, `updateObject`, `readFile`, `streamObjectIds`, `validateRepository`) while maintaining direct-write streaming and zero scratch-disk requirements.
+- **Transparent Specification Upgrades ("Upgrade on Write")**: Seamlessly upgrades legacy OCFL 1.0 objects to OCFL 1.1 on write (`withUpgradeObjectsOnWrite(true)`) while preserving historical versions.
 - **Enterprise Distributed Locking (`org.gocfl.ocfl.lock`)**: Out-of-the-box support for database-backed lease locking (`DbObjectLock` for PostgreSQL, MariaDB/MySQL, H2, SQLite, Oracle) and Redis distributed locking (`RedisObjectLock`).
 - **High-Throughput Streaming (`gocfl-utils`)**: `ConcurrentWriter` fans out incoming streams to multiple checksum algorithms and storage targets concurrently via non-blocking circular pipes without intermediate disk buffering.
 - **No Mandatory Scratch / Work Directory**: Writes directly to target storage or virtual filesystems, eliminating filesystem boundary limitations and `ATOMIC_MOVE` mount restrictions.

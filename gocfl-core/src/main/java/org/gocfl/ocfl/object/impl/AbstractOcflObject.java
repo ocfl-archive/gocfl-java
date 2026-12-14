@@ -62,6 +62,7 @@ public abstract class AbstractOcflObject implements OcflObject {
     protected ExtensionManager extensionManager;
     protected OcflLogger logger;
     protected OcflVersion version;
+    protected OcflVersion targetVersion;
     protected ObjectFactory factory;
 
     /**
@@ -213,6 +214,17 @@ public abstract class AbstractOcflObject implements OcflObject {
     @Override
     public OcflVersion getVersion() {
         return version;
+    }
+
+    @Override
+    public OcflVersion getTargetVersion() {
+        return targetVersion;
+    }
+
+    @Override
+    public OcflObject withTargetVersion(OcflVersion targetVersion) {
+        this.targetVersion = targetVersion;
+        return this;
     }
 
     @Override

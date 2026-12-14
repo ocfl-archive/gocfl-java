@@ -211,6 +211,25 @@ public interface OcflObject extends Closeable {
     OcflVersion getVersion();
 
     /**
+     * Returns the target OCFL specification version for upgrading this object on write, if any.
+     *
+     * @return target OCFL version or {@code null} if no upgrade is scheduled
+     */
+    default OcflVersion getTargetVersion() {
+        return null;
+    }
+
+    /**
+     * Sets the target OCFL specification version for upgrading this object on the next version write.
+     *
+     * @param targetVersion target OCFL version
+     * @return this object for chaining
+     */
+    default OcflObject withTargetVersion(OcflVersion targetVersion) {
+        return this;
+    }
+
+    /**
      * Checks if the object has been modified.
      *
      * @return {@code true} if modified

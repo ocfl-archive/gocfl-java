@@ -20,6 +20,7 @@ import org.gocfl.ocfl.extension.io.ExtensionFileSystem;
 import org.gocfl.ocfl.inventory.DigestAlgorithm;
 import org.gocfl.ocfl.inventory.Fixity;
 import org.gocfl.ocfl.inventory.Inventory;
+import org.gocfl.ocfl.inventory.InventorySpec;
 import org.gocfl.ocfl.inventory.Manifest;
 import org.gocfl.ocfl.inventory.State;
 import org.gocfl.ocfl.inventory.Version;
@@ -28,6 +29,7 @@ import org.gocfl.ocfl.logger.OcflLogger;
 import org.gocfl.ocfl.object.NamesInfo;
 import org.gocfl.ocfl.object.OcflObject;
 import org.gocfl.ocfl.object.VersionWriter;
+import org.gocfl.ocfl.version.OcflVersion;
 import org.gocfl.utils.checksum.ChecksumOutputStream;
 
 import java.io.ByteArrayInputStream;
@@ -345,6 +347,37 @@ public class DefaultVersionWriter implements VersionWriter {
         }
 
         ExtensionFileSystem writeFS = object.getWriteFS();
+
+        // 0. Handle Transparent Version Upgrade ("Upgrade on Write")
+        OcflVersion targetVersion = object.getTargetVersion();
+        OcflVersion currentVersion = object.getVersion();
+        if (targetVersion != null && currentVersion != null && targetVersion.isGreaterThan(currentVersion)) {
+            // Delete old namaste file(s)
+            String oldNamaste = currentVersion.getObjectNamasteFileName();
+            if (writeFS.exists(oldNamaste)) {
+                try {
+                    writeFS.delete(oldNamaste);
+                } catch (Exception ignored) {
+                }
+            }
+            try {
+                List<String> entries = writeFS.listEntries(".");
+                for (String entry : entries) {
+                    if (!writeFS.isDirectory(entry) && entry.startsWith("0=ocfl_object_") && !entry.equals(targetVersion.getObjectNamasteFileName())) {
+                        writeFS.delete(entry);
+                    }
+                }
+            } catch (Exception ignored) {
+            }
+
+            // Write new namaste declaration
+            String newNamaste = targetVersion.getObjectNamasteFileName();
+            writeFS.writeString(newNamaste, targetVersion.getObjectNamasteContent() + "\n");
+
+            // Update inventory specification URL
+            inv.setType(InventorySpec.fromVersion(targetVersion).getUrl());
+        }
+
         String json = inv.serialize();
         String sidecarDigest;
         try {

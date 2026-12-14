@@ -343,6 +343,15 @@ public interface OcflRepository extends Closeable {
     void purgeObject(String objectId) throws IOException;
 
     /**
+     * Returns whether existing objects are automatically upgraded to the repository's default OCFL specification version on write.
+     *
+     * @return true if upgrade on write is enabled
+     */
+    default boolean isUpgradeObjectsOnWrite() {
+        return false;
+    }
+
+    /**
      * Returns the underlying {@link StorageRoot} managed by this repository.
      *
      * @return storage root instance
@@ -397,6 +406,18 @@ public interface OcflRepository extends Closeable {
         Builder withDefaultDigestAlgorithm(DigestAlgorithm algorithm);
         Builder withLogger(OcflLogger logger);
         Builder withObjectLock(ObjectLock objectLock);
+        Builder withUpgradeObjectsOnWrite(boolean upgradeObjectsOnWrite);
+
+        /**
+         * Fluent alias for {@link #withUpgradeObjectsOnWrite(boolean)}.
+         *
+         * @param upgradeObjectsOnWrite true to automatically upgrade objects to defaultVersion when writing new versions
+         * @return this builder
+         */
+        default Builder upgradeObjectsOnWrite(boolean upgradeObjectsOnWrite) {
+            return withUpgradeObjectsOnWrite(upgradeObjectsOnWrite);
+        }
+
         OcflRepository build();
     }
 }

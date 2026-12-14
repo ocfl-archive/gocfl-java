@@ -59,6 +59,7 @@ public class DefaultOcflRepository implements OcflRepository {
     private final DigestAlgorithm defaultDigestAlgorithm;
     private final OcflLogger logger;
     private final ObjectLock objectLock;
+    private final boolean upgradeObjectsOnWrite;
 
     /**
      * Constructs a new {@code DefaultOcflRepository} with default in-memory locking.
@@ -72,7 +73,7 @@ public class DefaultOcflRepository implements OcflRepository {
                                  OcflVersion defaultVersion,
                                  DigestAlgorithm defaultDigestAlgorithm,
                                  OcflLogger logger) {
-        this(storageRoot, defaultVersion, defaultDigestAlgorithm, logger, ObjectLock.inMemory());
+        this(storageRoot, defaultVersion, defaultDigestAlgorithm, logger, ObjectLock.inMemory(), false);
     }
 
     /**
@@ -89,11 +90,31 @@ public class DefaultOcflRepository implements OcflRepository {
                                  DigestAlgorithm defaultDigestAlgorithm,
                                  OcflLogger logger,
                                  ObjectLock objectLock) {
+        this(storageRoot, defaultVersion, defaultDigestAlgorithm, logger, objectLock, false);
+    }
+
+    /**
+     * Constructs a new {@code DefaultOcflRepository} with a custom {@link ObjectLock} and upgrade-on-write setting.
+     *
+     * @param storageRoot            underlying storage root
+     * @param defaultVersion         default OCFL version for newly created objects
+     * @param defaultDigestAlgorithm default digest algorithm for newly created objects
+     * @param logger                 target logger
+     * @param objectLock             object lock coordinator
+     * @param upgradeObjectsOnWrite  whether to upgrade older OCFL objects to defaultVersion when writing new versions
+     */
+    public DefaultOcflRepository(StorageRoot storageRoot,
+                                 OcflVersion defaultVersion,
+                                 DigestAlgorithm defaultDigestAlgorithm,
+                                 OcflLogger logger,
+                                 ObjectLock objectLock,
+                                 boolean upgradeObjectsOnWrite) {
         this.storageRoot = Objects.requireNonNull(storageRoot, "storageRoot must not be null");
         this.defaultVersion = defaultVersion != null ? defaultVersion : storageRoot.getVersion();
         this.defaultDigestAlgorithm = defaultDigestAlgorithm != null ? defaultDigestAlgorithm : storageRoot.getDigest();
         this.logger = logger != null ? logger : OcflLogger.nop();
         this.objectLock = objectLock != null ? objectLock : ObjectLock.inMemory();
+        this.upgradeObjectsOnWrite = upgradeObjectsOnWrite;
     }
 
     @Override
@@ -193,6 +214,9 @@ public class DefaultOcflRepository implements OcflRepository {
                 obj = Ocfl.initObject(objWriteFS, defaultVersion, objectId, defaultDigestAlgorithm, null, null, logger);
             } else {
                 obj = Ocfl.loadObject(objWriteFS, null, logger);
+                if (upgradeObjectsOnWrite && defaultVersion != null && defaultVersion.isGreaterThan(obj.getVersion())) {
+                    obj.withTargetVersion(defaultVersion);
+                }
             }
 
             try (VersionWriter writer = obj.startUpdate(finalVersionInfo.message(), finalVersionInfo.userName(), finalVersionInfo.userAddress())) {
@@ -382,6 +406,11 @@ public class DefaultOcflRepository implements OcflRepository {
     }
 
     @Override
+    public boolean isUpgradeObjectsOnWrite() {
+        return upgradeObjectsOnWrite;
+    }
+
+    @Override
     public StorageRoot getStorageRoot() {
         return storageRoot;
     }
@@ -418,6 +447,7 @@ public class DefaultOcflRepository implements OcflRepository {
         private DigestAlgorithm defaultDigestAlgorithm = DigestAlgorithm.SHA512;
         private OcflLogger logger = OcflLogger.nop();
         private ObjectLock objectLock = ObjectLock.inMemory();
+        private boolean upgradeObjectsOnWrite = false;
 
         @Override
         public Builder withStorageRoot(StorageRoot storageRoot) {
@@ -464,11 +494,17 @@ public class DefaultOcflRepository implements OcflRepository {
         }
 
         @Override
+        public Builder withUpgradeObjectsOnWrite(boolean upgradeObjectsOnWrite) {
+            this.upgradeObjectsOnWrite = upgradeObjectsOnWrite;
+            return this;
+        }
+
+        @Override
         public OcflRepository build() {
             if (storageRoot == null) {
                 throw new IllegalStateException("StorageRoot must be specified (via withStorageRoot, withPath, or withFileSystem)");
             }
-            return new DefaultOcflRepository(storageRoot, defaultVersion, defaultDigestAlgorithm, logger, objectLock);
+            return new DefaultOcflRepository(storageRoot, defaultVersion, defaultDigestAlgorithm, logger, objectLock, upgradeObjectsOnWrite);
         }
     }
 }
