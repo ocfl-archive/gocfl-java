@@ -61,6 +61,7 @@
         <aws-nio-spi.version>2.5.0</aws-nio-spi.version>
         <picocli.version>4.7.6</picocli.version>
         <h2.version>2.3.232</h2.version>
+        <jte.version>3.1.16</jte.version>
     </properties>
 
     <dependencyManagement>
@@ -99,6 +100,13 @@
                 <groupId>info.picocli</groupId>
                 <artifactId>picocli</artifactId>
                 <version>${picocli.version}</version>
+            </dependency>
+
+            <!-- JTE Template Engine -->
+            <dependency>
+                <groupId>gg.jte</groupId>
+                <artifactId>jte</artifactId>
+                <version>${jte.version}</version>
             </dependency>
 
             <!-- In-Memory NIO.2 FileSystem -->

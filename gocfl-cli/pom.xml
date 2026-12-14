@@ -36,6 +36,12 @@
             <artifactId>picocli</artifactId>
         </dependency>
 
+        <!-- Template Engine (JTE) -->
+        <dependency>
+            <groupId>gg.jte</groupId>
+            <artifactId>jte</artifactId>
+        </dependency>
+
         <!-- AWS S3 NIO SPI -->
         <dependency>
             <groupId>software.amazon.nio.s3</groupId>

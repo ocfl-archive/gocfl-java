@@ -25,6 +25,11 @@ open module org.gocfl.cli {
     requires org.slf4j;
     requires com.fasterxml.jackson.databind;
     requires com.fasterxml.jackson.dataformat.toml;
+    requires jdk.httpserver;
+    requires gg.jte;
+    requires gg.jte.runtime;
+    requires java.desktop;
+    requires java.net.http;
 
     uses java.nio.file.spi.FileSystemProvider;
 
@@ -32,4 +37,6 @@ open module org.gocfl.cli {
     exports org.gocfl.cli.cmd;
     exports org.gocfl.cli.config;
     exports org.gocfl.cli.fs;
+    exports org.gocfl.cli.display;
+    exports org.gocfl.cli.display.model;
 }
