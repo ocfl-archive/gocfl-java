@@ -18,7 +18,7 @@ graph TD
     UPD["update (UpdateCommand)<br/>Updates object version"]
     VAL["validate (ValidateCommand)<br/>Validates storage root or object"]
     INITCONF["initconfig (InitConfigCommand)<br/>Extracts user config & extension templates"]
-    EXTR["extract (Planned)<br/>Extracts object version"]
+    EXTR["extract (ExtractCommand)<br/>Extracts object version"]
     STAT["stat (Planned)<br/>Displays OCFL metadata"]
     
     CLI --> INIT
@@ -27,7 +27,7 @@ graph TD
     CLI --> UPD
     CLI --> VAL
     CLI --> INITCONF
-    CLI -.-> EXTR
+    CLI --> EXTR
     CLI -.-> STAT
     
     INIT --> FACADE["org.gocfl.ocfl.Ocfl<br/>(High-Level Facade)"]

@@ -17,6 +17,7 @@ package org.gocfl.cli;
 
 import org.gocfl.cli.cmd.AddCommand;
 import org.gocfl.cli.cmd.CreateCommand;
+import org.gocfl.cli.cmd.ExtractCommand;
 import org.gocfl.cli.cmd.InitCommand;
 import org.gocfl.cli.cmd.InitConfigCommand;
 import org.gocfl.cli.cmd.UpdateCommand;
@@ -47,6 +48,7 @@ import java.util.concurrent.Callable;
                 AddCommand.class,
                 CreateCommand.class,
                 UpdateCommand.class,
+                ExtractCommand.class,
                 ValidateCommand.class,
                 InitConfigCommand.class,
                 HelpCommand.class
