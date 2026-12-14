@@ -14,12 +14,12 @@ Both libraries implement the [Oxford Common File Layout (OCFL)](https://ocfl.io)
 | **Primary Architectural Pattern** | Specification Primitives & Domain Engine (`OcflObject`, `StorageRoot`), complemented by an **optional High-Level Repository Facade** (`org.gocfl.ocfl.repository.OcflRepository`) modeled after `ocfl-java`. | High-Level Repository Pattern (`OcflRepository`, `MutableOcflRepository`). |
 | **Java Baseline** | **Java 21+** (compatible with Java 25). | **Java 11+** (LTS baseline). |
 | **Modern Concurrency** | Java 21 Virtual Threads, non-blocking circular pipes (`gocfl-utils`). | `CompletableFuture`, classical thread pools (`ExecutorService`). |
-| **Storage Backends** | Generic NIO.2 `FileSystem` / `ExtensionFileSystem`, local disk, Jimfs. | Local FileSystem, native Amazon S3 (`ocfl-java-aws` via AWS SDK v2 & CRT). |
+| **Storage Backends** | Generic NIO.2 `FileSystem` / `ExtensionFileSystem`, local disk, Jimfs, Amazon S3 (`software.amazon.nio.s3:aws-java-nio-spi-for-s3`). | Local FileSystem, native Amazon S3 (`ocfl-java-aws` via AWS SDK v2 & CRT). |
 | **Ingest / Write Strategy** | **Direct-Write Streaming**: Multi-hash computation in a single pass without mandatory scratch staging. | **Staging in Work Directory**: Version assembled in `workDir` and moved atomically (`ATOMIC_MOVE`). |
-| **Distributed Locking** | **Built-in Modern Locking** (`org.gocfl.ocfl.lock`): Virtual Thread `InMemoryObjectLock`, SQL Lease `DbObjectLock` (Postgres, MariaDB, H2, SQLite), and `RedisObjectLock`. | Built-in Database Locks (`DbObjectLock` for PostgreSQL, MariaDB, H2). |
-| **Caching Layer** | Stateless / in-memory per session. | In-memory Caffeine cache (`inventoryCache`) + Cloud DB metadata cache (`ObjectDetailsDatabase`). |
+| **Distributed Locking** | **Built-in Modern Locking** (`org.gocfl.ocfl.lock`): Virtual Thread `InMemoryObjectLock`, SQL Lease `DbObjectLock` (Postgres, MariaDB/MySQL, H2, SQLite, Oracle), and `RedisObjectLock`. | Built-in Database Locks (`DbObjectLock` for PostgreSQL, MariaDB, H2). |
+| **Caching & Metadata Layer** | **Pluggable Caching & Metadata Store** (`org.gocfl.ocfl.cache`, `org.gocfl.ocfl.metadata`): Virtual-Thread-safe LRU/TTL `InMemoryInventoryCache`, cluster-wide `RedisInventoryCache`, and DB-backed metadata store `DbObjectMetadataStore` (SQL); with OAIS guidance for Archivsystem integration. | In-memory Caffeine cache (`inventoryCache`) + Cloud DB metadata cache (`ObjectDetailsDatabase`). |
 | **Extension Framework** | **Decoupled 11-Hook SPI** (`ExtensionStorageRootPath`, `ExtensionFixityDigest`, `ExtensionStream`, etc.). | Minimal marker interface (`OcflExtension`), primarily focused on storage layouts. |
-| **Supported OCFL Specs** | OCFL **1.0**, **1.1**, and draft stubs for **2.0**. | OCFL **1.0** and **1.1**. |
+| **Supported OCFL Specs** | OCFL **1.0**, **1.1** (with transparent upgrade on write), and draft stubs for **2.0**. | OCFL **1.0** and **1.1** (with upgrade on write). |
 | **Mutable HEAD (Ext 0005)**| Not implemented (strictly immutable version commits). | **Fully supported** (`MutableOcflRepository`). |
 | **Validation Architecture** | Dynamic JSON catalogs (`validation_errors_1.x.json`), codes `E000`–`E112` / `W000`–`W016`, version remapping. | Built-in programmatic validator (`Validator`, `ValidationCode`). |
 | **CLI & Ecosystem** | Includes comprehensive Picocli CLI (`gocfl-cli`), matching Go `gocfl`. | Pure library (no official CLI included in repository). |
@@ -39,6 +39,8 @@ graph TB
         
         subgraph GocflCore ["gocfl-core (Core Engine)"]
             Repo["Repository Facade (Optional)<br/><code>org.gocfl.ocfl.repository</code>"]
+            Lock["Distributed Locking<br/><code>org.gocfl.ocfl.lock</code>"]
+            Cache["Caching & Metadata<br/><code>org.gocfl.ocfl.cache</code> & <code>metadata</code>"]
             Facade["Ocfl Facade<br/><code>org.gocfl.ocfl.Ocfl</code>"]
             Factory["Unified Factories<br/><code>FactoryObject</code> / <code>FactoryStorageRoot</code>"]
             Domain["Domain Models<br/><code>OcflObject</code> & <code>StorageRoot</code>"]
@@ -63,6 +65,8 @@ graph TB
     GocflExt --> SPI
     GocflExt --> GocflUtils
     Repo --> Domain
+    Repo --> Lock
+    Repo --> Cache
     Facade --> Repo
     Facade --> Factory
     Factory --> Domain
@@ -166,7 +170,7 @@ sequenceDiagram
    - `gocfl-core` does not require a scratch/work directory. Files are streamed directly into the destination object version directory via `ExtensionFileSystem`, computing cryptographic digests on the fly.
 2. **Cloud Storage (Amazon S3)**:
    - `ocfl-java` provides production-grade, out-of-the-box Amazon S3 support via `ocfl-java-aws`. It integrates the AWS CRT (Common Runtime) HTTP client and S3 Transfer Manager for multipart uploads.
-   - `gocfl-core` uses the Java NIO.2 `FileSystem` abstraction. It does not provide a dedicated AWS S3 client out of the box, relying instead on any underlying NIO.2 filesystem provider (such as local disk, Jimfs in-memory filesystem, or custom S3 NIO.2 providers).
+   - `gocfl-core` leverages the standard Java NIO.2 `FileSystem` abstraction and natively integrates with the AWS S3 NIO.2 SPI (`software.amazon.nio.s3:aws-java-nio-spi-for-s3`). This enables direct, streaming read and write operations on `s3://` URIs across both the Java API and the `gocfl-cli` tool without mandatory staging directories or proprietary client wrappers.
 3. **Stream Multiplexing & Virtual Threads**:
    - `gocfl-core` integrates `gocfl-utils`, featuring `ConcurrentWriter` built on **Java 21 Virtual Threads** and non-blocking circular buffer pipes. An incoming data stream can be broadcast concurrently to multiple digest engines and storage targets with near-zero memory footprint and no thread pool saturation.
 
@@ -236,9 +240,9 @@ classDiagram
 | Aspect | `gocfl-core` | `OCFL/ocfl-java` |
 |---|---|---|
 | **Target Concurrency Model** | Local high-throughput concurrency via Java 21 Virtual Threads & streaming pipes, plus multi-node clustering. | Multi-node clustered deployment with distributed locks and database persistence. |
-| **Write Locking** | **Built-in `ObjectLock`**: `InMemoryObjectLock` (Virtual Thread friendly), `DbObjectLock` (SQL lease locking), and `RedisObjectLock`. | Built-in `ObjectLock`: in-memory lock or `DbObjectLock` (PostgreSQL, MariaDB, H2). |
-| **Inventory Caching** | Direct deserialization on demand; lightweight memory footprint. | In-memory **Caffeine** cache (`inventoryCache`) with automatic invalidation. |
-| **Cloud Consistency Mitigation** | Designed for strongly-consistent storage backends. | `ObjectDetailsDatabase`: DB-backed inventory metadata table to overcome cloud S3 eventual consistency. |
+| **Write Locking** | **Built-in `ObjectLock`**: `InMemoryObjectLock` (Virtual Thread friendly), `DbObjectLock` (SQL lease locking for PostgreSQL, MariaDB/MySQL, H2, SQLite, Oracle), and `RedisObjectLock`. | Built-in `ObjectLock`: in-memory lock or `DbObjectLock` (PostgreSQL, MariaDB, H2). |
+| **Inventory Caching** | **Pluggable `InventoryCache` SPI**: Virtual-Thread-safe LRU/TTL `InMemoryInventoryCache` and cluster-wide `RedisInventoryCache`, alongside architectural guidance recommending external Archival System catalog integration for production OAIS workflows. | In-memory **Caffeine** cache (`inventoryCache`) with automatic invalidation. |
+| **Cloud Consistency Mitigation** | **`ObjectMetadataStore`**: Relational SQL (`DbObjectMetadataStore` supporting Postgres, MariaDB, SQLite, H2, Oracle) and in-memory metadata store for $O(1)$ object existence checks, fast ID streaming, and S3 consistency. | `ObjectDetailsDatabase`: DB-backed inventory metadata table to overcome cloud S3 eventual consistency. |
 | **Mutable Staging (Draft Versions)** | Commits directly to final version; staging must be handled by caller. | Native **Mutable HEAD**: Stage files across multiple sessions, inspect diffs, and commit or rollback atomically. |
 
 ---
@@ -316,7 +320,7 @@ graph LR
 - **Cross-Language Fidelity**: Consistent behavior and design with the reference Go implementation (`gocfl`).
 
 #### Disadvantages (Cons)
-- **No Built-in Native S3 Client**: Requires an underlying NIO.2 filesystem implementation to interact with object storage (unlike `ocfl-java-aws`).
+- **NIO.2-Based S3 Integration**: Relies on standard Java NIO.2 S3 provider (`software.amazon.nio.s3:aws-java-nio-spi-for-s3`) rather than a proprietary, bespoke AWS CRT client module (like `ocfl-java-aws`).
 - **No Mutable HEAD (Extension 0005)**: Does not support staged draft commits; every version written must be immutable.
 - **Requires Java 21+**: Cannot be used in legacy runtimes restricted to Java 11 or Java 17.
 
@@ -337,6 +341,7 @@ graph LR
 - **Mandatory Same-Mount Work Directory**: Local filesystem operations require a separate `workDir` on the same disk mount to execute atomic directory renames.
 - **Limited Extension SPI**: Extension hooks are restricted to storage layout path mapping (`OcflStorageLayoutExtension`); cannot intercept streams, metadata, or version lifecycle events.
 - **Smaller Layout Catalog**: Lacks extensions `0010`, `0011`, and `0012`.
+- **Fewer Database Lock Dialects**: Supports PostgreSQL, MariaDB, and H2 (lacks SQLite and Oracle support, and has no Redis locking).
 - **Heavier Ingest Footprint**: Files are staged in the work directory before being moved, introducing local disk I/O and staging verification passes.
 - **No Native CLI**: No command-line interface provided in the repository for administrative scripts or terminal usage.
 - **Older Concurrency Primitives**: Relies on classical thread pools and `CompletableFuture` rather than Java 21 Virtual Threads.
@@ -347,33 +352,29 @@ graph LR
 
 ```mermaid
 flowchart TD
-    Start["New OCFL Java Project"] --> CloudQ{"Direct Amazon S3 storage<br/>or Multi-Node Cluster with DB locks?"}
+    Start["New OCFL Java Project"] --> JavaQ{"Requires Java 11 or 17<br/>LTS compatibility?"}
     
-    CloudQ -- Yes --> ChoiceOcflJava["<b>Choose OCFL/ocfl-java</b><br/>• Native ocfl-java-aws & CRT client<br/>• DbObjectLock (Postgres/MariaDB/H2)<br/>• Mutable HEAD (0005) staging"]
+    JavaQ -- Yes --> ChoiceOcflJava["<b>Choose OCFL/ocfl-java</b><br/>• Java 11/17 LTS runtime compatibility<br/>• Mutable HEAD (0005) draft staging<br/>• Dedicated ocfl-java-aws CRT client"]
     
-    CloudQ -- No --> JavaQ{"Requires Java 11 or 17 compatibility?"}
+    JavaQ -- No --> DraftQ{"Requires Mutable HEAD (0005)<br/>multi-session draft staging?"}
     
-    JavaQ -- Yes --> ChoiceOcflJava
+    DraftQ -- Yes --> ChoiceOcflJava
     
-    JavaQ -- No --> HookQ{"Needs custom extension hooks,<br/>high layouts (0010-0012),<br/>Virtual Threads, or CLI tool?"}
-    
-    HookQ -- Yes --> ChoiceGocfl["<b>Choose gocfl-core / gocfl-java</b><br/>• Java 21 Virtual Thread streaming<br/>• Direct-write ChecksumOutputStream<br/>• 11 Extension Lifecycle Hooks<br/>• Full Validation Error Catalog<br/>• Turnkey gocfl-cli"]
-    
-    HookQ -- No --> PrefQ{"Primary focus:<br/>Database clustering/S3 or Java 21 repository?"}
-    PrefQ -- Multi-node DB locks / S3 --> ChoiceOcflJava
-    PrefQ -- Java 21 / High-Level Repo / Streaming --> ChoiceGocfl
+    DraftQ -- No --> ChoiceGocfl["<b>Choose gocfl-core / gocfl-java</b><br/>• Java 21+ Virtual Threads & streaming pipes<br/>• Zero scratch-disk direct write streaming<br/>• Modern DB & Redis Locking (Postgres/MariaDB/SQLite/H2/Oracle/Redis)<br/>• S3 NIO.2 SPI support (s3://)<br/>• Cache & Metadata Stores + Archival Guidance<br/>• 11 Extension SPI hooks & 8 layouts<br/>• Full Validation Error Catalog & Turnkey CLI"]
 ```
 
 ### Choose `OCFL/ocfl-java` if:
-1. You are deploying into a **clustered, multi-instance enterprise environment** requiring distributed database locks (`PostgreSQL`, `MariaDB`).
-2. You need direct, battle-tested **Amazon S3 object store integration** with AWS CRT and Transfer Manager.
-3. Your application workflows require **staged draft changes** via the **Mutable HEAD** extension (Extension 0005).
-4. Your application runs on an existing **Java 11 or Java 17** LTS runtime.
+1. Your application runs on an existing **Java 11 or Java 17** LTS runtime.
+2. Your application workflows strictly require **staged draft changes / in-progress revisions** via the **Mutable HEAD** extension (Extension 0005).
+3. You specifically prefer a bespoke **AWS CRT and Transfer Manager client** integration (`ocfl-java-aws`) over standard NIO.2 S3 filesystem providers.
 
 ### Choose `gocfl-core` (`gocfl-java`) if:
 1. You are developing on **Java 21+** and want to leverage **Virtual Threads** and non-blocking streaming concurrency (`gocfl-utils`).
 2. You need **direct streaming writes** without configuring and managing a secondary `workDir` on the same physical volume.
-3. You need **advanced extension hooks** (stream transformation, content path rewriting, fixity injection, lifecycle events).
-4. You require advanced community layouts such as **`0011` (Direct Clean Path)** or **`0012` (Hash & No-Prefix ID)**.
-5. You need **in-depth specification validation** with complete error catalogs (`E000`–`E112`), version remapping, and formatted diagnostic reporting.
-6. You need a ready-to-use **Command-Line Interface (`gocfl-cli`)** for operations, scripting, and parity with the Go [`gocfl`](https://github.com/ocfl-archive/gocfl) ecosystem.
+3. You want **enterprise distributed locking** with broad database support (`PostgreSQL`, `MariaDB/MySQL`, `SQLite`, `H2`, `Oracle`) or **Redis** (`RedisObjectLock`).
+4. You need **S3 object storage support** (`s3://` URIs) via standard Java NIO.2 SPI without staging disk requirements.
+5. You want **high-performance caching & cloud metadata stores** (`InMemoryInventoryCache`, `RedisInventoryCache`, `DbObjectMetadataStore`) aligned with OAIS archival catalog best practices.
+6. You need **advanced extension hooks** (stream transformation, content path rewriting, fixity injection, lifecycle events).
+7. You require advanced community layouts such as **`0010` (Differential N-Tuple)**, **`0011` (Direct Clean Path)**, or **`0012` (Hash & No-Prefix ID)**.
+8. You need **in-depth specification validation** with complete error catalogs (`E000`–`E112`), version remapping, and formatted diagnostic reporting.
+9. You need a ready-to-use **Command-Line Interface (`gocfl-cli`)** for operations, scripting, and parity with the Go [`gocfl`](https://github.com/ocfl-archive/gocfl) ecosystem.
