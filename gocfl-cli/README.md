@@ -45,7 +45,7 @@ Command line interface for `gocfl-java` built with [Picocli](https://picocli.inf
 ### Run with Maven Wrapper
 
 ```bash
-./mvnw -pl gocfl-cli compile exec:java -Dexec.args="init /path/to/my-storage-root"
+./mvnw -pl :gocfl-cli compile exec:java -Dexec.args="init /path/to/my-storage-root"
 ```
 
 ### Run Executable JAR

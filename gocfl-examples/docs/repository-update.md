@@ -134,7 +134,7 @@ public class RepositoryUpdateExample {
 ### Command
 
 ```powershell
-.\mvnw.cmd -pl gocfl-examples compile exec:java `
+.\mvnw.cmd -pl :gocfl-examples compile exec:java `
     -Dexec.mainClass="org.gocfl.examples.repository.RepositoryUpdateExample" `
     -Dexec.args="-path ./my-repository -id item-001"
 ```

@@ -94,7 +94,7 @@ public class ObjectExtractExample {
 ### Command
 
 ```powershell
-.\mvnw.cmd -pl gocfl-examples compile exec:java `
+.\mvnw.cmd -pl :gocfl-examples compile exec:java `
     -Dexec.mainClass="org.gocfl.examples.object.ObjectExtractExample" `
     -Dexec.args="-path ./my-storage-root -id my-object-1 -dest ./extracted-files"
 ```

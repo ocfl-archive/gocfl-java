@@ -185,10 +185,10 @@ sequenceDiagram
 
 ### Run only integration tests in `gocfl-core`
 ```powershell
-.\mvnw.cmd test -pl gocfl-core -Dtest="org.gocfl.integration.*"
+.\mvnw.cmd test -pl :gocfl-core -Dtest="org.gocfl.integration.*"
 ```
 
 ### Run a specific integration test
 ```powershell
-.\mvnw.cmd test -pl gocfl-core -Dtest="ObjectLifecycleIntegrationTest"
+.\mvnw.cmd test -pl :gocfl-core -Dtest="ObjectLifecycleIntegrationTest"
 ```

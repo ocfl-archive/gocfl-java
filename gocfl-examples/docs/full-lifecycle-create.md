@@ -105,7 +105,7 @@ public class FullLifecycleCreateExample {
 ### Command
 
 ```powershell
-.\mvnw.cmd -pl gocfl-examples compile exec:java `
+.\mvnw.cmd -pl :gocfl-examples compile exec:java `
     -Dexec.mainClass="org.gocfl.examples.create.FullLifecycleCreateExample" `
     -Dexec.args="-path ./my-storage-root -id demo-obj"
 ```

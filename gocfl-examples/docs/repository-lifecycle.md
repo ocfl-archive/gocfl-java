@@ -169,7 +169,7 @@ public class RepositoryLifecycleExample {
 ### Command
 
 ```powershell
-.\mvnw.cmd -pl gocfl-examples compile exec:java `
+.\mvnw.cmd -pl :gocfl-examples compile exec:java `
     -Dexec.mainClass="org.gocfl.examples.repository.RepositoryLifecycleExample" `
     -Dexec.args="-path ./my-repository -id lifecycle-demo-001"
 ```

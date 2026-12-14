@@ -133,7 +133,7 @@ public class RepositoryInitExample {
 ### Command
 
 ```powershell
-.\mvnw.cmd -pl gocfl-examples compile exec:java `
+.\mvnw.cmd -pl :gocfl-examples compile exec:java `
     -Dexec.mainClass="org.gocfl.examples.repository.RepositoryInitExample" `
     -Dexec.args="-path ./my-repository -version 1.1 -digest sha512"
 ```

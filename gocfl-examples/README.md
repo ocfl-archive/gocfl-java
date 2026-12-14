@@ -84,37 +84,37 @@ Execute any example directly from the command line using `exec:java`:
 
 ```powershell
 # 1. Initialize or load an OCFL Repository
-.\mvnw.cmd -pl gocfl-examples compile exec:java `
+.\mvnw.cmd -pl :gocfl-examples compile exec:java `
     -Dexec.mainClass="org.gocfl.examples.repository.RepositoryInitExample" `
     -Dexec.args="-path ./my-repository"
 
 # 2. Ingest an entire directory as an object (v1)
-.\mvnw.cmd -pl gocfl-examples compile exec:java `
+.\mvnw.cmd -pl :gocfl-examples compile exec:java `
     -Dexec.mainClass="org.gocfl.examples.repository.RepositoryPutExample" `
     -Dexec.args="-path ./my-repository -id item-001"
 
 # 3. Apply staged updates (add, rename, remove, fixity) (v2)
-.\mvnw.cmd -pl gocfl-examples compile exec:java `
+.\mvnw.cmd -pl :gocfl-examples compile exec:java `
     -Dexec.mainClass="org.gocfl.examples.repository.RepositoryUpdateExample" `
     -Dexec.args="-path ./my-repository -id item-001"
 
 # 4. Read file content or extract version payload
-.\mvnw.cmd -pl gocfl-examples compile exec:java `
+.\mvnw.cmd -pl :gocfl-examples compile exec:java `
     -Dexec.mainClass="org.gocfl.examples.repository.RepositoryReadExample" `
     -Dexec.args="-path ./my-repository -id item-001 -dest ./extracted-files"
 
 # 5. Inspect repository objects, version history, and validation
-.\mvnw.cmd -pl gocfl-examples compile exec:java `
+.\mvnw.cmd -pl :gocfl-examples compile exec:java `
     -Dexec.mainClass="org.gocfl.examples.repository.RepositoryInspectExample" `
     -Dexec.args="-path ./my-repository -id item-001"
 
 # 6. Purge an object from the repository
-.\mvnw.cmd -pl gocfl-examples compile exec:java `
+.\mvnw.cmd -pl :gocfl-examples compile exec:java `
     -Dexec.mainClass="org.gocfl.examples.repository.RepositoryPurgeExample" `
     -Dexec.args="-path ./my-repository -id item-001"
 
 # 7. Run Complete Repository Lifecycle Walkthrough
-.\mvnw.cmd -pl gocfl-examples compile exec:java `
+.\mvnw.cmd -pl :gocfl-examples compile exec:java `
     -Dexec.mainClass="org.gocfl.examples.repository.RepositoryLifecycleExample" `
     -Dexec.args="-path ./my-repository -id lifecycle-demo-001"
 ```
@@ -123,37 +123,37 @@ Execute any example directly from the command line using `exec:java`:
 
 ```powershell
 # 1. Initialize a Storage Root
-.\mvnw.cmd -pl gocfl-examples compile exec:java `
+.\mvnw.cmd -pl :gocfl-examples compile exec:java `
     -Dexec.mainClass="org.gocfl.examples.storageroot.StorageRootInitExample" `
     -Dexec.args="-path ./my-storage-root"
 
 # 2. Create an Object and Commit Version 1
-.\mvnw.cmd -pl gocfl-examples compile exec:java `
+.\mvnw.cmd -pl :gocfl-examples compile exec:java `
     -Dexec.mainClass="org.gocfl.examples.object.ObjectAddExample" `
     -Dexec.args="-path ./my-storage-root -id my-object-1"
 
 # 3. Update the Object to Version 2
-.\mvnw.cmd -pl gocfl-examples compile exec:java `
+.\mvnw.cmd -pl :gocfl-examples compile exec:java `
     -Dexec.mainClass="org.gocfl.examples.object.ObjectUpdateExample" `
     -Dexec.args="-path ./my-storage-root -id my-object-1"
 
 # 4. Validate the Object
-.\mvnw.cmd -pl gocfl-examples compile exec:java `
+.\mvnw.cmd -pl :gocfl-examples compile exec:java `
     -Dexec.mainClass="org.gocfl.examples.object.ObjectValidateExample" `
     -Dexec.args="-path ./my-storage-root -id my-object-1"
 
 # 5. Extract Object Files
-.\mvnw.cmd -pl gocfl-examples compile exec:java `
+.\mvnw.cmd -pl :gocfl-examples compile exec:java `
     -Dexec.mainClass="org.gocfl.examples.object.ObjectExtractExample" `
     -Dexec.args="-path ./my-storage-root -id my-object-1 -dest ./extracted-files"
 
 # 6. Display Object Metadata
-.\mvnw.cmd -pl gocfl-examples compile exec:java `
+.\mvnw.cmd -pl :gocfl-examples compile exec:java `
     -Dexec.mainClass="org.gocfl.examples.object.ObjectMetadataExample" `
     -Dexec.args="-path ./my-storage-root -id my-object-1"
 
 # 7. Run Full Lifecycle Creation
-.\mvnw.cmd -pl gocfl-examples compile exec:java `
+.\mvnw.cmd -pl :gocfl-examples compile exec:java `
     -Dexec.mainClass="org.gocfl.examples.create.FullLifecycleCreateExample" `
     -Dexec.args="-path ./my-storage-root -id demo-obj"
 ```

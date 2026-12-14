@@ -87,7 +87,7 @@ public class ObjectMetadataExample {
 ### Command
 
 ```powershell
-.\mvnw.cmd -pl gocfl-examples compile exec:java `
+.\mvnw.cmd -pl :gocfl-examples compile exec:java `
     -Dexec.mainClass="org.gocfl.examples.object.ObjectMetadataExample" `
     -Dexec.args="-path ./my-storage-root -id my-object-1"
 ```
