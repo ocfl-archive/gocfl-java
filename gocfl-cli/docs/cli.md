@@ -70,27 +70,34 @@ graph TD
 ### Example `gocfl.toml`
 
 ```toml
-LogLevel = "INFO"
-DefaultArea = "content"
+defaultarea = "content"
+lazyextensionconfig = false
 
-[Init]
-OCFLVersion = "1.1"
-DigestAlgorithm = "sha512"
+[log]
+level = "INFO"
 
-[Add]
-UserName = "Jürgen Enge"
-UserAddress = "mailto:juergen@info-age.net"
-Message = "Initial commit"
-Fixity = ["sha256", "sha1", "md5"]
-DigestAlgorithm = "sha512"
-Deduplicate = false
+[init]
+ocflversion = "1.1"
+digest = "sha512"
 
-[Update]
-UserName = "Jürgen Enge"
-UserAddress = "mailto:juergen@info-age.net"
-Message = "Update object"
-Deduplicate = true
-Echo = true
+[add]
+message = "Initial commit"
+fixity = ["sha256", "sha1", "md5"]
+digest = "sha512"
+deduplicate = false
+
+[add.user]
+name = "Jürgen Enge"
+address = "mailto:juergen@info-age.net"
+
+[update]
+message = "Update object"
+deduplicate = true
+echo = true
+
+[update.user]
+name = "Jürgen Enge"
+address = "mailto:juergen@info-age.net"
 ```
 
 ---
@@ -130,11 +137,11 @@ S3 endpoints, authentication keys, and region parameters can be provided via fou
 In `gocfl.toml` (in `~/gocfl/gocfl.toml`, current directory, or via `--config`):
 
 ```toml
-[S3]
+[s3]
 endpoint = "http://localhost:9000"       # Custom S3 endpoint (e.g. MinIO, LocalStack)
 region = "eu-central-1"                  # S3 Region
-accessKeyId = "AKIAIOSFODNN7EXAMPLE"     # Access Key ID (aliases: accesskeyid, S3AccessKeyID)
-accessKey = "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY" # Secret Access Key (aliases: secretaccesskey, S3SecretAccessKey)
+accesskeyid = "AKIAIOSFODNN7EXAMPLE"     # Access Key ID
+accesskey = "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY" # Secret Access Key
 ```
 
 #### 2. CLI Options

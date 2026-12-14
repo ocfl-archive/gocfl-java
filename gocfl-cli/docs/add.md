@@ -46,17 +46,17 @@ Usage: gocfl add [-hqV] [-a=<userAddress>] [-c=<file>] [-d=<digest>]
 
 ### Command Options
 
-| Option | Alias | Default | TOML Key (`[Add]`) | Description |
+| Option | Alias | Default | TOML Key (`[add]`) | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| `-i, --object-id=<id>` | | *(from folder name)* | `ObjectID` | Unique persistent identifier for the OCFL object. |
-| `-p, --object-path=<path>` | | *(derived by layout)* | `ObjectPath` | Explicit relative storage path inside the storage root. |
-| `-m, --message=<msg>` | | `"Initial commit"` | `Message` | Commit message recorded in the inventory for version `v1`. |
-| `-u, --user-name=<name>` | | *(system user)* | `UserName` | Author/committer name recorded in inventory metadata. |
-| `-a, --user-address=<uri>` | | `mailto:<user>@localhost` | `UserAddress` | Author email address/URI (e.g. `mailto:archivist@unibas.ch`). |
-| `-d, --digest=<algorithm>` | | *(from storage root)* | `DigestAlgorithm` | Manifest digest algorithm (`sha512`, `sha256`, `blake2b-512`). |
-| `--fixity=<algorithms>` | | *(none)* | `Fixity` | List of additional fixity algorithms to compute (e.g. `--fixity sha256 --fixity md5`). |
-| `--deduplicate[=true\|false]` | | `false` | `Deduplicate` | Enable duplicate file detection across the object payload. |
-| `--default-object-extensions=<folder>` | | *(none)* | `DefaultObjectExtensions` | Folder with initial extension configurations for new objects. |
+| `-i, --object-id=<id>` | | *(from folder name)* | `objectid` | Unique persistent identifier for the OCFL object. |
+| `-p, --object-path=<path>` | | *(derived by layout)* | `objectpath` | Explicit relative storage path inside the storage root. |
+| `-m, --message=<msg>` | | `"Initial commit"` | `message` | Commit message recorded in the inventory for version `v1`. |
+| `-u, --user-name=<name>` | | *(system user)* | `user.name` | Author/committer name recorded in inventory metadata. |
+| `-a, --user-address=<uri>` | | `mailto:<user>@localhost` | `user.address` | Author email address/URI (e.g. `mailto:archivist@unibas.ch`). |
+| `-d, --digest=<algorithm>` | | *(from storage root)* | `digest` | Manifest digest algorithm (`sha512`, `sha256`, `blake2b-512`). |
+| `--fixity=<algorithms>` | | *(none)* | `fixity` | List of additional fixity algorithms to compute (e.g. `--fixity sha256 --fixity md5`). |
+| `--deduplicate[=true\|false]` | | `false` | `deduplicate` | Enable duplicate file detection across the object payload. |
+| `--default-object-extensions=<folder>` | | *(none)* | `objectextensions` | Folder with initial extension configurations for new objects. |
 | `--no-compress` | | `false` | | Do not compress payload in archive/zip storage roots. |
 | `-c, --config=<file>` | | *(standard)* | *(CLI flag)* | Path to custom `gocfl.toml` configuration file. |
 | `-q, --quiet` | | `false` | | Suppress informational console output. |
@@ -64,33 +64,35 @@ Usage: gocfl add [-hqV] [-a=<userAddress>] [-c=<file>] [-d=<digest>]
 
 ### S3 & Cloud Storage Options
 
-| Option | Alias | TOML Key (`[S3]`) | Description |
+| Option | Alias | TOML Key (`[s3]`) | Description |
 | :--- | :--- | :--- | :--- |
 | `--s3-endpoint=<url>` | | `endpoint` | Custom S3 endpoint URL (e.g. `http://localhost:9000`). |
 | `--s3-region=<region>` | | `region` | AWS/S3 region identifier (e.g. `eu-central-1`). |
-| `--s3-access-key-id=<key>` | `--s3-key` | `accessKeyId` | S3 Access Key ID. |
-| `--s3-secret-access-key=<secret>` | `--s3-secret` | `accessKey` | S3 Secret Access Key. |
+| `--s3-access-key-id=<key>` | `--s3-key` | `accesskeyid` | S3 Access Key ID. |
+| `--s3-secret-access-key=<secret>` | `--s3-secret` | `accesskey` | S3 Secret Access Key. |
 
 ---
 
 ## TOML Configuration
 
-Default settings for `add` can be configured under `[Add]` in `gocfl.toml`:
+Default settings for `add` can be configured under `[add]` in `gocfl.toml`:
 
 ```toml
-[Add]
-UserName = "Jürgen Enge"
-UserAddress = "mailto:juergen@info-age.net"
-Message = "Initial ingest of research data"
-DigestAlgorithm = "sha512"
-Fixity = ["sha256", "sha1", "md5"]
-Deduplicate = true
+[add]
+message = "Initial ingest of research data"
+digest = "sha512"
+fixity = ["sha256", "sha1", "md5"]
+deduplicate = true
 
-[S3]
+[add.user]
+name = "Jürgen Enge"
+address = "mailto:juergen@info-age.net"
+
+[s3]
 endpoint = "http://localhost:9000"
 region = "eu-central-1"
-accessKeyId = "minioadmin"
-accessKey = "minioadmin"
+accesskeyid = "minioadmin"
+accesskey = "minioadmin"
 ```
 
 ---

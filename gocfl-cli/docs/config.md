@@ -32,24 +32,26 @@ Top-level properties in `gocfl.toml`:
 
 | Key | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `LogLevel` / `[log].level` | String | `"INFO"` | Logging verbosity: `"TRACE"`, `"DEBUG"`, `"INFO"`, `"WARN"`, `"ERROR"`. |
-| `DefaultArea` | String | `"content"` | Default OCFL content sub-area inside version folders. |
-| `LazyExtensionConfig` | Boolean | `false` | Disable strict validation for unknown extension configurations. |
+| `[log].level` | String | `"INFO"` | Logging verbosity: `"TRACE"`, `"DEBUG"`, `"INFO"`, `"WARN"`, `"ERROR"`. |
+| `defaultarea` | String | `"content"` | Default OCFL content sub-area inside version folders. |
+| `lazyextensionconfig` | Boolean | `false` | Disable strict validation for unknown extension configurations. |
 
 ```toml
-LogLevel = "INFO"
-DefaultArea = "content"
-LazyExtensionConfig = false
+defaultarea = "content"
+lazyextensionconfig = false
+
+[log]
+level = "INFO"
 ```
 
 ---
 
-## Amazon S3 & Cloud Storage Configuration (`[S3]`)
+## Amazon S3 & Cloud Storage Configuration (`[s3]`)
 
 Defines endpoint overrides and credentials for S3 and S3-compatible object stores (MinIO, Ceph, LocalStack, AWS S3):
 
 ```toml
-[S3]
+[s3]
 endpoint = "http://localhost:9000"       # Custom S3 endpoint URL
 region = "eu-central-1"                  # AWS/S3 region identifier
 accesskeyid = "AKIAIOSFODNN7EXAMPLE"     # S3 Access Key ID
@@ -67,7 +69,7 @@ accesskey = "wJalrXUtnFEMI/K7MDENG..."   # S3 Secret Access Key
 
 ## Command Sections
 
-### 1. `[Init]` — Repository Initialization
+### 1. `[init]` — Repository Initialization
 
 Configures defaults for [`gocfl init`](init.md):
 
@@ -86,7 +88,7 @@ storagerootextensions = "/etc/gocfl/extensions/storageroot"
 
 ---
 
-### 2. `[Add]` — Object Ingest & Commit
+### 2. `[add]` — Object Ingest & Commit
 
 Configures defaults for [`gocfl add`](add.md):
 
@@ -116,11 +118,11 @@ address = "mailto:juergen@info-age.net"
 | `user.address` | String | `https://github.com/ocfl-archive/gocfl` | Author URI/email recorded in inventory metadata. |
 
 > **Note on `gocfl create`:**  
-> The `create` command does not require or define a separate `[Create]` section. It automatically inherits and applies settings directly from both `[Init]` (for storage root parameters) and `[Add]` (for object parameters).
+> The `create` command does not require or define a separate `[create]` section. It automatically inherits and applies settings directly from both `[init]` (for storage root parameters) and `[add]` (for object parameters).
 
 ---
 
-### 3. `[Update]` — Object Version Updates
+### 3. `[update]` — Object Version Updates
 
 Configures defaults for [`gocfl update`](update.md):
 
@@ -149,52 +151,52 @@ address = "mailto:juergen@info-age.net"
 
 ---
 
-### 4. `[Extract]` — Object Extraction
+### 4. `[extract]` — Object Extraction
 
 Configures defaults for [`gocfl extract`](extract.md):
 
 ```toml
-[Extract]
-Version = "latest"                        # "latest", "v1", "v2", ...
-WithManifest = true                       # Generate manifest checksum file
-Area = "content"                          # Target area
+[extract]
+version = "latest"                        # "latest", "v1", "v2", ...
+manifest = false                          # Generate manifest checksum file
+area = "content"                          # Target area
 ```
 
 | Key | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `ObjectID` | String | `""` | Default object ID to extract. |
-| `ObjectPath` | String | `""` | Default object path to extract. |
-| `Version` | String | `"latest"` | Target version identifier. |
-| `WithManifest` / `Manifest` | Boolean | `false` | Generate manifest checksum file in target directory. |
-| `Area` | String | `"content"` | Target data area. |
+| `objectid` | String | `""` | Default object ID to extract. |
+| `objectpath` | String | `""` | Default object path to extract. |
+| `version` | String | `"latest"` | Target version identifier. |
+| `manifest` | Boolean | `false` | Generate manifest checksum file in target directory. |
+| `area` | String | `"content"` | Target data area. |
 
 ---
 
-### 5. `[Validate]` — Verification & Health Checks
+### 5. `[validate]` — Verification & Health Checks
 
 Configures defaults for [`gocfl validate`](validate.md):
 
 ```toml
-[Validate]
-ObjectID = ""                             # Leave empty to validate all objects
-ObjectPath = ""
+[validate]
+objectid = ""                             # Leave empty to validate all objects
+objectpath = ""
 ```
 
 ---
 
-### 6. `[InitConfig]` — Configuration Initializer
+### 6. `[initconfig]` — Configuration Initializer
 
 Configures defaults for [`gocfl initconfig`](initconfig.md):
 
 ```toml
-[InitConfig]
-ConfigFolder = "~/gocfl"
-TomlFile = "gocfl.toml"
-ExtensionFolder = "extensions"
-ScriptFolder = "scripts"
-FullConfig = false
-Extensions = true
-Scripts = true
+[initconfig]
+configfolder = "~/gocfl"
+tomlfile = "gocfl.toml"
+extensionfolder = "extensions"
+scriptfolder = "scripts"
+fullconfig = false
+extensions = true
+scripts = true
 ```
 
 ---
@@ -206,57 +208,64 @@ Scripts = true
 # GOCFL Master Configuration File
 # ==============================================================================
 
-LogLevel = "INFO"
-DefaultArea = "content"
-LazyExtensionConfig = false
+defaultarea = "content"
+lazyextensionconfig = false
+
+[log]
+level = "INFO"
 
 # --- Amazon S3 & Cloud Storage ---
-[S3]
+[s3]
 endpoint = "http://localhost:9000"
 region = "eu-central-1"
-accessKeyId = "minioadmin"
-accessKey = "minioadmin"
+accesskeyid = "minioadmin"
+accesskey = "minioadmin"
 
 # --- Storage Root Initialization ---
-[Init]
-OCFLVersion = "1.1"
-DigestAlgorithm = "sha512"
+[init]
+ocflversion = "1.1"
+digest = "sha512"
 
 # --- Initial Object Ingest ---
-[Add]
-UserName = "Jürgen Enge"
-UserAddress = "mailto:juergen@info-age.net"
-Message = "Initial commit"
-DigestAlgorithm = "sha512"
-Fixity = ["sha256", "sha1", "md5"]
-Deduplicate = false
+[add]
+message = "Initial commit"
+digest = "sha512"
+fixity = ["sha256", "sha1", "md5"]
+deduplicate = false
+
+[add.user]
+name = "Jürgen Enge"
+address = "mailto:juergen@info-age.net"
 
 # --- Version Updates ---
-[Update]
-UserName = "Jürgen Enge"
-UserAddress = "mailto:juergen@info-age.net"
-Message = "Update object"
-Deduplicate = true
-Echo = true
+[update]
+message = "Update object"
+digest = "sha512"
+deduplicate = true
+echo = true
+
+[update.user]
+name = "Jürgen Enge"
+address = "mailto:juergen@info-age.net"
 
 # --- Object Extraction ---
-[Extract]
-Version = "latest"
-WithManifest = false
-Area = "content"
+[extract]
+version = "latest"
+manifest = false
+area = "content"
 
 # --- Validation ---
-[Validate]
+[validate]
 
 # --- Config & Template Generator ---
-[InitConfig]
-ConfigFolder = "~/gocfl"
-TomlFile = "gocfl.toml"
-ExtensionFolder = "extensions"
-ScriptFolder = "scripts"
-FullConfig = false
-Extensions = true
-Scripts = true
+[initconfig]
+configfolder = "~/gocfl"
+tomlfile = "gocfl.toml"
+extensionfolder = "extensions"
+scriptfolder = "scripts"
+fullconfig = false
+extensions = true
+scripts = true
 ```
 
 ---

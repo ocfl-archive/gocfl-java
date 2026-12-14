@@ -50,11 +50,11 @@ S3 credentials and custom endpoints (e.g. MinIO or LocalStack) can be provided i
 
 1. **In `gocfl.toml`:**
    ```toml
-   [S3]
+   [s3]
    endpoint = "http://localhost:9000"       # optional custom endpoint (MinIO/LocalStack)
    region = "eu-central-1"                  # AWS/S3 region
-   accessKeyId = "AKIAIOSFODNN7EXAMPLE"     # Access Key ID
-   accessKey = "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY" # Secret Access Key
+   accesskeyid = "AKIAIOSFODNN7EXAMPLE"     # Access Key ID
+   accesskey = "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY" # Secret Access Key
    ```
 
 2. **Via CLI Flags:**

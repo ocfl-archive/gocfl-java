@@ -40,11 +40,11 @@ Usage: gocfl init [-hqV] [-c=<file>] [-d=<digest>] [-v=<ocflVersion>]
 
 ### Command Options
 
-| Option | Alias | Default | TOML Key (`[Init]`) | Description |
+| Option | Alias | Default | TOML Key (`[init]`) | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| `-v, --ocfl-version=<version>` | | `1.1` | `OCFLVersion` | OCFL specification version (`1.0`, `1.1`). |
-| `-d, --digest=<algorithm>` | | `sha512` | `DigestAlgorithm` | Default digest algorithm (`sha512`, `sha256`, `blake2b-512`). |
-| `--default-storageroot-extensions=<folder>` | | *(none)* | `DefaultStorageRootExtensions` | Path to directory containing initial storage root extension configurations. |
+| `-v, --ocfl-version=<version>` | | `1.1` | `ocflversion` | OCFL specification version (`1.0`, `1.1`). |
+| `-d, --digest=<algorithm>` | | `sha512` | `digest` | Default digest algorithm (`sha512`, `sha256`, `blake2b-512`). |
+| `--default-storageroot-extensions=<folder>` | | *(none)* | `storagerootextensions` | Path to directory containing initial storage root extension configurations. |
 | `--no-compress` | | `false` | | Do not compress data when creating archive storage roots (zip). |
 | `-c, --config=<file>` | | *(standard)* | *(CLI flag)* | Path to custom `gocfl.toml` configuration file. |
 | `-q, --quiet` | | `false` | | Suppress informational console output. |
@@ -52,12 +52,12 @@ Usage: gocfl init [-hqV] [-c=<file>] [-d=<digest>] [-v=<ocflVersion>]
 
 ### S3 & Cloud Storage Options
 
-| Option | Alias | TOML Key (`[S3]`) | Description |
+| Option | Alias | TOML Key (`[s3]`) | Description |
 | :--- | :--- | :--- | :--- |
 | `--s3-endpoint=<url>` | | `endpoint` | Custom S3 endpoint URL (e.g. `http://localhost:9000` for MinIO/LocalStack). |
 | `--s3-region=<region>` | | `region` | AWS/S3 region identifier (e.g. `eu-central-1`). |
-| `--s3-access-key-id=<key>` | `--s3-key` | `accessKeyId` | S3 Access Key ID. |
-| `--s3-secret-access-key=<secret>` | `--s3-secret` | `accessKey` | S3 Secret Access Key. |
+| `--s3-access-key-id=<key>` | `--s3-key` | `accesskeyid` | S3 Access Key ID. |
+| `--s3-secret-access-key=<secret>` | `--s3-secret` | `accesskey` | S3 Secret Access Key. |
 
 ---
 
@@ -66,16 +66,16 @@ Usage: gocfl init [-hqV] [-c=<file>] [-d=<digest>] [-v=<ocflVersion>]
 Default settings for `init` can be defined in `gocfl.toml`:
 
 ```toml
-[Init]
-OCFLVersion = "1.1"
-DigestAlgorithm = "sha512"
-DefaultStorageRootExtensions = "/etc/gocfl/extensions/storageroot"
+[init]
+ocflversion = "1.1"
+digest = "sha512"
+storagerootextensions = "/etc/gocfl/extensions/storageroot"
 
-[S3]
+[s3]
 endpoint = "http://localhost:9000"
 region = "eu-central-1"
-accessKeyId = "minioadmin"
-accessKey = "minioadmin"
+accesskeyid = "minioadmin"
+accesskey = "minioadmin"
 ```
 
 CLI options override settings from the TOML configuration file.

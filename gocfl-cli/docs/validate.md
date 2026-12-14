@@ -54,40 +54,40 @@ Usage: gocfl validate [-hqV] [-c=<file>] [-i=<objectId>] [-p=<objectPath>]
 
 ### Command Options
 
-| Option | Alias | Default | TOML Key (`[Validate]`) | Description |
+| Option | Alias | Default | TOML Key (`[validate]`) | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| `-i, --object-id=<id>` | | *(none)* | `ObjectID` | Object ID to validate (if only checking a single object). |
-| `-p, --object-path=<path>` | | *(none)* | `ObjectPath` | Object relative path to validate (if only checking a single object). |
-| `--default-storageroot-extensions=<folder>` | | *(none)* | `DefaultStorageRootExtensions` | Storage root extension configurations. |
-| `--default-object-extensions=<folder>` | | *(none)* | `DefaultObjectExtensions` | Object extension configurations. |
+| `-i, --object-id=<id>` | | *(none)* | `objectid` | Object ID to validate (if only checking a single object). |
+| `-p, --object-path=<path>` | | *(none)* | `objectpath` | Object relative path to validate (if only checking a single object). |
+| `--default-storageroot-extensions=<folder>` | | *(none)* | `storagerootextensions` | Storage root extension configurations. |
+| `--default-object-extensions=<folder>` | | *(none)* | `objectextensions` | Object extension configurations. |
 | `-c, --config=<file>` | | *(standard)* | *(CLI flag)* | Path to custom `gocfl.toml` configuration file. |
 | `-q, --quiet` | | `false` | | Suppress informational output (only print errors/warnings). |
 | `-h, --help` | | | | Display help message and exit. |
 
 ### S3 & Cloud Storage Options
 
-| Option | Alias | TOML Key (`[S3]`) | Description |
+| Option | Alias | TOML Key (`[s3]`) | Description |
 | :--- | :--- | :--- | :--- |
 | `--s3-endpoint=<url>` | | `endpoint` | Custom S3 endpoint URL (e.g. `http://localhost:9000`). |
 | `--s3-region=<region>` | | `region` | AWS/S3 region identifier (e.g. `eu-central-1`). |
-| `--s3-access-key-id=<key>` | `--s3-key` | `accessKeyId` | S3 Access Key ID. |
-| `--s3-secret-access-key=<secret>` | `--s3-secret` | `accessKey` | S3 Secret Access Key. |
+| `--s3-access-key-id=<key>` | `--s3-key` | `accesskeyid` | S3 Access Key ID. |
+| `--s3-secret-access-key=<secret>` | `--s3-secret` | `accesskey` | S3 Secret Access Key. |
 
 ---
 
 ## TOML Configuration
 
-Default settings for `validate` can be configured under `[Validate]` in `gocfl.toml`:
+Default settings for `validate` can be configured under `[validate]` in `gocfl.toml`:
 
 ```toml
-[Validate]
-ObjectID = "urn:dataset:2026-001"
+[validate]
+objectid = "urn:dataset:2026-001"
 
-[S3]
+[s3]
 endpoint = "http://localhost:9000"
 region = "eu-central-1"
-accessKeyId = "minioadmin"
-accessKey = "minioadmin"
+accesskeyid = "minioadmin"
+accesskey = "minioadmin"
 ```
 
 ---

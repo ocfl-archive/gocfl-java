@@ -47,17 +47,17 @@ Usage: gocfl update [-hqV] [-a=<userAddress>] [-c=<file>] [-i=<objectId>]
 
 ### Command Options
 
-| Option | Alias | Default | TOML Key (`[Update]`) | Description |
+| Option | Alias | Default | TOML Key (`[update]`) | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| `-i, --object-id=<id>` | | *(none)* | `ObjectID` | Object ID of the OCFL object to update. |
-| `-p, --object-path=<path>` | | *(none)* | `ObjectPath` | Relative path of the object in the storage root. |
-| `-m, --message=<msg>` | | `"Update object"` | `Message` | Commit message describing the changes in this version. |
-| `-u, --user-name=<name>` | | *(system user)* | `UserName` | Author/committer name. |
-| `-a, --user-address=<uri>` | | `mailto:<user>@localhost` | `UserAddress` | Author email address/URI. |
-| `--echo[=true\|false]` | | `true` | `Echo` | If `true`, the version state exactly mirrors `<source-path>` (deleted source files are omitted from state). |
-| `--deduplicate[=true\|false]` | | `false` | `Deduplicate` | Deduplicate identical files against existing object content. |
-| `--fixity=<algorithms>` | | *(none)* | `Fixity` | Additional fixity algorithms to compute for new files. |
-| `--default-object-extensions=<folder>` | | *(none)* | `DefaultObjectExtensions` | Folder with initial extension configurations. |
+| `-i, --object-id=<id>` | | *(none)* | `objectid` | Object ID of the OCFL object to update. |
+| `-p, --object-path=<path>` | | *(none)* | `objectpath` | Relative path of the object in the storage root. |
+| `-m, --message=<msg>` | | `"Update object"` | `message` | Commit message describing the changes in this version. |
+| `-u, --user-name=<name>` | | *(system user)* | `user.name` | Author/committer name. |
+| `-a, --user-address=<uri>` | | `mailto:<user>@localhost` | `user.address` | Author email address/URI. |
+| `--echo[=true\|false]` | | `true` | `echo` | If `true`, the version state exactly mirrors `<source-path>` (deleted source files are omitted from state). |
+| `--deduplicate[=true\|false]` | | `false` | `deduplicate` | Deduplicate identical files against existing object content. |
+| `--fixity=<algorithms>` | | *(none)* | `fixity` | Additional fixity algorithms to compute for new files. |
+| `--default-object-extensions=<folder>` | | *(none)* | `objectextensions` | Folder with initial extension configurations. |
 | `--no-compress` | | `false` | | Do not compress payload in archive/zip storage roots. |
 | `-c, --config=<file>` | | *(standard)* | *(CLI flag)* | Path to custom `gocfl.toml` configuration file. |
 | `-q, --quiet` | | `false` | | Suppress informational console output. |
@@ -65,32 +65,34 @@ Usage: gocfl update [-hqV] [-a=<userAddress>] [-c=<file>] [-i=<objectId>]
 
 ### S3 & Cloud Storage Options
 
-| Option | Alias | TOML Key (`[S3]`) | Description |
+| Option | Alias | TOML Key (`[s3]`) | Description |
 | :--- | :--- | :--- | :--- |
 | `--s3-endpoint=<url>` | | `endpoint` | Custom S3 endpoint URL (e.g. `http://localhost:9000`). |
 | `--s3-region=<region>` | | `region` | AWS/S3 region identifier (e.g. `eu-central-1`). |
-| `--s3-access-key-id=<key>` | `--s3-key` | `accessKeyId` | S3 Access Key ID. |
-| `--s3-secret-access-key=<secret>` | `--s3-secret` | `accessKey` | S3 Secret Access Key. |
+| `--s3-access-key-id=<key>` | `--s3-key` | `accesskeyid` | S3 Access Key ID. |
+| `--s3-secret-access-key=<secret>` | `--s3-secret` | `accesskey` | S3 Secret Access Key. |
 
 ---
 
 ## TOML Configuration
 
-Default settings for `update` can be configured under `[Update]` in `gocfl.toml`:
+Default settings for `update` can be configured under `[update]` in `gocfl.toml`:
 
 ```toml
-[Update]
-UserName = "Jürgen Enge"
-UserAddress = "mailto:juergen@info-age.net"
-Message = "Automatic periodic update"
-Deduplicate = true
-Echo = true
+[update]
+message = "Automatic periodic update"
+deduplicate = true
+echo = true
 
-[S3]
+[update.user]
+name = "Jürgen Enge"
+address = "mailto:juergen@info-age.net"
+
+[s3]
 endpoint = "http://localhost:9000"
 region = "eu-central-1"
-accessKeyId = "minioadmin"
-accessKey = "minioadmin"
+accesskeyid = "minioadmin"
+accesskey = "minioadmin"
 ```
 
 ---

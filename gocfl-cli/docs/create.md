@@ -51,17 +51,17 @@ This is particularly useful in automated batch scripts, testing, or ad-hoc archi
 
 | Option | Alias | Default | TOML Section & Key | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| `-i, --object-id=<id>` | | *(from folder name)* | `[Add]` `ObjectID` | Object ID for the new OCFL object. |
-| `-p, --object-path=<path>` | | *(derived by layout)* | `[Add]` `ObjectPath` | Explicit relative storage path for the object. |
-| `-v, --ocfl-version=<version>` | | `1.1` | `[Init]` `OCFLVersion` | OCFL specification version (`1.0`, `1.1`). |
-| `-d, --digest=<algorithm>` | | `sha512` | `[Init]` / `[Add]` `DigestAlgorithm` | Digest algorithm for inventory checksums (`sha512`, `sha256`, `blake2b-512`). |
-| `-m, --message=<msg>` | | `"Initial commit"` | `[Add]` `Message` | Commit message for version `v1`. |
-| `-u, --user-name=<name>` | | *(system user)* | `[Add]` `UserName` | Author/committer name. |
-| `-a, --user-address=<uri>` | | `mailto:<user>@localhost` | `[Add]` `UserAddress` | Author email address/URI. |
-| `--fixity=<algorithms>` | | *(none)* | `[Add]` `Fixity` | List of additional fixity checksums to compute. |
-| `--deduplicate[=true\|false]` | | `false` | `[Add]` `Deduplicate` | Enable deduplication of identical files. |
-| `--default-storageroot-extensions=<folder>` | | *(none)* | `[Init]` `DefaultStorageRootExtensions` | Initial storage root extension configurations. |
-| `--default-object-extensions=<folder>` | | *(none)* | `[Add]` `DefaultObjectExtensions` | Initial object extension configurations. |
+| `-i, --object-id=<id>` | | *(from folder name)* | `[add]` `objectid` | Object ID for the new OCFL object. |
+| `-p, --object-path=<path>` | | *(derived by layout)* | `[add]` `objectpath` | Explicit relative storage path for the object. |
+| `-v, --ocfl-version=<version>` | | `1.1` | `[init]` `ocflversion` | OCFL specification version (`1.0`, `1.1`). |
+| `-d, --digest=<algorithm>` | | `sha512` | `[init]` / `[add]` `digest` | Digest algorithm for inventory checksums (`sha512`, `sha256`, `blake2b-512`). |
+| `-m, --message=<msg>` | | `"Initial commit"` | `[add]` `message` | Commit message for version `v1`. |
+| `-u, --user-name=<name>` | | *(system user)* | `[add.user]` `name` | Author/committer name. |
+| `-a, --user-address=<uri>` | | `mailto:<user>@localhost` | `[add.user]` `address` | Author email address/URI. |
+| `--fixity=<algorithms>` | | *(none)* | `[add]` `fixity` | List of additional fixity checksums to compute. |
+| `--deduplicate[=true\|false]` | | `false` | `[add]` `deduplicate` | Enable deduplication of identical files. |
+| `--default-storageroot-extensions=<folder>` | | *(none)* | `[init]` `storagerootextensions` | Initial storage root extension configurations. |
+| `--default-object-extensions=<folder>` | | *(none)* | `[add]` `objectextensions` | Initial object extension configurations. |
 | `--no-compress` | | `false` | | Do not compress payload in archive/zip storage roots. |
 | `-c, --config=<file>` | | *(standard)* | *(CLI flag)* | Path to custom `gocfl.toml` configuration file. |
 | `-q, --quiet` | | `false` | | Suppress informational console output. |
@@ -69,38 +69,41 @@ This is particularly useful in automated batch scripts, testing, or ad-hoc archi
 
 ### S3 & Cloud Storage Options
 
-| Option | Alias | TOML Key (`[S3]`) | Description |
+| Option | Alias | TOML Key (`[s3]`) | Description |
 | :--- | :--- | :--- | :--- |
 | `--s3-endpoint=<url>` | | `endpoint` | Custom S3 endpoint URL (e.g. `http://localhost:9000`). |
 | `--s3-region=<region>` | | `region` | AWS/S3 region identifier (e.g. `eu-central-1`). |
-| `--s3-access-key-id=<key>` | `--s3-key` | `accessKeyId` | S3 Access Key ID. |
-| `--s3-secret-access-key=<secret>` | `--s3-secret` | `accessKey` | S3 Secret Access Key. |
+| `--s3-access-key-id=<key>` | `--s3-key` | `accesskeyid` | S3 Access Key ID. |
+| `--s3-secret-access-key=<secret>` | `--s3-secret` | `accesskey` | S3 Secret Access Key. |
 
 ---
 
 ## TOML Configuration
 
-Because `gocfl create` combines storage root initialization and object ingestion into a single workflow, it does **not** define a separate `[Create]` section in `gocfl.toml`. Instead, it automatically inherits and applies default settings from the **`[Init]`** section (for storage root options) and the **`[Add]`** section (for object, metadata, and digest options):
+Because `gocfl create` combines storage root initialization and object ingestion into a single workflow, it does **not** define a separate `[create]` section in `gocfl.toml`. Instead, it automatically inherits and applies default settings from the **`[init]`** section (for storage root options) and the **`[add]`** section (for object, metadata, and digest options):
 
 ```toml
-[Init]
-OCFLVersion = "1.1"
-DigestAlgorithm = "sha512"
-DefaultStorageRootExtensions = "/etc/gocfl/extensions/storageroot"
+[init]
+ocflversion = "1.1"
+digest = "sha512"
+storagerootextensions = "/etc/gocfl/extensions/storageroot"
 
-[Add]
-UserName = "Jürgen Enge"
-UserAddress = "mailto:juergen@info-age.net"
-Message = "Initial commit"
-Fixity = ["sha256", "md5"]
-Deduplicate = false
-DefaultObjectExtensions = "/etc/gocfl/extensions/object"
+[add]
+message = "Initial commit"
+digest = "sha512"
+fixity = ["sha256", "md5"]
+deduplicate = false
+objectextensions = "/etc/gocfl/extensions/object"
 
-[S3]
+[add.user]
+name = "Jürgen Enge"
+address = "mailto:juergen@info-age.net"
+
+[s3]
 endpoint = "http://localhost:9000"
 region = "eu-central-1"
-accessKeyId = "minioadmin"
-accessKey = "minioadmin"
+accesskeyid = "minioadmin"
+accesskey = "minioadmin"
 ```
 
 ---

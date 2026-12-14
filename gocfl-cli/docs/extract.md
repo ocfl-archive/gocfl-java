@@ -44,45 +44,45 @@ Usage: gocfl extract [-hqV] [-c=<file>] [-i=<objectId>] [-p=<objectPath>]
 
 ### Command Options
 
-| Option | Alias | Default | TOML Key (`[Extract]`) | Description |
+| Option | Alias | Default | TOML Key (`[extract]`) | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| `-i, --object-id=<id>` | | *(none)* | `ObjectID` | Object ID of the OCFL object to extract. |
-| `-p, --object-path=<path>` | | *(none)* | `ObjectPath` | Relative path of the object inside the storage root. |
-| `--version=<version>` | | `"latest"` | `Version` | Version identifier to extract (e.g. `v1`, `v2`, `latest`). |
-| `--with-manifest` | | `false` | `WithManifest` | Generate manifest checksum file in target directory. |
-| `--area=<area>` | | `"content"` | `Area` | Content area to extract. |
-| `--default-object-extensions=<folder>` | | *(none)* | `DefaultObjectExtensions` | Folder with initial object extension configurations. |
+| `-i, --object-id=<id>` | | *(none)* | `objectid` | Object ID of the OCFL object to extract. |
+| `-p, --object-path=<path>` | | *(none)* | `objectpath` | Relative path of the object inside the storage root. |
+| `--version=<version>` | | `"latest"` | `version` | Version identifier to extract (e.g. `v1`, `v2`, `latest`). |
+| `--with-manifest` | | `false` | `manifest` | Generate manifest checksum file in target directory. |
+| `--area=<area>` | | `"content"` | `area` | Content area to extract. |
+| `--default-object-extensions=<folder>` | | *(none)* | `objectextensions` | Folder with initial object extension configurations. |
 | `-c, --config=<file>` | | *(standard)* | *(CLI flag)* | Path to custom `gocfl.toml` configuration file. |
 | `-q, --quiet` | | `false` | | Suppress informational console output. |
 | `-h, --help` | | | | Display help message and exit. |
 
 ### S3 & Cloud Storage Options
 
-| Option | Alias | TOML Key (`[S3]`) | Description |
+| Option | Alias | TOML Key (`[s3]`) | Description |
 | :--- | :--- | :--- | :--- |
 | `--s3-endpoint=<url>` | | `endpoint` | Custom S3 endpoint URL (e.g. `http://localhost:9000`). |
 | `--s3-region=<region>` | | `region` | AWS/S3 region identifier (e.g. `eu-central-1`). |
-| `--s3-access-key-id=<key>` | `--s3-key` | `accessKeyId` | S3 Access Key ID. |
-| `--s3-secret-access-key=<secret>` | `--s3-secret` | `accessKey` | S3 Secret Access Key. |
+| `--s3-access-key-id=<key>` | `--s3-key` | `accesskeyid` | S3 Access Key ID. |
+| `--s3-secret-access-key=<secret>` | `--s3-secret` | `accesskey` | S3 Secret Access Key. |
 
 ---
 
 ## TOML Configuration
 
-Default settings for `extract` can be configured under `[Extract]` in `gocfl.toml`:
+Default settings for `extract` can be configured under `[extract]` in `gocfl.toml`:
 
 ```toml
-[Extract]
-ObjectID = "urn:dataset:2026-001"
-Version = "latest"
-WithManifest = true
-Area = "content"
+[extract]
+objectid = "urn:dataset:2026-001"
+version = "latest"
+manifest = true
+area = "content"
 
-[S3]
+[s3]
 endpoint = "http://localhost:9000"
 region = "eu-central-1"
-accessKeyId = "minioadmin"
-accessKey = "minioadmin"
+accesskeyid = "minioadmin"
+accesskey = "minioadmin"
 ```
 
 ---
