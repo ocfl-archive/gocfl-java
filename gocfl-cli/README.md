@@ -26,6 +26,22 @@ Command line interface for `gocfl-java` built with [Picocli](https://picocli.inf
 ./mvnw clean package
 ```
 
+### Run with Run Scripts (PowerShell / Bash)
+
+```powershell
+# PowerShell (Windows / Cross-platform)
+.\gocfl-cli\run-cli.ps1 init /path/to/my-storage-root
+# or from inside gocfl-cli directory:
+.\run-cli.ps1 init /path/to/my-storage-root
+```
+
+```bash
+# Bash (Linux / macOS / WSL / Git Bash)
+./gocfl-cli/run-cli.sh init /path/to/my-storage-root
+# or from inside gocfl-cli directory:
+./run-cli.sh init /path/to/my-storage-root
+```
+
 ### Run with Maven Wrapper
 
 ```bash
