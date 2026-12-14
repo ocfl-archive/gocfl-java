@@ -10,6 +10,8 @@ Command line interface for `gocfl-java` built with [Picocli](https://picocli.inf
 
 - **Picocli 4.x Architecture:** Type-safe commands, subcommands, ANSI color output, and automatic `--help` and `--version` generation.
 - **TOML Configuration Parity:** Reads embedded `default.toml` and merges standard or custom `gocfl.toml` files with identical syntax to Go `gocfl`.
+- **Amazon S3 & S3-Compatible Cloud Storage:** Native support for AWS S3, MinIO, Ceph, and LocalStack via `aws-java-nio-spi-for-s3` (`s3://` and `s3x://` URIs).
+- **Hybrid Cross-Filesystem Workflows:** Transparently ingest local files directly into S3 storage roots without disk staging.
 - **Java 21+ & NIO.2 Native:** Integrates seamlessly with virtual threads and NIO.2 filesystem providers.
 - **Full OCFL Specification Support:** Compatible with OCFL 1.0 and 1.1 (with prepared experimental fragments for 2.0).
 
@@ -35,6 +37,47 @@ Command line interface for `gocfl-java` built with [Picocli](https://picocli.inf
 ```bash
 java -jar gocfl-cli/target/gocfl-cli-1.0.0-SNAPSHOT.jar init /path/to/my-storage-root
 ```
+
+---
+
+## Amazon S3 & Cloud Storage Configuration
+
+`gocfl-cli` seamlessly handles both local paths (`/path/to/repo`, `C:\ocfl\repo`) and S3 URIs (`s3://bucket/path`, `s3x://endpoint/bucket/path`).
+
+### Specifying S3 Credentials & Endpoints
+
+S3 credentials and custom endpoints (e.g. MinIO or LocalStack) can be provided in four ways:
+
+1. **In `gocfl.toml`:**
+   ```toml
+   [S3]
+   endpoint = "http://localhost:9000"       # optional custom endpoint (MinIO/LocalStack)
+   region = "eu-central-1"                  # AWS/S3 region
+   accessKeyId = "AKIAIOSFODNN7EXAMPLE"     # Access Key ID
+   accessKey = "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY" # Secret Access Key
+   ```
+
+2. **Via CLI Flags:**
+   ```bash
+   gocfl init s3://my-bucket/ocfl-root \
+     --s3-endpoint http://localhost:9000 \
+     --s3-region eu-central-1 \
+     --s3-access-key-id minioadmin \
+     --s3-secret-access-key minioadmin
+   ```
+
+3. **Standard AWS Environment Variables & Credential Chain:**
+   ```bash
+   export AWS_ACCESS_KEY_ID="your-access-key"
+   export AWS_SECRET_ACCESS_KEY="your-secret-key"
+   export AWS_REGION="eu-central-1"
+   # Or using ~/.aws/credentials and IAM instance profiles
+   ```
+
+4. **Inline S3x URIs:**
+   ```bash
+   gocfl init s3x://minioadmin:minioadmin@localhost:9000/my-bucket/ocfl-root
+   ```
 
 ---
 

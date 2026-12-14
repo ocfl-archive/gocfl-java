@@ -17,6 +17,8 @@ package org.gocfl.cli.cmd;
 
 import org.gocfl.cli.config.ConfigLoader;
 import org.gocfl.cli.config.GocflConfig;
+import org.gocfl.cli.config.S3Config;
+import org.gocfl.cli.fs.CliPathResolver;
 import org.gocfl.extensions.GocflExtensions;
 import org.gocfl.ocfl.Ocfl;
 import org.gocfl.ocfl.extension.Extension;
@@ -42,23 +44,25 @@ import java.util.concurrent.Callable;
 /**
  * Picocli command for initializing an empty OCFL storage root.
  *
+ * <p>Supports local file system directories as well as S3 storage URIs ({@code s3://bucket/path}).</p>
+ *
  * <p>Corresponds to the {@code gocfl init} command in the original Go CLI.</p>
  *
  * @author Juergen Enge
  */
 @Command(
         name = "init",
-        description = "Initializes an empty OCFL storage root structure",
+        description = "Initializes an empty OCFL storage root structure (local path or s3:// URI)",
         mixinStandardHelpOptions = true
 )
 public class InitCommand implements Callable<Integer> {
 
     @Parameters(
             index = "0",
-            description = "Path to the OCFL storage root directory",
+            description = "Path or S3 URI to the OCFL storage root directory (e.g. /data/ocfl or s3://my-bucket/root)",
             paramLabel = "<path>"
     )
-    private Path path;
+    private String path;
 
     @Option(
             names = {"--config", "-c"},
@@ -100,15 +104,58 @@ public class InitCommand implements Callable<Integer> {
     )
     private boolean quiet;
 
+    @Option(
+            names = {"--s3-endpoint"},
+            description = "S3 Endpoint URL override (e.g. http://localhost:9000 for MinIO/LocalStack)",
+            paramLabel = "<url>"
+    )
+    private String s3Endpoint;
+
+    @Option(
+            names = {"--s3-region"},
+            description = "AWS / S3 Region (e.g. us-east-1, eu-central-1)",
+            paramLabel = "<region>"
+    )
+    private String s3Region;
+
+    @Option(
+            names = {"--s3-access-key-id", "--s3-key"},
+            description = "AWS / S3 Access Key ID",
+            paramLabel = "<key>"
+    )
+    private String s3AccessKeyId;
+
+    @Option(
+            names = {"--s3-secret-access-key", "--s3-secret"},
+            description = "AWS / S3 Secret Access Key",
+            paramLabel = "<secret>"
+    )
+    private String s3SecretAccessKey;
+
     @Override
     public Integer call() {
-        if (path == null) {
+        if (path == null || path.isBlank()) {
             System.err.println("Error: Missing required parameter <path>");
             return 1;
         }
 
         // Load TOML configuration (embedded default + optional user config file)
         GocflConfig config = ConfigLoader.loadConfig(configFile);
+
+        // Resolve S3 configuration (CLI flags override TOML config)
+        S3Config s3Config = config.getS3() != null ? config.getS3() : new S3Config();
+        if (s3Endpoint != null && !s3Endpoint.isBlank()) {
+            s3Config.setEndpoint(s3Endpoint);
+        }
+        if (s3Region != null && !s3Region.isBlank()) {
+            s3Config.setRegion(s3Region);
+        }
+        if (s3AccessKeyId != null && !s3AccessKeyId.isBlank()) {
+            s3Config.setAccessKeyId(s3AccessKeyId);
+        }
+        if (s3SecretAccessKey != null && !s3SecretAccessKey.isBlank()) {
+            s3Config.setAccessKey(s3SecretAccessKey);
+        }
 
         // 1. Resolve OCFL Version (CLI flag overrides TOML config)
         String effectiveVersionStr = ocflVersion != null && !ocflVersion.isBlank()
@@ -149,10 +196,18 @@ public class InitCommand implements Callable<Integer> {
             effectiveStorageRootExtensions = ConfigLoader.resolvePath(config.getInit().getStorageRootExtensionFolder());
         }
 
+        Path resolvedPath;
+        try {
+            resolvedPath = CliPathResolver.resolvePath(path, s3Config);
+        } catch (Exception e) {
+            System.err.println("Error resolving storage root path '" + path + "': " + e.getMessage());
+            return 1;
+        }
+
         try {
             // 3. Create destination folder if not present
-            if (!Files.exists(path)) {
-                Files.createDirectories(path);
+            if (!Files.exists(resolvedPath)) {
+                Files.createDirectories(resolvedPath);
             }
 
             OcflLogger logger = OcflLogger.of(LoggerFactory.getLogger("org.gocfl.cli.init"), version);
@@ -165,15 +220,18 @@ public class InitCommand implements Callable<Integer> {
 
                 FactoryStorageRoot srFactory = OcflFactory.createStorageRootFactory(version, extFactory, logger);
                 storageRoot = srFactory.newStorageRoot();
-                storageRoot.withWritePath(path).withReadPath(path);
+                storageRoot.withWritePath(resolvedPath).withReadPath(resolvedPath);
                 storageRoot.getInitializer().init();
             } else {
-                storageRoot = Ocfl.initStorageRoot(path, version, digestAlgorithm, logger);
+                storageRoot = Ocfl.initStorageRoot(resolvedPath, version, digestAlgorithm, logger);
             }
 
             if (!quiet) {
+                String displayPath = CliPathResolver.isUri(path)
+                        ? resolvedPath.toString()
+                        : resolvedPath.toAbsolutePath().normalize().toString();
                 System.out.println("Initialized empty OCFL Storage Root:");
-                System.out.println("  Path:    " + path.toAbsolutePath().normalize());
+                System.out.println("  Path:    " + displayPath);
                 System.out.println("  Version: OCFL " + storageRoot.getVersion());
                 System.out.println("  Digest:  " + digestAlgorithm.getIdentifier());
             }
@@ -204,10 +262,18 @@ public class InitCommand implements Callable<Integer> {
     }
 
     public Path getPath() {
+        return path != null ? CliPathResolver.resolvePath(path) : null;
+    }
+
+    public String getRawPath() {
         return path;
     }
 
     public void setPath(Path path) {
+        this.path = path != null ? path.toString() : null;
+    }
+
+    public void setPath(String path) {
         this.path = path;
     }
 

@@ -17,6 +17,8 @@ package org.gocfl.cli.cmd;
 
 import org.gocfl.cli.config.ConfigLoader;
 import org.gocfl.cli.config.GocflConfig;
+import org.gocfl.cli.config.S3Config;
+import org.gocfl.cli.fs.CliPathResolver;
 import org.gocfl.extensions.GocflExtensions;
 import org.gocfl.ocfl.Ocfl;
 import org.gocfl.ocfl.extension.Extension;
@@ -43,8 +45,8 @@ import java.util.concurrent.Callable;
 /**
  * Picocli command for adding a new OCFL object to an existing storage root.
  *
- * <p>Opens an existing OCFL storage root and creates a new object with an initial
- * version (v1) containing the files from the specified source folder.</p>
+ * <p>Supports local file system paths and S3 storage URIs ({@code s3://bucket/path}) for both
+ * the storage root and the source directory, enabling hybrid cross-filesystem workflows.</p>
  *
  * <p>Corresponds to the {@code gocfl add} command in the original Go CLI.</p>
  *
@@ -52,24 +54,24 @@ import java.util.concurrent.Callable;
  */
 @Command(
         name = "add",
-        description = "Adds a new object to an existing OCFL storage root",
+        description = "Adds a new object to an existing OCFL storage root (local path or s3:// URI)",
         mixinStandardHelpOptions = true
 )
 public class AddCommand implements Callable<Integer> {
 
     @Parameters(
             index = "0",
-            description = "Path to the OCFL storage root directory",
+            description = "Path or S3 URI to the OCFL storage root directory (e.g. /data/ocfl or s3://my-bucket/root)",
             paramLabel = "<storage-root>"
     )
-    private Path storageRootPath;
+    private String storageRootPath;
 
     @Parameters(
             index = "1",
-            description = "Path to the source folder containing files to add",
+            description = "Path or S3 URI to the source folder containing files to add",
             paramLabel = "<source-path>"
     )
-    private Path sourcePath;
+    private String sourcePath;
 
     @Option(
             names = {"--config", "-c"},
@@ -147,27 +149,86 @@ public class AddCommand implements Callable<Integer> {
     )
     private boolean quiet;
 
+    @Option(
+            names = {"--s3-endpoint"},
+            description = "S3 Endpoint URL override (e.g. http://localhost:9000 for MinIO/LocalStack)",
+            paramLabel = "<url>"
+    )
+    private String s3Endpoint;
+
+    @Option(
+            names = {"--s3-region"},
+            description = "AWS / S3 Region (e.g. us-east-1, eu-central-1)",
+            paramLabel = "<region>"
+    )
+    private String s3Region;
+
+    @Option(
+            names = {"--s3-access-key-id", "--s3-key"},
+            description = "AWS / S3 Access Key ID",
+            paramLabel = "<key>"
+    )
+    private String s3AccessKeyId;
+
+    @Option(
+            names = {"--s3-secret-access-key", "--s3-secret"},
+            description = "AWS / S3 Secret Access Key",
+            paramLabel = "<secret>"
+    )
+    private String s3SecretAccessKey;
+
     @Override
     public Integer call() {
-        if (storageRootPath == null) {
+        if (storageRootPath == null || storageRootPath.isBlank()) {
             System.err.println("Error: Missing required parameter <storage-root>");
             return 1;
         }
-        if (sourcePath == null) {
+        if (sourcePath == null || sourcePath.isBlank()) {
             System.err.println("Error: Missing required parameter <source-path>");
-            return 1;
-        }
-        if (!Files.exists(storageRootPath)) {
-            System.err.println("Error: Storage root directory does not exist: " + storageRootPath);
-            return 1;
-        }
-        if (!Files.exists(sourcePath)) {
-            System.err.println("Error: Source path does not exist: " + sourcePath);
             return 1;
         }
 
         // Load TOML configuration
         GocflConfig config = ConfigLoader.loadConfig(configFile);
+
+        // Resolve S3 configuration (CLI flags override TOML config)
+        S3Config s3Config = config.getS3() != null ? config.getS3() : new S3Config();
+        if (s3Endpoint != null && !s3Endpoint.isBlank()) {
+            s3Config.setEndpoint(s3Endpoint);
+        }
+        if (s3Region != null && !s3Region.isBlank()) {
+            s3Config.setRegion(s3Region);
+        }
+        if (s3AccessKeyId != null && !s3AccessKeyId.isBlank()) {
+            s3Config.setAccessKeyId(s3AccessKeyId);
+        }
+        if (s3SecretAccessKey != null && !s3SecretAccessKey.isBlank()) {
+            s3Config.setAccessKey(s3SecretAccessKey);
+        }
+
+        Path resolvedStorageRoot;
+        Path resolvedSource;
+        try {
+            resolvedStorageRoot = CliPathResolver.resolvePath(storageRootPath, s3Config);
+        } catch (Exception e) {
+            System.err.println("Error resolving storage root path '" + storageRootPath + "': " + e.getMessage());
+            return 1;
+        }
+        try {
+            resolvedSource = CliPathResolver.resolvePath(sourcePath, s3Config);
+        } catch (Exception e) {
+            System.err.println("Error resolving source path '" + sourcePath + "': " + e.getMessage());
+            return 1;
+        }
+
+        if (!Files.exists(resolvedStorageRoot)) {
+            System.err.println("Error: Storage root directory does not exist: " + storageRootPath);
+            return 1;
+        }
+        if (!Files.exists(resolvedSource)) {
+            System.err.println("Error: Source path does not exist: " + sourcePath);
+            return 1;
+        }
 
         // Resolve user metadata and message (CLI overrides TOML config)
         String effectiveMessage = message != null && !message.isBlank()
@@ -206,7 +267,10 @@ public class AddCommand implements Callable<Integer> {
         OcflLogger logger = quiet ? OcflLogger.nop() : OcflLogger.of(LoggerFactory.getLogger(AddCommand.class));
 
         if (!quiet) {
-            System.out.println("Opening storage root at: " + storageRootPath.toAbsolutePath());
+            String displayRoot = CliPathResolver.isUri(storageRootPath)
+                    ? resolvedStorageRoot.toString()
+                    : resolvedStorageRoot.toAbsolutePath().normalize().toString();
+            System.out.println("Opening storage root at: " + displayRoot);
         }
 
         // 1. Setup Extension Factory
@@ -238,7 +302,7 @@ public class AddCommand implements Callable<Integer> {
         // 2. Load storage root
         StorageRoot storageRoot;
         try {
-            storageRoot = Ocfl.loadStorageRoot(storageRootPath, factory, logger);
+            storageRoot = Ocfl.loadStorageRoot(resolvedStorageRoot, factory, logger);
         } catch (Exception e) {
             System.err.println("Error opening storage root at '" + storageRootPath + "': " + e.getMessage());
             return 1;
@@ -263,7 +327,7 @@ public class AddCommand implements Callable<Integer> {
             System.err.println("Error resolving folder path for object '" + objectId + "': " + e.getMessage());
             return 1;
         }
-        Path objFullPath = storageRootPath.resolve(relFolder);
+        Path objFullPath = resolvedStorageRoot.resolve(relFolder);
 
         // 5. Parse Digest & Fixity algorithms
         DigestAlgorithm primaryDigest;
@@ -330,11 +394,11 @@ public class AddCommand implements Callable<Integer> {
             if (!fixityAlgs.isEmpty()) {
                 writer.withFixity(fixityAlgs);
             }
-            if (Files.isDirectory(sourcePath)) {
-                writer.addFolder(ExtensionFileSystem.of(sourcePath), effectiveDeduplicate, "");
+            if (Files.isDirectory(resolvedSource)) {
+                writer.addFolder(ExtensionFileSystem.of(resolvedSource), effectiveDeduplicate, "");
             } else {
-                Path parent = sourcePath.getParent() != null ? sourcePath.getParent() : Path.of(".");
-                writer.addFile(ExtensionFileSystem.of(parent), sourcePath.getFileName().toString(), effectiveDeduplicate, "", false, false);
+                Path parent = resolvedSource.getParent() != null ? resolvedSource.getParent() : Path.of(".");
+                writer.addFile(ExtensionFileSystem.of(parent), resolvedSource.getFileName().toString(), effectiveDeduplicate, "", false, false);
             }
         } catch (Exception e) {
             System.err.println("Error adding files to object '" + objectId + "': " + e.getMessage());
@@ -345,5 +409,117 @@ public class AddCommand implements Callable<Integer> {
             System.out.println("Successfully added object '" + objectId + "' (version v1) to storage root.");
         }
         return 0;
+    }
+
+    public Path getStorageRootPath() {
+        return storageRootPath != null ? CliPathResolver.resolvePath(storageRootPath) : null;
+    }
+
+    public String getRawStorageRootPath() {
+        return storageRootPath;
+    }
+
+    public void setStorageRootPath(Path storageRootPath) {
+        this.storageRootPath = storageRootPath != null ? storageRootPath.toString() : null;
+    }
+
+    public void setStorageRootPath(String storageRootPath) {
+        this.storageRootPath = storageRootPath;
+    }
+
+    public Path getSourcePath() {
+        return sourcePath != null ? CliPathResolver.resolvePath(sourcePath) : null;
+    }
+
+    public String getRawSourcePath() {
+        return sourcePath;
+    }
+
+    public void setSourcePath(Path sourcePath) {
+        this.sourcePath = sourcePath != null ? sourcePath.toString() : null;
+    }
+
+    public void setSourcePath(String sourcePath) {
+        this.sourcePath = sourcePath;
+    }
+
+    public String getObjectId() {
+        return objectId;
+    }
+
+    public void setObjectId(String objectId) {
+        this.objectId = objectId;
+    }
+
+    public String getMessage() {
+        return message;
+    }
+
+    public void setMessage(String message) {
+        this.message = message;
+    }
+
+    public String getUserName() {
+        return userName;
+    }
+
+    public void setUserName(String userName) {
+        this.userName = userName;
+    }
+
+    public String getUserAddress() {
+        return userAddress;
+    }
+
+    public void setUserAddress(String userAddress) {
+        this.userAddress = userAddress;
+    }
+
+    public String getFixity() {
+        return fixity;
+    }
+
+    public void setFixity(String fixity) {
+        this.fixity = fixity;
+    }
+
+    public String getDigest() {
+        return digest;
+    }
+
+    public void setDigest(String digest) {
+        this.digest = digest;
+    }
+
+    public Boolean getDeduplicate() {
+        return deduplicate;
+    }
+
+    public void setDeduplicate(Boolean deduplicate) {
+        this.deduplicate = deduplicate;
+    }
+
+    public Path getDefaultObjectExtensions() {
+        return defaultObjectExtensions;
+    }
+
+    public void setDefaultObjectExtensions(Path defaultObjectExtensions) {
+        this.defaultObjectExtensions = defaultObjectExtensions;
+    }
+
+    public boolean isNoCompress() {
+        return noCompress;
+    }
+
+    public void setNoCompress(boolean noCompress) {
+        this.noCompress = noCompress;
+    }
+
+    public boolean isQuiet() {
+        return quiet;
+    }
+
+    public void setQuiet(boolean quiet) {
+        this.quiet = quiet;
     }
 }

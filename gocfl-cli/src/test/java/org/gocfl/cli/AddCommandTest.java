@@ -301,7 +301,34 @@ public class AddCommandTest {
 
         int exitCode = cmd.execute("add", "--help");
         assertThat(exitCode).isEqualTo(0);
-        assertThat(out.toString()).contains("Usage: gocfl add", "--object-id", "--message", "--user-name", "--fixity");
+        assertThat(out.toString()).contains("Usage: gocfl add", "--object-id", "--message", "--user-name", "--fixity", "--s3-endpoint", "--s3-region");
+    }
+
+    @Test
+    @DisplayName("Should accept S3 CLI options when adding an object")
+    public void testAddWithS3Options(@TempDir Path tempDir) throws Exception {
+        Path rootPath = tempDir.resolve("repo-s3-add");
+        Path srcPath = tempDir.resolve("src-s3-add");
+
+        GocflCli.execute("init", rootPath.toString());
+        Files.createDirectories(srcPath);
+        Files.writeString(srcPath.resolve("s3-test.txt"), "S3 hybrid content");
+
+        String objectId = "obj-s3-flags";
+        int exitCode = GocflCli.execute(
+                "add",
+                rootPath.toString(),
+                srcPath.toString(),
+                "-i", objectId,
+                "--s3-endpoint", "http://localhost:9000",
+                "--s3-region", "us-east-1",
+                "--s3-access-key-id", "minioadmin",
+                "--s3-secret-access-key", "minioadmin"
+        );
+
+        assertThat(exitCode).isEqualTo(0);
+        StorageRoot storageRoot = Ocfl.loadStorageRoot(rootPath);
+        assertThat(storageRoot.objectExists(objectId)).isTrue();
     }
 
     @Test

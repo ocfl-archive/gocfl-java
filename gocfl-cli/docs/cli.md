@@ -95,6 +95,92 @@ Echo = true
 
 ---
 
+## Amazon S3 & Cloud Storage Integration
+
+`gocfl-cli` natively supports Amazon S3 and S3-compatible cloud object storage (such as MinIO, Ceph, and LocalStack) alongside local storage using Java NIO.2 Service Provider Interface (SPI) via `software.amazon.nio.s3:aws-java-nio-spi-for-s3`.
+
+```mermaid
+graph LR
+    User["CLI-Benutzer"] -->|s3://bucket/root oder /local/dir| Cli["gocfl-cli (InitCommand, AddCommand)"]
+    Cli -->|Pfad-String & S3Config| Resolver["CliPathResolver"]
+    Resolver -->|lokaler Pfad / Windows Laufwerk| DefaultFS["Java Default FileSystemProvider"]
+    Resolver -->|s3:// oder s3x:// URI| S3SPI["AWS S3 NIO SPI Provider"]
+    DefaultFS -->|java.nio.file.Path| EFS["ExtensionFileSystem"]
+    S3SPI -->|java.nio.file.Path| EFS
+    EFS -->|NIO Streams & Channels| Core["gocfl-core (Ocfl, StorageRoot, OcflObject)"]
+```
+
+### Supported Path Schemes
+
+`CliPathResolver` transparently detects and resolves all path types:
+
+- **Local File System Paths:** Regular directory paths on Unix/Linux/macOS (`/var/data/ocfl-repo`, `./repo`) and Windows (`C:\ocfl\repo`, `D:/data/repo`). Windows drive letters (`C:`, `D:`) are correctly identified as local paths without scheme.
+- **File URIs:** `file:///var/data/ocfl-repo`, `file:/C:/ocfl/repo`.
+- **AWS S3 URIs:** `s3://bucket-name/storage-root`.
+- **Custom S3 / S3x URIs:** `s3x://endpoint/bucket/path` or `s3x://[accessKeyId:secretAccessKey@]endpoint/bucket/path`.
+
+---
+
+### S3 Credentials & Configuration Options
+
+S3 endpoints, authentication keys, and region parameters can be provided via four flexible mechanisms:
+
+#### 1. Configuration File (`gocfl.toml`)
+
+In `gocfl.toml` (in `~/gocfl/gocfl.toml`, current directory, or via `--config`):
+
+```toml
+[S3]
+endpoint = "http://localhost:9000"       # Custom S3 endpoint (e.g. MinIO, LocalStack)
+region = "eu-central-1"                  # S3 Region
+accessKeyId = "AKIAIOSFODNN7EXAMPLE"     # Access Key ID (aliases: accesskeyid, S3AccessKeyID)
+accessKey = "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY" # Secret Access Key (aliases: secretaccesskey, S3SecretAccessKey)
+```
+
+#### 2. CLI Options
+
+All commands accepting paths (`init`, `add`) support direct S3 flags:
+
+| Option | Alias | Description | Example |
+| :--- | :--- | :--- | :--- |
+| `--s3-endpoint` | | Custom endpoint URL for MinIO/LocalStack | `--s3-endpoint http://localhost:9000` |
+| `--s3-region` | | AWS / S3 region identifier | `--s3-region eu-central-1` |
+| `--s3-access-key-id` | `--s3-key` | AWS Access Key ID | `--s3-access-key-id AKIAIOSFODNN7EXAMPLE` |
+| `--s3-secret-access-key` | `--s3-secret` | AWS Secret Access Key | `--s3-secret-access-key secret123` |
+
+#### 3. Standard AWS Credential Chain
+
+If no explicit keys are provided in `gocfl.toml` or CLI options, the standard AWS SDK credential provider chain is used:
+- Environment variables: `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_REGION`
+- AWS credentials file: `~/.aws/credentials` and `~/.aws/config`
+- IAM instance profile / container credentials (in EC2, ECS, or EKS)
+
+#### 4. Inline S3x URIs
+
+Credentials and endpoints can also be supplied directly inside the URI:
+
+```bash
+gocfl init s3x://minioadmin:minioadmin@localhost:9000/my-bucket/ocfl-root
+```
+
+---
+
+### Hybrid Cross-Filesystem Workflows
+
+Because `gocfl-core` operates exclusively on NIO.2 `ExtensionFileSystem` and `java.nio.file.Path`, commands can seamlessly combine local and cloud filesystems:
+
+```bash
+# 1. Initialize an OCFL storage root directly in an S3 bucket
+gocfl init s3://my-ocfl-bucket/repository --s3-region eu-central-1
+
+# 2. Ingest local files directly into the S3 storage root (streaming, no intermediate disk cache)
+gocfl add s3://my-ocfl-bucket/repository /data/dataset-2026 -i "urn:dataset:2026-01" \
+  -m "Initial ingest of 2026 research dataset" \
+  -u "Researcher Name" -a "mailto:researcher@unibas.ch"
+```
+
+---
+
 ## Available Commands
 
 ### 1. `init` — Initialize Storage Root
@@ -105,14 +191,18 @@ Initializes an empty OCFL storage root at the target path, writing the standard 
 
 ```text
 Usage: gocfl init [-hqV] [-d=<digest>] [--no-compress] [-v=<ocflVersion>]
-                  [--default-storageroot-extensions=<folder>] <path>
+                  [--default-storageroot-extensions=<folder>]
+                  [--s3-endpoint=<url>] [--s3-region=<region>]
+                  [--s3-access-key-id=<key>] [--s3-secret-access-key=<secret>]
+                  <path>
 
-Initializes an empty OCFL storage root structure
+Initializes an empty OCFL storage root structure (local path or s3:// URI)
 
 Parameters:
-      <path>                 Path to the OCFL storage root directory
+      <path>                 Path or S3 URI to the OCFL storage root directory
 
 Options:
+  -c, --config=<file>        Path to TOML configuration file
   -d, --digest=<digest>      Digest algorithm for OCFL checksums (sha512, sha256,
                                blake2b-512; default: sha512)
       --default-storageroot-extensions=<folder>
@@ -122,6 +212,12 @@ Options:
       --no-compress          Do not compress data in zip file (when creating
                                archive storage roots)
   -q, --quiet                Suppress informative console output
+      --s3-access-key-id, --s3-key=<key>
+                             AWS / S3 Access Key ID
+      --s3-endpoint=<url>    S3 Endpoint URL override (e.g. http://localhost:9000)
+      --s3-region=<region>   AWS / S3 Region (e.g. us-east-1, eu-central-1)
+      --s3-secret-access-key, --s3-secret=<secret>
+                             AWS / S3 Secret Access Key
   -v, --ocfl-version=<ocflVersion>
                              OCFL specification version for new storage root (1.0,
                                1.1; 2.0 draft/prepared; default: 1.1)
@@ -139,17 +235,21 @@ Opens an existing OCFL storage root and creates a new object with an initial ver
 ```text
 Usage: gocfl add [-hqV] [--deduplicate] [-d=<digest>] [-f=<algorithms>]
                  -i=<id> -m=<message> [--no-compress] -u=<name> -a=<address>
-                 [--default-object-extensions=<folder>] <storage-root> <source-path>
+                 [--default-object-extensions=<folder>]
+                 [--s3-endpoint=<url>] [--s3-region=<region>]
+                 [--s3-access-key-id=<key>] [--s3-secret-access-key=<secret>]
+                 <storage-root> <source-path>
 
-Adds a new object to an existing OCFL storage root
+Adds a new object to an existing OCFL storage root (local path or s3:// URI)
 
 Parameters:
-      <storage-root>         Path to the OCFL storage root directory
-      <source-path>          Path to the source folder containing files to add
+      <storage-root>         Path or S3 URI to the OCFL storage root directory
+      <source-path>          Path or S3 URI to the source folder containing files to add
 
 Options:
   -a, --user-address=<address>
                              User address (email or URI) for the new object version
+  -c, --config=<file>        Path to TOML configuration file
   -d, --digest=<digest>      Digest algorithm for OCFL checksums (sha512, sha256,
                                blake2b-512; default: sha512)
       --deduplicate          Check and deduplicate files with identical checksums
@@ -163,6 +263,12 @@ Options:
   -m, --message=<message>    Commit message for the new object version
       --no-compress          Do not compress data in zip file
   -q, --quiet                Suppress informative console output
+      --s3-access-key-id, --s3-key=<key>
+                             AWS / S3 Access Key ID
+      --s3-endpoint=<url>    S3 Endpoint URL override (e.g. http://localhost:9000)
+      --s3-region=<region>   AWS / S3 Region (e.g. us-east-1, eu-central-1)
+      --s3-secret-access-key, --s3-secret=<secret>
+                             AWS / S3 Secret Access Key
   -u, --user-name=<name>     User name for the new object version
   -V, --version              Print version information and exit.
 ```

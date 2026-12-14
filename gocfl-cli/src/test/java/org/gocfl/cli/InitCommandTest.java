@@ -124,7 +124,27 @@ public class InitCommandTest {
 
         int exitCode = cmd.execute("init", "--help");
         assertThat(exitCode).isEqualTo(0);
-        assertThat(out.toString()).contains("Usage: gocfl init", "--ocfl-version", "--digest");
+        assertThat(out.toString()).contains("Usage: gocfl init", "--ocfl-version", "--digest", "--s3-endpoint", "--s3-region");
+    }
+
+    @Test
+    @DisplayName("Should accept S3 options during init")
+    public void testInitWithS3Options(@TempDir Path tempDir) {
+        Path rootPath = tempDir.resolve("repo-s3-flags");
+
+        int exitCode = GocflCli.execute(
+                "init",
+                rootPath.toString(),
+                "--s3-endpoint", "http://localhost:9000",
+                "--s3-region", "us-east-1",
+                "--s3-access-key-id", "minioadmin",
+                "--s3-secret-access-key", "minioadmin"
+        );
+
+        assertThat(exitCode).isEqualTo(0);
+        assertThat(Files.exists(rootPath.resolve("0=ocfl_1.1"))).isTrue();
+        assertThat(System.getProperty("aws.endpointUrl.s3")).isEqualTo("http://localhost:9000");
+        assertThat(System.getProperty("aws.region")).isEqualTo("us-east-1");
     }
 
     @Test

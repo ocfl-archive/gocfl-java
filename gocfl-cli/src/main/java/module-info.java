@@ -26,7 +26,10 @@ open module org.gocfl.cli {
     requires com.fasterxml.jackson.databind;
     requires com.fasterxml.jackson.dataformat.toml;
 
+    uses java.nio.file.spi.FileSystemProvider;
+
     exports org.gocfl.cli;
     exports org.gocfl.cli.cmd;
     exports org.gocfl.cli.config;
+    exports org.gocfl.cli.fs;
 }

@@ -58,6 +58,7 @@
         <junit.version>5.11.4</junit.version>
         <assertj.version>3.27.7</assertj.version>
         <jimfs.version>1.3.0</jimfs.version>
+        <aws-nio-spi.version>2.5.0</aws-nio-spi.version>
         <picocli.version>4.7.6</picocli.version>
         <h2.version>2.3.232</h2.version>
     </properties>
@@ -105,6 +106,13 @@
                 <groupId>com.google.jimfs</groupId>
                 <artifactId>jimfs</artifactId>
                 <version>${jimfs.version}</version>
+            </dependency>
+
+            <!-- AWS S3 NIO.2 SPI FileSystem -->
+            <dependency>
+                <groupId>software.amazon.nio.s3</groupId>
+                <artifactId>aws-java-nio-spi-for-s3</artifactId>
+                <version>${aws-nio-spi.version}</version>
             </dependency>
 
             <!-- JSON & TOML -->

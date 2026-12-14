@@ -36,6 +36,12 @@
             <artifactId>picocli</artifactId>
         </dependency>
 
+        <!-- AWS S3 NIO SPI -->
+        <dependency>
+            <groupId>software.amazon.nio.s3</groupId>
+            <artifactId>aws-java-nio-spi-for-s3</artifactId>
+        </dependency>
+
         <!-- TOML & JSON Configuration -->
         <dependency>
             <groupId>com.fasterxml.jackson.dataformat</groupId>
