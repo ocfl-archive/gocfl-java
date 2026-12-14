@@ -21,6 +21,27 @@ MODULE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$MODULE_DIR/.." && pwd)"
 TARGET_DIR="$MODULE_DIR/target"
 
+# Normalize JAVA_HOME if set as Windows path in Cygwin/MSYS/WSL
+if [ -n "$JAVA_HOME" ] && [ ! -d "$JAVA_HOME" ]; then
+    if command -v cygpath >/dev/null 2>&1; then
+        export JAVA_HOME="$(cygpath -u "$JAVA_HOME")"
+    elif command -v wslpath >/dev/null 2>&1; then
+        export JAVA_HOME="$(wslpath -u "$JAVA_HOME" 2>/dev/null || echo "$JAVA_HOME")"
+    fi
+fi
+
+# Always recompile gocfl-cli
+echo "Building gocfl-cli..."
+MVNW="$REPO_ROOT/mvnw"
+if [ ! -x "$MVNW" ]; then
+    if [ -f "$MVNW" ]; then
+        chmod +x "$MVNW" 2>/dev/null || true
+    else
+        MVNW="mvn"
+    fi
+fi
+(cd "$REPO_ROOT" && "$MVNW" package -am -pl :gocfl-cli -DskipTests -Dmaven.javadoc.skip=true)
+
 # Find executable shaded JAR (exclude -sources and -javadoc jars)
 find_jar() {
     if [ -d "$TARGET_DIR" ]; then
@@ -35,24 +56,9 @@ find_jar() {
 }
 
 JAR_PATH="$(find_jar || true)"
-
-# Build if JAR does not exist or rebuild requested
-if [ -z "$JAR_PATH" ] || [ ! -f "$JAR_PATH" ] || [ "${GOCFL_REBUILD}" = "1" ]; then
-    echo "Building gocfl-cli..."
-    MVNW="$REPO_ROOT/mvnw"
-    if [ ! -x "$MVNW" ]; then
-        if [ -f "$MVNW" ]; then
-            chmod +x "$MVNW" 2>/dev/null || true
-        else
-            MVNW="mvn"
-        fi
-    fi
-    "$MVNW" -f "$REPO_ROOT/pom.xml" package -pl gocfl-cli -DskipTests
-    JAR_PATH="$(find_jar || true)"
-    if [ -z "$JAR_PATH" ] || [ ! -f "$JAR_PATH" ]; then
-        echo "Error: Could not find built gocfl-cli JAR in $TARGET_DIR" >&2
-        exit 1
-    fi
+if [ -z "$JAR_PATH" ] || [ ! -f "$JAR_PATH" ]; then
+    echo "Error: Could not find built gocfl-cli JAR in $TARGET_DIR" >&2
+    exit 1
 fi
 
 # Determine java binary

@@ -2,7 +2,7 @@
 .SYNOPSIS
     Runs the gocfl-cli application.
 .DESCRIPTION
-    Executes the gocfl-cli shaded JAR or builds it if not yet present.
+    Compiles and executes the gocfl-cli shaded JAR.
     All arguments are passed directly to the gocfl command-line interface.
 .EXAMPLE
     .\run-cli.ps1 --help
@@ -34,29 +34,31 @@ $ModuleRoot = (Resolve-Path $PSScriptRoot).Path
 $RepoRoot = (Resolve-Path "$PSScriptRoot\..").Path
 $TargetDir = Join-Path $ModuleRoot "target"
 
+# Always recompile gocfl-cli
+Write-Host "Building gocfl-cli..." -ForegroundColor Cyan
+$mvnw = Join-Path $RepoRoot "mvnw.cmd"
+if (-not (Test-Path $mvnw)) {
+    $mvnw = "mvn"
+}
+Push-Location $RepoRoot
+try {
+    & $mvnw package -am -pl :gocfl-cli -DskipTests "-Dmaven.javadoc.skip=true"
+    $buildExitCode = $LASTEXITCODE
+} finally {
+    Pop-Location
+}
+if ($buildExitCode -ne 0) {
+    Write-Error "Failed to build gocfl-cli."
+    exit $buildExitCode
+}
+
 # Locate the executable shaded JAR (exclude -sources and -javadoc jars)
 $JarFiles = @(Get-ChildItem -Path $TargetDir -Filter "gocfl-cli-*.jar" -ErrorAction SilentlyContinue | Where-Object {
     $_.Name -notmatch '-(sources|javadoc)\.jar$'
 })
-
-if (-not $JarFiles -or $JarFiles.Count -eq 0 -or $env:GOCFL_REBUILD -eq "1") {
-    Write-Host "Building gocfl-cli..." -ForegroundColor Cyan
-    $mvnw = Join-Path $RepoRoot "mvnw.cmd"
-    if (-not (Test-Path $mvnw)) {
-        $mvnw = "mvn"
-    }
-    & $mvnw -f (Join-Path $RepoRoot "pom.xml") package -pl gocfl-cli -DskipTests
-    if ($LASTEXITCODE -ne 0) {
-        Write-Error "Failed to build gocfl-cli."
-        exit $LASTEXITCODE
-    }
-    $JarFiles = @(Get-ChildItem -Path $TargetDir -Filter "gocfl-cli-*.jar" -ErrorAction SilentlyContinue | Where-Object {
-        $_.Name -notmatch '-(sources|javadoc)\.jar$'
-    })
-    if (-not $JarFiles -or $JarFiles.Count -eq 0) {
-        Write-Error "Could not find built gocfl-cli JAR in $TargetDir"
-        exit 1
-    }
+if (-not $JarFiles -or $JarFiles.Count -eq 0) {
+    Write-Error "Could not find built gocfl-cli JAR in $TargetDir"
+    exit 1
 }
 
 $JarPath = $JarFiles[0].FullName
