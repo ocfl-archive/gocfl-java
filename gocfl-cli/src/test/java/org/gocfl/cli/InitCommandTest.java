@@ -116,7 +116,7 @@ public class InitCommandTest {
     }
 
     @Test
-    @DisplayName("Should display init command help output")
+    @DisplayName("Should display init command help output without version option")
     public void testInitHelpOutput() {
         StringWriter out = new StringWriter();
         CommandLine cmd = GocflCli.createCommandLine();
@@ -124,7 +124,21 @@ public class InitCommandTest {
 
         int exitCode = cmd.execute("init", "--help");
         assertThat(exitCode).isEqualTo(0);
-        assertThat(out.toString()).contains("Usage: gocfl init", "--ocfl-version", "--digest", "--s3-endpoint", "--s3-region");
+        String helpOutput = out.toString();
+        assertThat(helpOutput).contains("Usage: gocfl init", "--ocfl-version", "--digest", "--s3-endpoint", "--s3-region");
+        assertThat(helpOutput).doesNotContain("-V", "--version");
+    }
+
+    @Test
+    @DisplayName("Should reject --version on subcommand")
+    public void testInitVersionNotSupported() {
+        StringWriter err = new StringWriter();
+        CommandLine cmd = GocflCli.createCommandLine();
+        cmd.setErr(new PrintWriter(err));
+
+        int exitCode = cmd.execute("init", "some/path", "--version");
+        assertThat(exitCode).isNotEqualTo(0);
+        assertThat(err.toString()).contains("Unknown option: '--version'");
     }
 
     @Test

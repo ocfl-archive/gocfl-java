@@ -37,10 +37,16 @@ import java.util.concurrent.Callable;
  */
 @Command(
         name = "initconfig",
-        description = "Initializes GOCFL user configuration and extracts extension templates",
-        mixinStandardHelpOptions = true
+        description = "Initializes GOCFL user configuration and extracts extension templates"
 )
 public class InitConfigCommand implements Callable<Integer> {
+
+    @Option(
+            names = {"--help", "-h"},
+            usageHelp = true,
+            description = "Show this help message and exit."
+    )
+    private boolean helpRequested;
 
     @Parameters(
             index = "0",

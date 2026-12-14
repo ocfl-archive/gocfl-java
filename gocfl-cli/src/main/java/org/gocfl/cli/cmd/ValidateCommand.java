@@ -55,10 +55,16 @@ import java.util.concurrent.Callable;
 @Command(
         name = "validate",
         aliases = {"check"},
-        description = "Validates an OCFL storage root or a specific OCFL object",
-        mixinStandardHelpOptions = true
+        description = "Validates an OCFL storage root or a specific OCFL object"
 )
 public class ValidateCommand implements Callable<Integer> {
+
+    @Option(
+            names = {"--help", "-h"},
+            usageHelp = true,
+            description = "Show this help message and exit."
+    )
+    private boolean helpRequested;
 
     @Parameters(
             index = "0",

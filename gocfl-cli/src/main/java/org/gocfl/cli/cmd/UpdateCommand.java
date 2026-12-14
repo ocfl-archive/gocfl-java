@@ -57,10 +57,16 @@ import java.util.concurrent.Callable;
  */
 @Command(
         name = "update",
-        description = "Updates an existing object in an OCFL storage root with a new version",
-        mixinStandardHelpOptions = true
+        description = "Updates an existing object in an OCFL storage root with a new version"
 )
 public class UpdateCommand implements Callable<Integer> {
+
+    @Option(
+            names = {"--help", "-h"},
+            usageHelp = true,
+            description = "Show this help message and exit."
+    )
+    private boolean helpRequested;
 
     @Parameters(
             index = "0",

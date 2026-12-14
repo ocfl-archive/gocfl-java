@@ -52,10 +52,16 @@ import java.util.concurrent.Callable;
  */
 @Command(
         name = "init",
-        description = "Initializes an empty OCFL storage root structure (local path or s3:// URI)",
-        mixinStandardHelpOptions = true
+        description = "Initializes an empty OCFL storage root structure (local path or s3:// URI)"
 )
 public class InitCommand implements Callable<Integer> {
+
+    @Option(
+            names = {"--help", "-h"},
+            usageHelp = true,
+            description = "Show this help message and exit."
+    )
+    private boolean helpRequested;
 
     @Parameters(
             index = "0",

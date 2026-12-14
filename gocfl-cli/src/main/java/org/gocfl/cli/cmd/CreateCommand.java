@@ -61,10 +61,16 @@ import java.util.concurrent.Callable;
  */
 @Command(
         name = "create",
-        description = "Creates a new OCFL storage root and ingests an initial object (combines init and add)",
-        mixinStandardHelpOptions = true
+        description = "Creates a new OCFL storage root and ingests an initial object (combines init and add)"
 )
 public class CreateCommand implements Callable<Integer> {
+
+    @Option(
+            names = {"--help", "-h"},
+            usageHelp = true,
+            description = "Show this help message and exit."
+    )
+    private boolean helpRequested;
 
     @Parameters(
             index = "0",

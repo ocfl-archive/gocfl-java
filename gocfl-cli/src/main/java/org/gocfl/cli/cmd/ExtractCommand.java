@@ -55,10 +55,16 @@ import java.util.concurrent.Callable;
  */
 @Command(
         name = "extract",
-        description = "Extracts an OCFL object version to a target directory",
-        mixinStandardHelpOptions = true
+        description = "Extracts an OCFL object version to a target directory"
 )
 public class ExtractCommand implements Callable<Integer> {
+
+    @Option(
+            names = {"--help", "-h"},
+            usageHelp = true,
+            description = "Show this help message and exit."
+    )
+    private boolean helpRequested;
 
     @Parameters(
             index = "0",
