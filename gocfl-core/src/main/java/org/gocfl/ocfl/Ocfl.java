@@ -30,6 +30,7 @@ import org.gocfl.ocfl.object.Initializer;
 import org.gocfl.ocfl.object.Loader;
 import org.gocfl.ocfl.object.OcflObject;
 import org.gocfl.ocfl.object.Validator;
+import org.gocfl.ocfl.repository.OcflRepository;
 import org.gocfl.ocfl.storageroot.StorageRoot;
 import org.gocfl.ocfl.validation.ErrorCode;
 import org.gocfl.ocfl.validation.ValidationStatus;
@@ -1178,5 +1179,62 @@ public final class Ocfl {
      */
     public static FactoryStorageRoot createStorageRootFactory(OcflVersion version) {
         return OcflFactory.createStorageRootFactory(version);
+    }
+
+    // =========================================================================
+    // OcflRepository Helpers (High-Level Developer Experience)
+    // =========================================================================
+
+    /**
+     * Creates a high-level {@link OcflRepository} wrapping an existing {@link StorageRoot}.
+     *
+     * @param storageRoot storage root instance
+     * @return repository instance
+     */
+    public static OcflRepository repository(StorageRoot storageRoot) {
+        return OcflRepository.of(storageRoot);
+    }
+
+    /**
+     * Loads a high-level {@link OcflRepository} from the given local storage root path.
+     *
+     * @param storageRootPath path to the storage root directory
+     * @return repository instance
+     * @throws IOException if loading fails
+     */
+    public static OcflRepository repository(Path storageRootPath) throws IOException {
+        return OcflRepository.of(storageRootPath);
+    }
+
+    /**
+     * Initializes a new OCFL storage root and returns a high-level {@link OcflRepository} for it.
+     *
+     * @param storageRootPath directory path where the storage root will be created
+     * @param version         OCFL version
+     * @param digestAlgorithm default digest algorithm
+     * @return repository instance
+     * @throws IOException if initialization fails
+     */
+    public static OcflRepository createRepository(Path storageRootPath,
+                                                 OcflVersion version,
+                                                 DigestAlgorithm digestAlgorithm) throws IOException {
+        StorageRoot root = initStorageRoot(storageRootPath, version, digestAlgorithm);
+        return OcflRepository.of(root);
+    }
+
+    /**
+     * Initializes a new OCFL storage root in a virtual filesystem and returns a high-level {@link OcflRepository} for it.
+     *
+     * @param storageRootFS   virtual filesystem
+     * @param version         OCFL version
+     * @param digestAlgorithm default digest algorithm
+     * @return repository instance
+     * @throws IOException if initialization fails
+     */
+    public static OcflRepository createRepository(ExtensionFileSystem storageRootFS,
+                                                 OcflVersion version,
+                                                 DigestAlgorithm digestAlgorithm) throws IOException {
+        StorageRoot root = initStorageRoot(storageRootFS, version, digestAlgorithm);
+        return OcflRepository.of(root);
     }
 }
