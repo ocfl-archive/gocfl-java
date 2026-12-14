@@ -1,10 +1,30 @@
 # Caching & Cloud Consistency (`org.gocfl.ocfl.cache` & `org.gocfl.ocfl.metadata`)
 
-This document describes the caching subsystem and cloud-consistency metadata layer in `gocfl-core`. These components optimize read-heavy workloads, eliminate redundant S3/storage roundtrips, and provide $O(1)$ object existence checks and scalable ID streaming for distributed multi-node deployments.
+This document describes the caching subsystem and cloud-consistency metadata layer in `gocfl-core`. These components provide optional performance optimizations for read-heavy workloads, S3/storage roundtrip reduction, and metadata indexing.
+
+> ⚠️ **Archival Architecture Notice & Recommendation**:
+> In digital preservation and production archival environments (OAIS-aligned workflows), using a separate, standalone inventory cache is **not recommended**.
+> Instead, operational and discovery tasks (such as object lookups, metadata tracking, state management, existence checks, and catalog search) should be connected with and handled by the authoritative **Archival Information System (Archivsystem)** or preservation repository catalog.
 
 ---
 
-## 1. Architectural Overview
+## 1. Architectural Guidance: Cache vs. Archivsystem Integration
+
+Before enabling an in-memory or Redis inventory cache, consider the role of OCFL in a digital preservation architecture:
+
+### Why standalone caching is not recommended in production archives:
+1. **Authoritative Single Source of Truth**:
+   The Archival Management System (*Archivsystem*) or archival catalog is the authoritative owner of AIP/DIP lifecycles, descriptive metadata, and ingestion workflows. Maintaining a separate, independent cache layer introduces duplicate state and increases the risk of stale inventory reads, cache invalidation race conditions, or cache incoherence.
+2. **OCFL Design & Durability Principles**:
+   OCFL storage roots are designed as durable, self-contained, and immutable digital preservation stores where the `inventory.json` files on storage are the canonical source of truth. Connecting object lookups, access tracking, and search indexing to the archival management system's database preserves data integrity and conforms to standard archival preservation models (e.g. OAIS).
+3. **Multi-Client & Multi-Pipeline Safety**:
+   In distributed archival environments where multiple ingest workers, microservices, or administrative tools interact with the same OCFL storage root, independent local or transient caches can easily become out of sync. Delegating state tracking to the central archival system ensures consistent global state across all services.
+4. **When `InventoryCache` may still be used**:
+   The `InventoryCache` SPI (such as `InMemoryInventoryCache` or `RedisInventoryCache`) is provided primarily for isolated batch processing, benchmarking, or transient CLI utilities where no overarching archival system is present. For production long-term archives, the default stateless behavior (`NoOpInventoryCache`) combined with direct archival catalog integration is the recommended pattern.
+
+---
+
+## 2. Architectural Overview
 
 In distributed architectures and cloud object storage environments (such as Amazon S3, MinIO, Ceph, Google Cloud Storage, or Azure Blob), reading and parsing `inventory.json` documents for every metadata inquiry introduces network latency and deserialization overhead. Furthermore, storage listing operations (`ListObjectsV2`) can be slow across large repositories with hundreds of thousands of objects.
 
@@ -50,7 +70,7 @@ flowchart TD
 
 ---
 
-## 2. Reading & Writing Pipeline with Cache & Metadata Store
+## 3. Reading & Writing Pipeline with Cache & Metadata Store
 
 ```mermaid
 sequenceDiagram
@@ -96,7 +116,7 @@ sequenceDiagram
 
 ---
 
-## 3. High-Level Repository Configuration
+## 4. High-Level Repository Configuration
 
 The caching layer and metadata index are integrated into the `OcflRepository.builder()`:
 
@@ -127,9 +147,9 @@ OcflRepository repo = OcflRepository.builder()
 
 ---
 
-## 4. `InventoryCache` Implementations
+## 5. `InventoryCache` Implementations
 
-### 4.1. `InMemoryInventoryCache`
+### 5.1. `InMemoryInventoryCache`
 - **Virtual-Thread-Safe**: Uses `ConcurrentHashMap` with non-blocking atomic timestamps, eliminating carrier thread pinning.
 - **Configurable Eviction**: LRU capacity eviction and TTL expiration (`expireAfterWrite`).
 - **Zero Dependencies**: Included directly in `gocfl-core`.
@@ -139,7 +159,7 @@ OcflRepository repo = OcflRepository.builder()
 InventoryCache cache = InventoryCache.inMemory(25_000, Duration.ofHours(1));
 ```
 
-### 4.2. `RedisInventoryCache`
+### 5.2. `RedisInventoryCache`
 - **Clustered Cache Sharing**: Nodes instantly share parsed inventory states.
 - **Pluggable Adapter**: Can use the built-in zero-dependency socket client (standalone Redis, KeyDB, Valkey, password auth, TLS) or any client framework (`Jedis`, `Lettuce`, `Redisson`, `Spring Data Redis`, `Quarkus`) via `RedisClientAdapter`.
 
@@ -155,7 +175,7 @@ InventoryCache customRedisCache = InventoryCache.redis((cmd, args) -> {
 
 ---
 
-## 5. `ObjectMetadataStore` & Cloud Consistency
+## 6. `ObjectMetadataStore` & Cloud Consistency
 
 When operating on S3 backends, `ObjectMetadataStore` stores a lightweight, indexed table of object locations, HEAD versions, and digests:
 
@@ -182,7 +202,7 @@ CREATE INDEX idx_ocfl_meta_last_mod ON ocfl_object_metadata(last_modified);
 
 ---
 
-## 6. Low-Level API Pass-Through
+## 7. Low-Level API Pass-Through
 
 For batch processors, CLI commands, or custom ingest tools that operate directly on low-level `OcflObject` primitives, `InventoryCache` can be passed directly to `Ocfl.loadObject`:
 

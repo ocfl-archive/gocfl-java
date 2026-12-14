@@ -30,6 +30,13 @@ import java.util.function.Supplier;
  * Drastically reduces S3/storage roundtrips and JSON deserialization overhead during read-heavy
  * workloads (such as {@code describeObject}, {@code openFile}, and metadata queries).
  * <p>
+ * <b>Architectural Notice:</b> In digital preservation workflows and production archival environments,
+ * relying on an ad-hoc or standalone inventory cache is <b>not recommended</b>. Instead, tasks such as
+ * object lookups, metadata management, existence checks, and state coordination should be integrated
+ * directly with the authoritative Archival Information System (<i>Archivsystem</i>) or preservation
+ * repository catalog. Stateless operations (via {@link NoOpInventoryCache}) or direct archival catalog
+ * integration are preferred to prevent cache coherence and staleness issues.
+ * <p>
  * Supported implementations:
  * <ul>
  *   <li>{@link NoOpInventoryCache}: Default stateless no-op implementation.</li>

@@ -563,7 +563,11 @@ OcflRepository redisRepo = OcflRepository.builder()
 
 To optimize S3/cloud roundtrips and provide $O(1)$ lookups, `OcflRepository` seamlessly coordinates with `InventoryCache` and `ObjectMetadataStore`.
 
-> 📖 **Full Documentation**: For in-depth architectural details, database schemas, Redis caching, and low-level SPI pass-through, see [**docs/cache.md**](cache.md).
+> ⚠️ **Archival Architecture Notice & Recommendation**:
+> In digital preservation workflows and production archival environments, relying on a standalone inventory cache is **not recommended**.
+> Instead, operational and discovery tasks (such as object lookups, metadata tracking, state management, existence checks, and catalog search) should be integrated with and handled by the surrounding **Archival Information System (Archivsystem)** or preservation metadata repository.
+> 
+> 📖 **Full Architectural Guidance**: See [**docs/cache.md**](cache.md) for detailed explanations on archive system integration vs. caching, database schemas, Redis caching, and low-level SPI pass-through.
 
 ```mermaid
 flowchart TD
