@@ -181,6 +181,23 @@ gocfl add s3://my-ocfl-bucket/repository /data/dataset-2026 -i "urn:dataset:2026
 
 ---
 
+## Command Reference & Dedicated Guides
+
+For detailed options, examples, and technical descriptions of each command, see the dedicated documentation files:
+
+| Command | Summary | Dedicated Guide |
+| :--- | :--- | :--- |
+| **`init`** | Initializes an empty OCFL storage root | 📖 [**`docs/init.md`**](init.md) |
+| **`add`** | Adds a new object (`v1`) to an existing storage root | 📖 [**`docs/add.md`**](add.md) |
+| **`create`** | Initializes a storage root and ingests an initial object | 📖 [**`docs/create.md`**](create.md) |
+| **`update`** | Commits a new version (`v2`, `v3`, ...) to an existing object | 📖 [**`docs/update.md`**](update.md) |
+| **`extract`** | Exports an object version or payload to a target directory | 📖 [**`docs/extract.md`**](extract.md) |
+| **`validate`** | Validates an OCFL storage root or object (alias: `check`) | 📖 [**`docs/validate.md`**](validate.md) |
+| **`initconfig`** | Initializes user configuration and extracts extension templates | 📖 [**`docs/initconfig.md`**](initconfig.md) |
+| **`config`** | Full TOML configuration guide (`gocfl.toml`) | ⚙️ [**`docs/config.md`**](config.md) |
+
+---
+
 ## Available Commands
 
 ### 1. `init` — Initialize Storage Root

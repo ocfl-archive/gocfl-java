@@ -15,8 +15,8 @@
  */
 package org.gocfl.cli.config;
 
-import com.fasterxml.jackson.annotation.JsonAlias;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonProperty;
 
 /**
  * Configuration options for the {@code init} command.
@@ -26,17 +26,14 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class InitConfig {
 
-    @JsonAlias({"ocflversion", "OCFLVersion", "ocfl_version", "version"})
+    @JsonProperty("ocflversion")
     private String ocflVersion = "1.1";
 
-    @JsonAlias({"storagerootextensions", "StorageRootExtensions", "storageroot_extensions", "storageRootExtensions", "StoragerootExtensions"})
+    @JsonProperty("storagerootextensions")
     private String storageRootExtensionFolder = "";
 
-    @JsonAlias({"digest", "Digest", "DigestAlgorithm", "digestalgorithm", "digest_algorithm"})
+    @JsonProperty("digest")
     private String digest = "sha512";
-
-    @JsonAlias({"nocompress", "NoCompress", "no_compress"})
-    private boolean noCompress = false;
 
     public InitConfig() {}
 
@@ -64,21 +61,12 @@ public class InitConfig {
         this.digest = digest;
     }
 
-    public boolean isNoCompress() {
-        return noCompress;
-    }
-
-    public void setNoCompress(boolean noCompress) {
-        this.noCompress = noCompress;
-    }
-
     @Override
     public String toString() {
         return "InitConfig{" +
                 "ocflVersion='" + ocflVersion + '\'' +
                 ", storageRootExtensionFolder='" + storageRootExtensionFolder + '\'' +
                 ", digest='" + digest + '\'' +
-                ", noCompress=" + noCompress +
                 '}';
     }
 }

@@ -15,8 +15,8 @@
  */
 package org.gocfl.cli.config;
 
-import com.fasterxml.jackson.annotation.JsonAlias;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonProperty;
 
 /**
  * Logging configuration.
@@ -26,10 +26,10 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class LogConfig {
 
-    @JsonAlias({"level", "LogLevel", "log_level", "loglevel"})
+    @JsonProperty("level")
     private String level = "INFO";
 
-    @JsonAlias({"file", "LogFile", "log_file", "logfile"})
+    @JsonProperty("file")
     private String file = "";
 
     public LogConfig() {}

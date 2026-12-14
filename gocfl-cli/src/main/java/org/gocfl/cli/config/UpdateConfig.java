@@ -15,8 +15,8 @@
  */
 package org.gocfl.cli.config;
 
-import com.fasterxml.jackson.annotation.JsonAlias;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonProperty;
 
 /**
  * Configuration options for the {@code update} command.
@@ -26,39 +26,23 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class UpdateConfig {
 
-    @JsonAlias({"message", "Message"})
+    @JsonProperty("message")
     private String message = "update";
 
-    @JsonAlias({"digest", "Digest", "DigestAlgorithm", "digestalgorithm", "digest_algorithm"})
+    @JsonProperty("digest")
     private String digest = "sha512";
 
-    @JsonAlias({"deduplicate", "Deduplicate"})
+    @JsonProperty("deduplicate")
     private boolean deduplicate = true;
 
-    @JsonAlias({"nocompress", "NoCompress", "no_compress"})
+    @JsonProperty("nocompress")
     private boolean noCompress = true;
 
-    @JsonAlias({"echo", "Echo"})
+    @JsonProperty("echo")
     private boolean echo = true;
 
-    @JsonAlias({"user", "User"})
+    @JsonProperty("user")
     private UserConfig user = new UserConfig();
-
-    @JsonAlias({"username", "UserName", "user_name"})
-    public void setUserName(String name) {
-        if (this.user == null) {
-            this.user = new UserConfig();
-        }
-        this.user.setName(name);
-    }
-
-    @JsonAlias({"useraddress", "UserAddress", "user_address"})
-    public void setUserAddress(String address) {
-        if (this.user == null) {
-            this.user = new UserConfig();
-        }
-        this.user.setAddress(address);
-    }
 
     public UpdateConfig() {}
 

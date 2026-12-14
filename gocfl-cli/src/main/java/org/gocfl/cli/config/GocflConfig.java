@@ -15,8 +15,8 @@
  */
 package org.gocfl.cli.config;
 
-import com.fasterxml.jackson.annotation.JsonAlias;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -31,69 +31,77 @@ import java.util.Map;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class GocflConfig {
 
-    @JsonAlias({"defaultarea", "DefaultArea", "default_area"})
+    @JsonProperty("defaultarea")
     private String defaultArea = "content";
 
-    @JsonAlias({"lazyextensionconfig", "LazyExtensionConfig", "lazy_extension_config"})
+    @JsonProperty("lazyextensionconfig")
     private boolean lazyExtensionConfig = false;
 
-    @JsonAlias({"log", "Log"})
+    @JsonProperty("errortemplate")
+    private String errorTemplate = "";
+
+    @JsonProperty("errorconfig")
+    private String errorConfig = "";
+
+    @JsonProperty("accesslog")
+    private String accessLog = "";
+
+    @JsonProperty("autoconfig")
+    private boolean autoconfig = false;
+
+    @JsonProperty("log")
     private LogConfig log = new LogConfig();
 
-    @JsonAlias({"loglevel", "LogLevel", "log_level"})
-    public void setLogLevel(String level) {
-        if (this.log == null) {
-            this.log = new LogConfig();
-        }
-        this.log.setLevel(level);
-    }
-
-    @JsonAlias({"logfile", "LogFile", "log_file"})
-    public void setLogFile(String file) {
-        if (this.log == null) {
-            this.log = new LogConfig();
-        }
-        this.log.setFile(file);
-    }
-
-    @JsonAlias({"s3", "S3"})
+    @JsonProperty("s3")
     private S3Config s3 = new S3Config();
 
-    @JsonAlias({"aes", "AES"})
+    @JsonProperty("aes")
     private AesConfig aes = new AesConfig();
 
-    @JsonAlias({"test", "Test"})
+    @JsonProperty("test")
     private TestConfig test = new TestConfig();
 
-    @JsonAlias({"init", "Init"})
+    @JsonProperty("init")
     private InitConfig init = new InitConfig();
 
-    @JsonAlias({"add", "Add"})
+    @JsonProperty("add")
     private AddConfig add = new AddConfig();
 
-    @JsonAlias({"update", "Update"})
+    @JsonProperty("update")
     private UpdateConfig update = new UpdateConfig();
 
-    @JsonAlias({"display", "Display"})
+    @JsonProperty("display")
     private DisplayConfig display = new DisplayConfig();
 
-    @JsonAlias({"extract", "Extract"})
+    @JsonProperty("extract")
     private ExtractConfig extract = new ExtractConfig();
 
-    @JsonAlias({"extractmeta", "ExtractMeta", "extract_meta"})
+    @JsonProperty("extractmeta")
     private ExtractMetaConfig extractMeta = new ExtractMetaConfig();
 
-    @JsonAlias({"stat", "Stat"})
+    @JsonProperty("stat")
     private StatConfig stat = new StatConfig();
 
-    @JsonAlias({"validate", "Validate"})
+    @JsonProperty("validate")
     private ValidateConfig validate = new ValidateConfig();
 
-    @JsonAlias({"initconfig", "InitConfig", "init_config"})
+    @JsonProperty("initconfig")
     private InitConfigConfig initConfig = new InitConfigConfig();
 
-    @JsonAlias({"extension", "Extension", "extensions", "Extensions"})
+    @JsonProperty("extension")
     private Map<String, Object> extension = new HashMap<>();
+
+    @JsonProperty("indexer")
+    private Map<String, Object> indexer = new HashMap<>();
+
+    @JsonProperty("thumbnail")
+    private Map<String, Object> thumbnail = new HashMap<>();
+
+    @JsonProperty("migration")
+    private Map<String, Object> migration = new HashMap<>();
+
+    @JsonProperty("vfs")
+    private Map<String, Object> vfs = new HashMap<>();
 
     public GocflConfig() {}
 
@@ -111,6 +119,38 @@ public class GocflConfig {
 
     public void setLazyExtensionConfig(boolean lazyExtensionConfig) {
         this.lazyExtensionConfig = lazyExtensionConfig;
+    }
+
+    public String getErrorTemplate() {
+        return errorTemplate;
+    }
+
+    public void setErrorTemplate(String errorTemplate) {
+        this.errorTemplate = errorTemplate;
+    }
+
+    public String getErrorConfig() {
+        return errorConfig;
+    }
+
+    public void setErrorConfig(String errorConfig) {
+        this.errorConfig = errorConfig;
+    }
+
+    public String getAccessLog() {
+        return accessLog;
+    }
+
+    public void setAccessLog(String accessLog) {
+        this.accessLog = accessLog;
+    }
+
+    public boolean isAutoconfig() {
+        return autoconfig;
+    }
+
+    public void setAutoconfig(boolean autoconfig) {
+        this.autoconfig = autoconfig;
     }
 
     public LogConfig getLog() {
@@ -223,6 +263,38 @@ public class GocflConfig {
 
     public void setExtension(Map<String, Object> extension) {
         this.extension = extension;
+    }
+
+    public Map<String, Object> getIndexer() {
+        return indexer;
+    }
+
+    public void setIndexer(Map<String, Object> indexer) {
+        this.indexer = indexer;
+    }
+
+    public Map<String, Object> getThumbnail() {
+        return thumbnail;
+    }
+
+    public void setThumbnail(Map<String, Object> thumbnail) {
+        this.thumbnail = thumbnail;
+    }
+
+    public Map<String, Object> getMigration() {
+        return migration;
+    }
+
+    public void setMigration(Map<String, Object> migration) {
+        this.migration = migration;
+    }
+
+    public Map<String, Object> getVfs() {
+        return vfs;
+    }
+
+    public void setVfs(Map<String, Object> vfs) {
+        this.vfs = vfs;
     }
 
     @Override

@@ -15,8 +15,8 @@
  */
 package org.gocfl.cli.config;
 
-import com.fasterxml.jackson.annotation.JsonAlias;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonProperty;
 
 /**
  * Configuration options for the {@code validate} command.
@@ -26,10 +26,10 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class ValidateConfig {
 
-    @JsonAlias({"objectpath", "ObjectPath", "object_path"})
+    @JsonProperty("objectpath")
     private String objectPath = "";
 
-    @JsonAlias({"objectid", "ObjectID", "object_id", "ObjectId"})
+    @JsonProperty("objectid")
     private String objectId = "";
 
     public ValidateConfig() {}

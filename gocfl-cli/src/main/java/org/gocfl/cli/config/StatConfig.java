@@ -15,8 +15,8 @@
  */
 package org.gocfl.cli.config;
 
-import com.fasterxml.jackson.annotation.JsonAlias;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 
 import java.util.ArrayList;
@@ -30,7 +30,7 @@ import java.util.List;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class StatConfig {
 
-    @JsonAlias({"info", "Info"})
+    @JsonProperty("info")
     @JsonDeserialize(using = StringListDeserializer.class)
     private List<String> info = new ArrayList<>(List.of(
             "ExtensionConfigs",
@@ -44,10 +44,10 @@ public class StatConfig {
             "ObjectExtensionConfigs"
     ));
 
-    @JsonAlias({"objectpath", "ObjectPath", "object_path"})
+    @JsonProperty("objectpath")
     private String objectPath = "";
 
-    @JsonAlias({"objectid", "ObjectID", "object_id", "ObjectId"})
+    @JsonProperty("objectid")
     private String objectId = "";
 
     public StatConfig() {}

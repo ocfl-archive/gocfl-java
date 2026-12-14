@@ -15,8 +15,8 @@
  */
 package org.gocfl.cli.config;
 
-import com.fasterxml.jackson.annotation.JsonAlias;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 
 import java.util.ArrayList;
@@ -30,25 +30,31 @@ import java.util.List;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class DisplayConfig {
 
-    @JsonAlias({"addr", "Addr"})
+    @JsonProperty("addr")
     private String addr = "localhost:80";
 
-    @JsonAlias({"addrext", "AddrExt", "external_addr", "ExternalAddr"})
+    @JsonProperty("addrext")
     private String addrExt = "https://localhost:80/";
 
-    @JsonAlias({"templates", "Templates"})
+    @JsonProperty("certfile")
+    private String certFile = "";
+
+    @JsonProperty("keyfile")
+    private String keyFile = "";
+
+    @JsonProperty("templates")
     private String templates = "";
 
-    @JsonAlias({"obfuscate", "Obfuscate"})
+    @JsonProperty("obfuscate")
     private boolean obfuscate = false;
 
-    @JsonAlias({"report", "Report"})
+    @JsonProperty("report")
     private String report = "";
 
-    @JsonAlias({"id", "Id", "ID"})
+    @JsonProperty("id")
     private String id = "";
 
-    @JsonAlias({"reportareas", "ReportAreas", "report_areas"})
+    @JsonProperty("reportareas")
     @JsonDeserialize(using = StringListDeserializer.class)
     private List<String> reportAreas = new ArrayList<>();
 
@@ -68,6 +74,22 @@ public class DisplayConfig {
 
     public void setAddrExt(String addrExt) {
         this.addrExt = addrExt;
+    }
+
+    public String getCertFile() {
+        return certFile;
+    }
+
+    public void setCertFile(String certFile) {
+        this.certFile = certFile;
+    }
+
+    public String getKeyFile() {
+        return keyFile;
+    }
+
+    public void setKeyFile(String keyFile) {
+        this.keyFile = keyFile;
     }
 
     public String getTemplates() {

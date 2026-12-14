@@ -81,22 +81,22 @@ S3 credentials and custom endpoints (e.g. MinIO or LocalStack) can be provided i
 
 ---
 
-## Commands
+## Commands & Documentation
 
-| Command | Description | Status |
-| :--- | :--- | :--- |
-| **`init`** | Initializes an empty OCFL storage root (`0=ocfl_1.x`) | ✅ Available |
-| **`add`** | Adds a new object to an existing OCFL storage root (`v1`) | ✅ Available |
-| **`create`** | Initializes an OCFL storage root and creates the initial object version | ✅ Available |
-| **`update`** | Commits a new version to an existing OCFL object (`v2`, `v3`, ...) | ✅ Available |
-| **`validate`** | Validates an OCFL storage root or object against the specification | ✅ Available |
-| **`initconfig`** | Initializes user configuration and extracts extension templates | ✅ Available |
-| **`extract`** | Exports an object version or metadata to a target folder | ⏳ Planned |
-| **`stat`** | Displays structured inventory and version details | ⏳ Planned |
+| Command | Description | Documentation | Status |
+| :--- | :--- | :--- | :--- |
+| **`init`** | Initializes an empty OCFL storage root (`0=ocfl_1.x`) | 📖 [`docs/init.md`](docs/init.md) | ✅ Available |
+| **`add`** | Adds a new object to an existing OCFL storage root (`v1`) | 📖 [`docs/add.md`](docs/add.md) | ✅ Available |
+| **`create`** | Initializes an OCFL storage root and creates the initial object version | 📖 [`docs/create.md`](docs/create.md) | ✅ Available |
+| **`update`** | Commits a new version to an existing OCFL object (`v2`, `v3`, ...) | 📖 [`docs/update.md`](docs/update.md) | ✅ Available |
+| **`extract`** | Exports an object version to a target folder | 📖 [`docs/extract.md`](docs/extract.md) | ✅ Available |
+| **`validate`** | Validates an OCFL storage root or object against the specification | 📖 [`docs/validate.md`](docs/validate.md) | ✅ Available |
+| **`initconfig`** | Initializes user configuration and extracts extension templates | 📖 [`docs/initconfig.md`](docs/initconfig.md) | ✅ Available |
+| **`stat`** | Displays structured inventory and version details | *(coming soon)* | ⏳ Planned |
 
 ---
 
-## Detailed Documentation
+## Detailed Documentation & Configuration
 
-For full command documentation, option breakdowns, architecture, and sequence diagrams, see:
-📖 [**CLI Architecture & Reference Guide**](docs/cli.md)
+- ⚙️ **TOML Configuration Reference:** [**`docs/config.md`**](docs/config.md) — Comprehensive guide to `gocfl.toml`, options, search paths, and S3 credentials.
+- 📖 **Architecture & Reference Guide:** [**`docs/cli.md`**](docs/cli.md) — Architectural overview, sequence diagrams, and cross-filesystem workflows.

@@ -15,8 +15,8 @@
  */
 package org.gocfl.cli.config;
 
-import com.fasterxml.jackson.annotation.JsonAlias;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonProperty;
 
 /**
  * AES encryption configuration.
@@ -26,22 +26,22 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class AesConfig {
 
-    @JsonAlias({"enable", "Enable", "AES"})
+    @JsonProperty("enable")
     private boolean enable = false;
 
-    @JsonAlias({"key", "Key"})
+    @JsonProperty("key")
     private String key = "";
 
-    @JsonAlias({"keepassfile", "KeePassFile", "keepass_file"})
+    @JsonProperty("keepassfile")
     private String keepassFile = "";
 
-    @JsonAlias({"keepassentry", "KeePassEntry", "keepass_entry"})
+    @JsonProperty("keepassentry")
     private String keepassEntry = "";
 
-    @JsonAlias({"keepasskey", "KeePassKey", "keepass_key"})
+    @JsonProperty("keepasskey")
     private String keepassKey = "";
 
-    @JsonAlias({"iv", "IV"})
+    @JsonProperty("iv")
     private String iv = "";
 
     public AesConfig() {}

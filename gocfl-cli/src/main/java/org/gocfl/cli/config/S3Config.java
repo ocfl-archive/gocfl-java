@@ -15,8 +15,8 @@
  */
 package org.gocfl.cli.config;
 
-import com.fasterxml.jackson.annotation.JsonAlias;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonProperty;
 
 /**
  * S3 Storage configuration.
@@ -26,16 +26,16 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class S3Config {
 
-    @JsonAlias({"endpoint", "S3Endpoint", "s3_endpoint"})
+    @JsonProperty("endpoint")
     private String endpoint = "";
 
-    @JsonAlias({"accesskeyid", "accessKeyId", "S3AccessKeyID", "s3_access_key_id"})
+    @JsonProperty("accesskeyid")
     private String accessKeyId = "";
 
-    @JsonAlias({"accesskey", "accessKey", "secretaccesskey", "S3SecretAccessKey", "s3_secret_access_key"})
+    @JsonProperty("accesskey")
     private String accessKey = "";
 
-    @JsonAlias({"region", "S3Region", "s3_region"})
+    @JsonProperty("region")
     private String region = "";
 
     public S3Config() {}

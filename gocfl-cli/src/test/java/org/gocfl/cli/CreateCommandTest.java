@@ -255,8 +255,10 @@ public class CreateCommandTest {
 
                 [Add]
                 Message = "Config-specified commit message"
-                UserName = "Config User"
-                UserAddress = "mailto:config@example.org"
+
+                [Add.User]
+                Name = "Config User"
+                Address = "mailto:config@example.org"
                 """);
 
         String objectId = "obj-config";

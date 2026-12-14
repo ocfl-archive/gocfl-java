@@ -15,8 +15,8 @@
  */
 package org.gocfl.cli.config;
 
-import com.fasterxml.jackson.annotation.JsonAlias;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonProperty;
 
 /**
  * Configuration options for the {@code extractmeta} command.
@@ -26,22 +26,22 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class ExtractMetaConfig {
 
-    @JsonAlias({"version", "Version"})
+    @JsonProperty("version")
     private String version = "latest";
 
-    @JsonAlias({"format", "Format"})
+    @JsonProperty("format")
     private String format = "json";
 
-    @JsonAlias({"output", "Output"})
+    @JsonProperty("output")
     private String output = "";
 
-    @JsonAlias({"objectpath", "ObjectPath", "object_path"})
+    @JsonProperty("objectpath")
     private String objectPath = "";
 
-    @JsonAlias({"objectid", "ObjectID", "object_id", "ObjectId"})
+    @JsonProperty("objectid")
     private String objectId = "";
 
-    @JsonAlias({"obfuscate", "Obfuscate"})
+    @JsonProperty("obfuscate")
     private boolean obfuscate = false;
 
     public ExtractMetaConfig() {}

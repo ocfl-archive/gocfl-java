@@ -15,8 +15,8 @@
  */
 package org.gocfl.cli.config;
 
-import com.fasterxml.jackson.annotation.JsonAlias;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonProperty;
 
 /**
  * Configuration options for testing fixture suites.
@@ -26,10 +26,10 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class TestConfig {
 
-    @JsonAlias({"fixturepath", "FixturePath", "fixture_path"})
+    @JsonProperty("fixturepath")
     private String fixturePath = "../fixtures/1.1/bad-objects";
 
-    @JsonAlias({"objectpath", "ObjectPath", "object_path"})
+    @JsonProperty("objectpath")
     private String objectPath = "";
 
     public TestConfig() {}

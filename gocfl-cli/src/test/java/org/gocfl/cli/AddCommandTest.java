@@ -240,11 +240,13 @@ public class AddCommandTest {
 
         Files.writeString(configFile, """
                 [Add]
-                UserName = "Dr. Archive Specialist"
-                UserAddress = "mailto:specialist@archive.org"
                 Message = "Automated research dataset ingest"
                 Fixity = "sha256,blake2b-384"
                 Deduplicate = true
+
+                [Add.User]
+                Name = "Dr. Archive Specialist"
+                Address = "mailto:specialist@archive.org"
                 """);
 
         GocflCli.execute("init", rootPath.toString(), "-c", configFile.toString());

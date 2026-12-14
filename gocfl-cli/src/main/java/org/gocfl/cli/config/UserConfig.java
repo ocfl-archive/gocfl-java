@@ -15,8 +15,8 @@
  */
 package org.gocfl.cli.config;
 
-import com.fasterxml.jackson.annotation.JsonAlias;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonProperty;
 
 /**
  * User configuration for commit author and committer metadata.
@@ -26,10 +26,10 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class UserConfig {
 
-    @JsonAlias({"name", "UserName", "user_name", "username"})
+    @JsonProperty("name")
     private String name = "unknown user";
 
-    @JsonAlias({"address", "UserAddress", "user_address", "useraddress", "email"})
+    @JsonProperty("address")
     private String address = "https://github.com/ocfl-archive/gocfl";
 
     public UserConfig() {}

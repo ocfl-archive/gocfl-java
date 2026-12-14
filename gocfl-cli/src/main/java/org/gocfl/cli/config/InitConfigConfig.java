@@ -15,8 +15,8 @@
  */
 package org.gocfl.cli.config;
 
-import com.fasterxml.jackson.annotation.JsonAlias;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonProperty;
 
 /**
  * Configuration options for generating config skeletons ({@code initconfig} command).
@@ -26,25 +26,25 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class InitConfigConfig {
 
-    @JsonAlias({"configfolder", "ConfigFolder", "config_folder"})
+    @JsonProperty("configfolder")
     private String configFolder = "~/gocfl";
 
-    @JsonAlias({"tomlfile", "TOMLFile", "toml_file"})
+    @JsonProperty("tomlfile")
     private String tomlFile = "gocfl.toml";
 
-    @JsonAlias({"extensionfolder", "ExtensionFolder", "extension_folder"})
+    @JsonProperty("extensionfolder")
     private String extensionFolder = "extensions";
 
-    @JsonAlias({"scriptfolder", "ScriptFolder", "script_folder"})
+    @JsonProperty("scriptfolder")
     private String scriptFolder = "scripts";
 
-    @JsonAlias({"fullconfig", "FullConfig", "full_config"})
+    @JsonProperty("fullconfig")
     private boolean fullConfig = false;
 
-    @JsonAlias({"extensions", "Extensions"})
+    @JsonProperty("extensions")
     private boolean extensions = true;
 
-    @JsonAlias({"scripts", "Scripts"})
+    @JsonProperty("scripts")
     private boolean scripts = true;
 
     public InitConfigConfig() {}

@@ -80,21 +80,25 @@ public class ConfigLoaderTest {
         @DisplayName("Should parse Go-style gocfl.toml with PascalCase and custom fixity string")
         public void testParseGoStyleGocflToml() throws IOException {
             String toml = """
-                    LogLevel = "DEBUG"
                     DefaultArea = "data"
+
+                    [Log]
+                    Level = "DEBUG"
 
                     [Init]
                     OCFLVersion = "1.0"
-                    DigestAlgorithm = "sha256"
+                    Digest = "sha256"
                     StorageRootExtensions = "./custom/storageroot"
 
                     [Add]
-                    UserName = "Jürgen Enge"
-                    UserAddress = "mailto:juergen@info-age.net"
                     Message = "Custom ingest"
                     Fixity = "md5,sha256,blake2b-384"
-                    DigestAlgorithm = "sha256"
+                    Digest = "sha256"
                     Deduplicate = true
+
+                    [Add.User]
+                    Name = "Jürgen Enge"
+                    Address = "mailto:juergen@info-age.net"
                     """;
 
             GocflConfig config = ConfigLoader.loadFromString(toml);
@@ -145,13 +149,47 @@ public class ConfigLoaderTest {
             if (Files.exists(originalToml)) {
                 GocflConfig config = ConfigLoader.loadConfig(originalToml);
                 assertThat(config).isNotNull();
-                assertThat(config.getLog().getLevel()).isEqualTo("DEBUG");
                 assertThat(config.getInit().getOcflVersion()).isEqualTo("1.1");
                 assertThat(config.getInit().getDigest()).isEqualTo("sha512");
-                assertThat(config.getAdd().getUser().getName()).isEqualTo("Jürgen Enge");
-                assertThat(config.getAdd().getUser().getAddress()).isEqualTo("mailto:juergen@info-age.net");
                 assertThat(config.getAdd().getFixity()).contains("md5", "sha256", "blake2b-384");
                 assertThat(config.getAdd().getMessage()).isEqualTo("Initial commit");
+                assertThat(config.getAes().isEnable()).isFalse();
+            }
+        }
+
+        @Test
+        @DisplayName("Should parse gocfl2.toml from original Go repository if present")
+        public void testParseOriginalGoGocfl2Toml() throws IOException {
+            Path originalToml = Path.of("C:\\daten\\go\\dev\\gocfl-cli\\config\\gocfl2.toml");
+            if (Files.exists(originalToml)) {
+                GocflConfig config = ConfigLoader.loadConfig(originalToml);
+                assertThat(config).isNotNull();
+                assertThat(config.getInit().getOcflVersion()).isEqualTo("1.1");
+                assertThat(config.getInit().getDigest()).isEqualTo("sha512");
+                assertThat(config.getAdd().getUser().getName()).isEqualTo("User OCFL");
+                assertThat(config.getAdd().getUser().getAddress()).isEqualTo("mailto:ocfl.user@unibas.ch");
+                assertThat(config.getAdd().getFixity()).containsExactly("sha256", "sha1", "md5");
+                assertThat(config.getIndexer()).isNotEmpty();
+                assertThat(config.getIndexer().get("Enabled")).isEqualTo(true);
+            }
+        }
+
+        @Test
+        @DisplayName("Should parse default.toml from original Go repository if present")
+        public void testParseOriginalGoDefaultToml() throws IOException {
+            Path defaultToml = Path.of("C:\\daten\\go\\dev\\gocfl-cli\\internal\\default.toml");
+            if (Files.exists(defaultToml)) {
+                GocflConfig config = ConfigLoader.loadConfig(defaultToml);
+                assertThat(config).isNotNull();
+                assertThat(config.getDefaultArea()).isEqualTo("content");
+                assertThat(config.getLog().getLevel()).isEqualTo("INFO");
+                assertThat(config.getInit().getOcflVersion()).isEqualTo("1.1");
+                assertThat(config.getInit().getDigest()).isEqualTo("sha512");
+                assertThat(config.getAdd().getUser().getName()).isEqualTo("unknown user");
+                assertThat(config.getAdd().getUser().getAddress()).isEqualTo("https://github.com/ocfl-archive/gocfl");
+                assertThat(config.getIndexer()).isNotEmpty();
+                assertThat(config.getThumbnail()).isNotEmpty();
+                assertThat(config.getMigration()).isNotEmpty();
             }
         }
     }

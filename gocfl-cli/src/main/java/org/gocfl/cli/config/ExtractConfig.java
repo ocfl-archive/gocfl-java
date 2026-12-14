@@ -15,8 +15,8 @@
  */
 package org.gocfl.cli.config;
 
-import com.fasterxml.jackson.annotation.JsonAlias;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonProperty;
 
 /**
  * Configuration options for the {@code extract} command.
@@ -26,19 +26,19 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class ExtractConfig {
 
-    @JsonAlias({"manifest", "Manifest"})
+    @JsonProperty("manifest")
     private boolean manifest = false;
 
-    @JsonAlias({"version", "Version"})
+    @JsonProperty("version")
     private String version = "latest";
 
-    @JsonAlias({"objectpath", "ObjectPath", "object_path"})
+    @JsonProperty("objectpath")
     private String objectPath = "";
 
-    @JsonAlias({"objectid", "ObjectID", "object_id", "ObjectId"})
+    @JsonProperty("objectid")
     private String objectId = "";
 
-    @JsonAlias({"area", "Area"})
+    @JsonProperty("area")
     private String area = "";
 
     public ExtractConfig() {}
