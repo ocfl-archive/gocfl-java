@@ -59,10 +59,18 @@
         <assertj.version>3.27.7</assertj.version>
         <jimfs.version>1.3.0</jimfs.version>
         <picocli.version>4.7.6</picocli.version>
+        <h2.version>2.3.232</h2.version>
     </properties>
 
     <dependencyManagement>
         <dependencies>
+            <!-- In-Memory / Test Database -->
+            <dependency>
+                <groupId>com.h2database</groupId>
+                <artifactId>h2</artifactId>
+                <version>${h2.version}</version>
+                <scope>test</scope>
+            </dependency>
             <!-- Submodules -->
             <dependency>
                 <groupId>org.gocfl</groupId>

@@ -16,7 +16,7 @@ Both libraries implement the [Oxford Common File Layout (OCFL)](https://ocfl.io)
 | **Modern Concurrency** | Java 21 Virtual Threads, non-blocking circular pipes (`gocfl-utils`). | `CompletableFuture`, classical thread pools (`ExecutorService`). |
 | **Storage Backends** | Generic NIO.2 `FileSystem` / `ExtensionFileSystem`, local disk, Jimfs. | Local FileSystem, native Amazon S3 (`ocfl-java-aws` via AWS SDK v2 & CRT). |
 | **Ingest / Write Strategy** | **Direct-Write Streaming**: Multi-hash computation in a single pass without mandatory scratch staging. | **Staging in Work Directory**: Version assembled in `workDir` and moved atomically (`ATOMIC_MOVE`). |
-| **Distributed Locking** | External / File-system native (no bundled database locks). | Built-in Database Locks (`DbObjectLock` for PostgreSQL, MariaDB, H2). |
+| **Distributed Locking** | **Built-in Modern Locking** (`org.gocfl.ocfl.lock`): Virtual Thread `InMemoryObjectLock`, SQL Lease `DbObjectLock` (Postgres, MariaDB, H2, SQLite), and `RedisObjectLock`. | Built-in Database Locks (`DbObjectLock` for PostgreSQL, MariaDB, H2). |
 | **Caching Layer** | Stateless / in-memory per session. | In-memory Caffeine cache (`inventoryCache`) + Cloud DB metadata cache (`ObjectDetailsDatabase`). |
 | **Extension Framework** | **Decoupled 11-Hook SPI** (`ExtensionStorageRootPath`, `ExtensionFixityDigest`, `ExtensionStream`, etc.). | Minimal marker interface (`OcflExtension`), primarily focused on storage layouts. |
 | **Supported OCFL Specs** | OCFL **1.0**, **1.1**, and draft stubs for **2.0**. | OCFL **1.0** and **1.1**. |
@@ -235,8 +235,8 @@ classDiagram
 
 | Aspect | `gocfl-core` | `OCFL/ocfl-java` |
 |---|---|---|
-| **Target Concurrency Model** | Local high-throughput concurrency via Java 21 Virtual Threads & streaming pipes. | Multi-node clustered deployment with distributed locks and database persistence. |
-| **Write Locking** | Caller-managed / thread-level synchronization. | Built-in `ObjectLock`: in-memory lock or `DbObjectLock` (PostgreSQL, MariaDB, H2). |
+| **Target Concurrency Model** | Local high-throughput concurrency via Java 21 Virtual Threads & streaming pipes, plus multi-node clustering. | Multi-node clustered deployment with distributed locks and database persistence. |
+| **Write Locking** | **Built-in `ObjectLock`**: `InMemoryObjectLock` (Virtual Thread friendly), `DbObjectLock` (SQL lease locking), and `RedisObjectLock`. | Built-in `ObjectLock`: in-memory lock or `DbObjectLock` (PostgreSQL, MariaDB, H2). |
 | **Inventory Caching** | Direct deserialization on demand; lightweight memory footprint. | In-memory **Caffeine** cache (`inventoryCache`) with automatic invalidation. |
 | **Cloud Consistency Mitigation** | Designed for strongly-consistent storage backends. | `ObjectDetailsDatabase`: DB-backed inventory metadata table to overcome cloud S3 eventual consistency. |
 | **Mutable Staging (Draft Versions)** | Commits directly to final version; staging must be handled by caller. | Native **Mutable HEAD**: Stage files across multiple sessions, inspect diffs, and commit or rollback atomically. |
@@ -302,6 +302,7 @@ graph LR
 #### Advantages (Pros)
 - **Modern Java 21+ Architecture**: Leverages Virtual Threads, records, pattern matching, sequenced collections, and modern stream APIs for maximum throughput and minimal overhead.
 - **Optional High-Level Repository Facade (Inspired by `ocfl-java`)**: Provides `org.gocfl.ocfl.repository.OcflRepository` for developers seeking the high-level DX of `ocfl-java` (`putObject`, `updateObject`, `readFile`, `streamObjectIds`, `validateRepository`) while maintaining direct-write streaming and zero scratch-disk requirements.
+- **Enterprise Distributed Locking (`org.gocfl.ocfl.lock`)**: Out-of-the-box support for database-backed lease locking (`DbObjectLock` for PostgreSQL, MariaDB/MySQL, H2, SQLite, Oracle) and Redis distributed locking (`RedisObjectLock`).
 - **High-Throughput Streaming (`gocfl-utils`)**: `ConcurrentWriter` fans out incoming streams to multiple checksum algorithms and storage targets concurrently via non-blocking circular pipes without intermediate disk buffering.
 - **No Mandatory Scratch / Work Directory**: Writes directly to target storage or virtual filesystems, eliminating filesystem boundary limitations and `ATOMIC_MOVE` mount restrictions.
 - **Comprehensive Extension SPI**: 11 lifecycle hooks allow fine-grained customization (stream filtering, metadata injection, path transformation, fixity computation).
@@ -313,7 +314,6 @@ graph LR
 
 #### Disadvantages (Cons)
 - **No Built-in Native S3 Client**: Requires an underlying NIO.2 filesystem implementation to interact with object storage (unlike `ocfl-java-aws`).
-- **No Built-in Distributed Locking**: Does not bundle database-backed distributed write locks (`DbObjectLock`); clustering concurrency must be coordinated externally.
 - **No Mutable HEAD (Extension 0005)**: Does not support staged draft commits; every version written must be immutable.
 - **Requires Java 21+**: Cannot be used in legacy runtimes restricted to Java 11 or Java 17.
 

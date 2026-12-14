@@ -18,6 +18,7 @@ package org.gocfl.ocfl.repository;
 import org.gocfl.ocfl.extension.io.ExtensionFileSystem;
 import org.gocfl.ocfl.inventory.DigestAlgorithm;
 import org.gocfl.ocfl.inventory.VersionNumber;
+import org.gocfl.ocfl.lock.ObjectLock;
 import org.gocfl.ocfl.logger.OcflLogger;
 import org.gocfl.ocfl.storageroot.StorageRoot;
 import org.gocfl.ocfl.validation.ValidationStatus;
@@ -349,6 +350,13 @@ public interface OcflRepository extends Closeable {
     StorageRoot getStorageRoot();
 
     /**
+     * Returns the {@link ObjectLock} coordinating concurrent writes in this repository.
+     *
+     * @return object lock instance
+     */
+    ObjectLock getObjectLock();
+
+    /**
      * Returns a builder to construct an {@link OcflRepository}.
      *
      * @return repository builder
@@ -388,6 +396,7 @@ public interface OcflRepository extends Closeable {
         Builder withDefaultVersion(OcflVersion version);
         Builder withDefaultDigestAlgorithm(DigestAlgorithm algorithm);
         Builder withLogger(OcflLogger logger);
+        Builder withObjectLock(ObjectLock objectLock);
         OcflRepository build();
     }
 }

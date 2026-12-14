@@ -1237,4 +1237,44 @@ public final class Ocfl {
         StorageRoot root = initStorageRoot(storageRootFS, version, digestAlgorithm);
         return OcflRepository.of(root);
     }
+
+    /**
+     * Creates an in-memory {@link ObjectLock} suitable for single-node / JVM-local concurrency.
+     *
+     * @return in-memory object lock
+     */
+    public static org.gocfl.ocfl.lock.ObjectLock inMemoryLock() {
+        return org.gocfl.ocfl.lock.ObjectLock.inMemory();
+    }
+
+    /**
+     * Creates a builder for a database-backed distributed {@link org.gocfl.ocfl.lock.DbObjectLock}.
+     *
+     * @param dataSource the SQL DataSource
+     * @return builder instance
+     */
+    public static org.gocfl.ocfl.lock.DbObjectLock.Builder dbLock(javax.sql.DataSource dataSource) {
+        return org.gocfl.ocfl.lock.ObjectLock.db(dataSource);
+    }
+
+    /**
+     * Creates a builder for a Redis distributed {@link org.gocfl.ocfl.lock.RedisObjectLock}.
+     *
+     * @param host Redis server hostname
+     * @param port Redis server port
+     * @return builder instance
+     */
+    public static org.gocfl.ocfl.lock.RedisObjectLock.Builder redisLock(String host, int port) {
+        return org.gocfl.ocfl.lock.ObjectLock.redis(host, port);
+    }
+
+    /**
+     * Creates a builder for a Redis distributed {@link org.gocfl.ocfl.lock.RedisObjectLock} with a custom adapter.
+     *
+     * @param adapter modular Redis client adapter
+     * @return builder instance
+     */
+    public static org.gocfl.ocfl.lock.RedisObjectLock.Builder redisLock(org.gocfl.ocfl.lock.RedisClientAdapter adapter) {
+        return org.gocfl.ocfl.lock.ObjectLock.redis(adapter);
+    }
 }

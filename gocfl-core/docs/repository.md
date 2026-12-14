@@ -392,3 +392,110 @@ try {
     System.err.println("File missing in object " + e.getObjectId() + ": " + e.getLogicalPath());
 }
 ```
+
+---
+
+## Distributed Locking & Clustering (`org.gocfl.ocfl.lock`)
+
+To safely coordinate concurrent mutations across multiple threads or clustered application nodes, `gocfl-core` includes a first-class, modern Java locking framework.
+
+> 📖 **Full Documentation**: For in-depth architectural details, database schemas, Redis adapters, and standalone usage examples, see [**docs/lock.md**](lock.md).
+
+```mermaid
+flowchart TD
+    subgraph LockAPI ["ObjectLock Interface (`org.gocfl.ocfl.lock`)"]
+        OL["<b>ObjectLock</b><br/>• <code>doInWriteLock(id, action)</code><br/>• <code>lockWrite(id, timeout)</code>"]
+    end
+
+    subgraph LockImpls ["Locking Implementations"]
+        Mem["<b>InMemoryObjectLock</b><br/><i>(JVM-Local, Reentrant, Virtual Thread Friendly)</i>"]
+        DB["<b>DbObjectLock</b><br/><i>(SQL Lease Locking: Postgres, MariaDB, MySQL, H2, SQLite)</i>"]
+        Redis["<b>RedisObjectLock</b><br/><i>(Redis SET NX PX + Lua Scripts + RESP Socket)</i>"]
+        NoOp["<b>NoOpObjectLock</b><br/><i>(Unsynchronized / Single-Threaded)</i>"]
+    end
+
+    subgraph RepoLayer ["Repository Integration"]
+        Repo["<b>OcflRepository / DefaultOcflRepository</b><br/><i>(putObject, updateObject, purgeObject)</i>"]
+    end
+
+    OL --> Mem
+    OL --> DB
+    OL --> Redis
+    OL --> NoOp
+    Repo -->|Coordinating Writes| OL
+
+    classDef api fill:#2b4c7e,stroke:#4a90e2,stroke-width:2px,color:#ffffff;
+    classDef impl fill:#2d6a4f,stroke:#52b788,stroke-width:2px,color:#ffffff;
+    classDef repo fill:#495057,stroke:#6c757d,stroke-width:2px,color:#ffffff;
+
+    class OL api;
+    class Mem,DB,Redis,NoOp impl;
+    class Repo repo;
+```
+
+### 1. In-Memory Locking (JVM-Local Concurrency)
+
+`InMemoryObjectLock` uses per-object `ReentrantLock` instances with automatic reference-counted cleanup:
+
+```java
+import org.gocfl.ocfl.lock.ObjectLock;
+import org.gocfl.ocfl.repository.OcflRepository;
+
+OcflRepository repo = OcflRepository.builder()
+        .withPath(Path.of("/data/archive"))
+        .withObjectLock(ObjectLock.inMemory())
+        .build();
+```
+
+### 2. Distributed Database Locking (`DbObjectLock`)
+
+`DbObjectLock` manages cluster-wide write leases in a standard SQL database table (`ocfl_object_lock`), supporting PostgreSQL, MariaDB/MySQL, H2, SQLite, and Oracle:
+
+```java
+import org.gocfl.ocfl.lock.DbObjectLock;
+import org.gocfl.ocfl.repository.OcflRepository;
+import javax.sql.DataSource;
+import java.time.Duration;
+
+DbObjectLock dbLock = DbObjectLock.builder()
+        .dataSource(dataSource)
+        .tableName("ocfl_object_lock")
+        .leaseDuration(Duration.ofSeconds(60))
+        .waitTimeout(Duration.ofSeconds(15))
+        .autoCreateTable(true)
+        .enableHeartbeat(true)
+        .build();
+
+OcflRepository clusteredRepo = OcflRepository.builder()
+        .withPath(Path.of("/data/shared-archive"))
+        .withObjectLock(dbLock)
+        .build();
+```
+
+### 3. Distributed Redis Locking (`RedisObjectLock`)
+
+`RedisObjectLock` provides sub-millisecond distributed locking via Redis atomic `SET NX PX` and atomic Lua release scripts:
+
+```java
+import org.gocfl.ocfl.lock.RedisObjectLock;
+import org.gocfl.ocfl.repository.OcflRepository;
+
+// Option A: Out-of-the-box zero-dependency RESP socket client
+RedisObjectLock redisLock = RedisObjectLock.builder()
+        .host("redis.internal.net")
+        .port(6379)
+        .password("secret")
+        .keyPrefix("ocfl:locks:")
+        .leaseDuration(Duration.ofSeconds(30))
+        .build();
+
+// Option B: Modular adapter with any external client (Jedis, Lettuce, Redisson, Quarkus)
+RedisObjectLock customRedisLock = RedisObjectLock.builder()
+        .clientAdapter((cmd, args) -> jedis.sendCommand(Protocol.Command.valueOf(cmd), toStringArray(args)))
+        .build();
+
+OcflRepository redisRepo = OcflRepository.builder()
+        .withPath(Path.of("/data/shared-archive"))
+        .withObjectLock(redisLock)
+        .build();
+```

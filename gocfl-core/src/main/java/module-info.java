@@ -15,11 +15,15 @@
  */
 open module org.gocfl {
     requires transitive org.gocfl.utils;
+    requires transitive java.sql;
+    requires java.naming;
     requires com.fasterxml.jackson.databind;
     requires org.slf4j;
     requires com.google.common.jimfs;
 
     exports org.gocfl.ocfl;
+    exports org.gocfl.ocfl.repository;
+    exports org.gocfl.ocfl.lock;
     exports org.gocfl.ocfl.version;
     exports org.gocfl.ocfl.validation;
     exports org.gocfl.ocfl.inventory;

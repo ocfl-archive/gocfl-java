@@ -23,6 +23,7 @@ import org.gocfl.ocfl.inventory.State;
 import org.gocfl.ocfl.inventory.Version;
 import org.gocfl.ocfl.inventory.VersionNumber;
 import org.gocfl.ocfl.inventory.Versions;
+import org.gocfl.ocfl.lock.ObjectLock;
 import org.gocfl.ocfl.object.Extractor;
 import org.gocfl.ocfl.object.OcflObject;
 import org.gocfl.ocfl.object.VersionWriter;
@@ -57,9 +58,10 @@ public class DefaultOcflRepository implements OcflRepository {
     private final OcflVersion defaultVersion;
     private final DigestAlgorithm defaultDigestAlgorithm;
     private final OcflLogger logger;
+    private final ObjectLock objectLock;
 
     /**
-     * Constructs a new {@code DefaultOcflRepository}.
+     * Constructs a new {@code DefaultOcflRepository} with default in-memory locking.
      *
      * @param storageRoot            underlying storage root
      * @param defaultVersion         default OCFL version for newly created objects
@@ -70,10 +72,28 @@ public class DefaultOcflRepository implements OcflRepository {
                                  OcflVersion defaultVersion,
                                  DigestAlgorithm defaultDigestAlgorithm,
                                  OcflLogger logger) {
+        this(storageRoot, defaultVersion, defaultDigestAlgorithm, logger, ObjectLock.inMemory());
+    }
+
+    /**
+     * Constructs a new {@code DefaultOcflRepository} with a custom {@link ObjectLock}.
+     *
+     * @param storageRoot            underlying storage root
+     * @param defaultVersion         default OCFL version for newly created objects
+     * @param defaultDigestAlgorithm default digest algorithm for newly created objects
+     * @param logger                 target logger
+     * @param objectLock             object lock coordinator
+     */
+    public DefaultOcflRepository(StorageRoot storageRoot,
+                                 OcflVersion defaultVersion,
+                                 DigestAlgorithm defaultDigestAlgorithm,
+                                 OcflLogger logger,
+                                 ObjectLock objectLock) {
         this.storageRoot = Objects.requireNonNull(storageRoot, "storageRoot must not be null");
         this.defaultVersion = defaultVersion != null ? defaultVersion : storageRoot.getVersion();
         this.defaultDigestAlgorithm = defaultDigestAlgorithm != null ? defaultDigestAlgorithm : storageRoot.getDigest();
         this.logger = logger != null ? logger : OcflLogger.nop();
+        this.objectLock = objectLock != null ? objectLock : ObjectLock.inMemory();
     }
 
     @Override
@@ -158,30 +178,30 @@ public class DefaultOcflRepository implements OcflRepository {
     public void updateObject(String objectId, VersionInfo versionInfo, ObjectUpdaterAction updaterAction) throws IOException {
         Objects.requireNonNull(objectId, "objectId must not be null");
         Objects.requireNonNull(updaterAction, "updaterAction must not be null");
-        if (versionInfo == null) {
-            versionInfo = VersionInfo.empty();
-        }
+        final VersionInfo finalVersionInfo = versionInfo != null ? versionInfo : VersionInfo.empty();
 
         if (!storageRoot.isWriteable()) {
             throw new IllegalStateException("Cannot update object: repository storage root is read-only");
         }
 
-        String relFolder = storageRoot.idToFolder(objectId);
-        ExtensionFileSystem objWriteFS = storageRoot.getWriteFS().subFileSystem(relFolder);
+        objectLock.doInWriteLock(objectId, () -> {
+            String relFolder = storageRoot.idToFolder(objectId);
+            ExtensionFileSystem objWriteFS = storageRoot.getWriteFS().subFileSystem(relFolder);
 
-        OcflObject obj;
-        if (!storageRoot.objectExists(objectId)) {
-            obj = Ocfl.initObject(objWriteFS, defaultVersion, objectId, defaultDigestAlgorithm, null, null, logger);
-        } else {
-            obj = Ocfl.loadObject(objWriteFS, null, logger);
-        }
+            OcflObject obj;
+            if (!storageRoot.objectExists(objectId)) {
+                obj = Ocfl.initObject(objWriteFS, defaultVersion, objectId, defaultDigestAlgorithm, null, null, logger);
+            } else {
+                obj = Ocfl.loadObject(objWriteFS, null, logger);
+            }
 
-        try (VersionWriter writer = obj.startUpdate(versionInfo.message(), versionInfo.userName(), versionInfo.userAddress())) {
-            ObjectUpdater updater = new DefaultObjectUpdater(writer);
-            updaterAction.update(updater);
-        }
+            try (VersionWriter writer = obj.startUpdate(finalVersionInfo.message(), finalVersionInfo.userName(), finalVersionInfo.userAddress())) {
+                ObjectUpdater updater = new DefaultObjectUpdater(writer);
+                updaterAction.update(updater);
+            }
 
-        storageRoot.setModified();
+            storageRoot.setModified();
+        });
     }
 
     @Override
@@ -340,23 +360,25 @@ public class DefaultOcflRepository implements OcflRepository {
             throw new IllegalStateException("Cannot purge object: repository storage root is read-only");
         }
 
-        if (!containsObject(objectId)) {
-            throw new OcflObjectNotFoundException(objectId);
-        }
-
-        String relFolder = storageRoot.idToFolder(objectId);
-        ExtensionFileSystem writeFS = storageRoot.getWriteFS();
-        Path folderPath = writeFS.resolve(relFolder);
-
-        if (Files.exists(folderPath)) {
-            try (Stream<Path> walk = Files.walk(folderPath)) {
-                List<Path> paths = walk.sorted(Comparator.reverseOrder()).toList();
-                for (Path p : paths) {
-                    Files.delete(p);
-                }
+        objectLock.doInWriteLock(objectId, () -> {
+            if (!containsObject(objectId)) {
+                throw new OcflObjectNotFoundException(objectId);
             }
-            storageRoot.setModified();
-        }
+
+            String relFolder = storageRoot.idToFolder(objectId);
+            ExtensionFileSystem writeFS = storageRoot.getWriteFS();
+            Path folderPath = writeFS.resolve(relFolder);
+
+            if (Files.exists(folderPath)) {
+                try (Stream<Path> walk = Files.walk(folderPath)) {
+                    List<Path> paths = walk.sorted(Comparator.reverseOrder()).toList();
+                    for (Path p : paths) {
+                        Files.delete(p);
+                    }
+                }
+                storageRoot.setModified();
+            }
+        });
     }
 
     @Override
@@ -365,8 +387,26 @@ public class DefaultOcflRepository implements OcflRepository {
     }
 
     @Override
+    public ObjectLock getObjectLock() {
+        return objectLock;
+    }
+
+    @Override
     public void close() throws IOException {
-        storageRoot.close();
+        try {
+            storageRoot.close();
+        } finally {
+            if (objectLock instanceof AutoCloseable autoCloseable) {
+                try {
+                    autoCloseable.close();
+                } catch (Exception e) {
+                    if (e instanceof IOException ioe) {
+                        throw ioe;
+                    }
+                    throw new IOException("Failed to close object lock: " + e.getMessage(), e);
+                }
+            }
+        }
     }
 
     /**
@@ -377,6 +417,7 @@ public class DefaultOcflRepository implements OcflRepository {
         private OcflVersion defaultVersion = OcflVersion.V1_1;
         private DigestAlgorithm defaultDigestAlgorithm = DigestAlgorithm.SHA512;
         private OcflLogger logger = OcflLogger.nop();
+        private ObjectLock objectLock = ObjectLock.inMemory();
 
         @Override
         public Builder withStorageRoot(StorageRoot storageRoot) {
@@ -417,11 +458,17 @@ public class DefaultOcflRepository implements OcflRepository {
         }
 
         @Override
+        public Builder withObjectLock(ObjectLock objectLock) {
+            this.objectLock = objectLock != null ? objectLock : ObjectLock.inMemory();
+            return this;
+        }
+
+        @Override
         public OcflRepository build() {
             if (storageRoot == null) {
                 throw new IllegalStateException("StorageRoot must be specified (via withStorageRoot, withPath, or withFileSystem)");
             }
-            return new DefaultOcflRepository(storageRoot, defaultVersion, defaultDigestAlgorithm, logger);
+            return new DefaultOcflRepository(storageRoot, defaultVersion, defaultDigestAlgorithm, logger, objectLock);
         }
     }
 }
