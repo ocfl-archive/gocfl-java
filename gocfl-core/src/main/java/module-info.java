@@ -24,6 +24,8 @@ open module org.gocfl {
     exports org.gocfl.ocfl;
     exports org.gocfl.ocfl.repository;
     exports org.gocfl.ocfl.lock;
+    exports org.gocfl.ocfl.cache;
+    exports org.gocfl.ocfl.metadata;
     exports org.gocfl.ocfl.version;
     exports org.gocfl.ocfl.validation;
     exports org.gocfl.ocfl.inventory;

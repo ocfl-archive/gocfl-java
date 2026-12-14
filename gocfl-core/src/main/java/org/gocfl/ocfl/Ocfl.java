@@ -15,6 +15,7 @@
  */
 package org.gocfl.ocfl;
 
+import org.gocfl.ocfl.cache.InventoryCache;
 import org.gocfl.ocfl.extension.ExtensionFactory;
 import org.gocfl.ocfl.extension.ExtensionManager;
 import org.gocfl.ocfl.extension.io.ExtensionFileSystem;
@@ -25,11 +26,13 @@ import org.gocfl.ocfl.inventory.DigestAlgorithm;
 import org.gocfl.ocfl.inventory.Metadata;
 import org.gocfl.ocfl.inventory.VersionNumber;
 import org.gocfl.ocfl.logger.OcflLogger;
+import org.gocfl.ocfl.metadata.ObjectMetadataStore;
 import org.gocfl.ocfl.object.Extractor;
 import org.gocfl.ocfl.object.Initializer;
 import org.gocfl.ocfl.object.Loader;
 import org.gocfl.ocfl.object.OcflObject;
 import org.gocfl.ocfl.object.Validator;
+import org.gocfl.ocfl.object.impl.DefaultObjectLoader;
 import org.gocfl.ocfl.repository.OcflRepository;
 import org.gocfl.ocfl.storageroot.StorageRoot;
 import org.gocfl.ocfl.validation.ErrorCode;
@@ -239,6 +242,34 @@ public final class Ocfl {
     }
 
     /**
+     * Loads an existing OCFL object from a virtual {@link ExtensionFileSystem} with logging.
+     *
+     * @param fsys   virtual filesystem scoped to the object root
+     * @param logger target logger
+     * @return loaded {@link OcflObject}
+     * @throws IOException if loading fails
+     */
+    public static OcflObject loadObject(ExtensionFileSystem fsys,
+                                        OcflLogger logger) throws IOException {
+        return loadObject(fsys, (Map<String, String>) null, (InventoryCache) null, logger);
+    }
+
+    /**
+     * Loads an existing OCFL object from a virtual {@link ExtensionFileSystem} with an optional inventory cache.
+     *
+     * @param fsys            virtual filesystem scoped to the object root
+     * @param cache           optional inventory cache
+     * @param logger          target logger
+     * @return loaded {@link OcflObject}
+     * @throws IOException if loading fails
+     */
+    public static OcflObject loadObject(ExtensionFileSystem fsys,
+                                        InventoryCache cache,
+                                        OcflLogger logger) throws IOException {
+        return loadObject(fsys, (Map<String, String>) null, cache, logger);
+    }
+
+    /**
      * Loads an existing OCFL object from a virtual {@link ExtensionFileSystem}.
      *
      * @param fsys            virtual filesystem scoped to the object root
@@ -249,6 +280,23 @@ public final class Ocfl {
      */
     public static OcflObject loadObject(ExtensionFileSystem fsys,
                                         Map<String, String> extensionParams,
+                                        OcflLogger logger) throws IOException {
+        return loadObject(fsys, extensionParams, null, logger);
+    }
+
+    /**
+     * Loads an existing OCFL object from a virtual {@link ExtensionFileSystem} with extension parameters and cache.
+     *
+     * @param fsys            virtual filesystem scoped to the object root
+     * @param extensionParams optional extension configuration parameters map
+     * @param cache           optional inventory cache
+     * @param logger          target logger
+     * @return loaded {@link OcflObject}
+     * @throws IOException if loading fails
+     */
+    public static OcflObject loadObject(ExtensionFileSystem fsys,
+                                        Map<String, String> extensionParams,
+                                        InventoryCache cache,
                                         OcflLogger logger) throws IOException {
         Objects.requireNonNull(fsys, "fsys must not be null");
         if (logger == null) {
@@ -279,6 +327,9 @@ public final class Ocfl {
                 .withWriteFS(fsys);
 
         try (Loader loader = obj.getLoader()) {
+            if (loader instanceof DefaultObjectLoader dol && cache != null) {
+                dol.withInventoryCache(cache);
+            }
             loader.load();
         }
 
@@ -1052,7 +1103,7 @@ public final class Ocfl {
         }
 
         logger.debug("Extracting object with version: %s", version);
-        OcflObject obj = loadObject(objectFS, null, logger);
+        OcflObject obj = loadObject(objectFS, logger);
 
         try (Extractor extractor = obj.getExtractor().withDestFS(destFS)) {
             extractor.extract(version, withManifest, area);
@@ -1115,7 +1166,7 @@ public final class Ocfl {
             logger = OcflLogger.nop();
         }
         logger.debug("Extracting metadata from object at '%s'", objectFS.getRootPath());
-        OcflObject obj = loadObject(objectFS, null, logger);
+        OcflObject obj = loadObject(objectFS, logger);
         try (Extractor extractor = obj.getExtractor().withDestFS(null)) {
             return extractor.getMetadata();
         }
@@ -1276,5 +1327,33 @@ public final class Ocfl {
      */
     public static org.gocfl.ocfl.lock.RedisObjectLock.Builder redisLock(org.gocfl.ocfl.lock.RedisClientAdapter adapter) {
         return org.gocfl.ocfl.lock.ObjectLock.redis(adapter);
+    }
+
+    /**
+     * Creates an in-memory {@link InventoryCache} with default capacity and TTL.
+     *
+     * @return in-memory inventory cache
+     */
+    public static InventoryCache inMemoryCache() {
+        return InventoryCache.inMemory();
+    }
+
+    /**
+     * Creates an in-memory {@link ObjectMetadataStore}.
+     *
+     * @return in-memory object metadata store
+     */
+    public static ObjectMetadataStore inMemoryMetadataStore() {
+        return ObjectMetadataStore.inMemory();
+    }
+
+    /**
+     * Creates a database-backed {@link ObjectMetadataStore}.
+     *
+     * @param dataSource SQL DataSource
+     * @return database metadata store
+     */
+    public static ObjectMetadataStore dbMetadataStore(javax.sql.DataSource dataSource) {
+        return ObjectMetadataStore.database(dataSource);
     }
 }

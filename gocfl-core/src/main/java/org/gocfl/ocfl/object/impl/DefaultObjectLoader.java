@@ -15,6 +15,7 @@
  */
 package org.gocfl.ocfl.object.impl;
 
+import org.gocfl.ocfl.cache.InventoryCache;
 import org.gocfl.ocfl.extension.ExtensionFactory;
 import org.gocfl.ocfl.extension.ExtensionManager;
 import org.gocfl.ocfl.extension.io.ExtensionFileSystem;
@@ -37,6 +38,7 @@ public class DefaultObjectLoader implements Loader {
     private OcflObject object;
     private ExtensionFactory extensionFactory;
     private OcflLogger logger = OcflLogger.nop();
+    private InventoryCache inventoryCache;
 
     /**
      * Constructs a new unattached {@code DefaultObjectLoader}.
@@ -94,6 +96,17 @@ public class DefaultObjectLoader implements Loader {
         return this;
     }
 
+    /**
+     * Sets an optional {@link InventoryCache} to populate upon reading the root inventory.
+     *
+     * @param inventoryCache inventory cache
+     * @return this loader for chaining
+     */
+    public DefaultObjectLoader withInventoryCache(InventoryCache inventoryCache) {
+        this.inventoryCache = inventoryCache;
+        return this;
+    }
+
     @Override
     public void load() throws IOException {
         if (object == null) {
@@ -132,6 +145,9 @@ public class DefaultObjectLoader implements Loader {
         String inventoryJson = readFS.readString(inventoryPath);
         Inventory inventory = Inventory.deserialize(inventoryJson);
         object.withInventory(inventory);
+        if (inventoryCache != null && inventory != null) {
+            inventoryCache.put(inventory);
+        }
     }
 
     private String findInventoryPath(ExtensionFileSystem fs) throws IOException {

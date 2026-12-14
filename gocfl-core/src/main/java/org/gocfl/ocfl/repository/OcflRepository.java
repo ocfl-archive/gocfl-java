@@ -15,11 +15,13 @@
  */
 package org.gocfl.ocfl.repository;
 
+import org.gocfl.ocfl.cache.InventoryCache;
 import org.gocfl.ocfl.extension.io.ExtensionFileSystem;
 import org.gocfl.ocfl.inventory.DigestAlgorithm;
 import org.gocfl.ocfl.inventory.VersionNumber;
 import org.gocfl.ocfl.lock.ObjectLock;
 import org.gocfl.ocfl.logger.OcflLogger;
+import org.gocfl.ocfl.metadata.ObjectMetadataStore;
 import org.gocfl.ocfl.storageroot.StorageRoot;
 import org.gocfl.ocfl.validation.ValidationStatus;
 import org.gocfl.ocfl.version.OcflVersion;
@@ -366,6 +368,24 @@ public interface OcflRepository extends Closeable {
     ObjectLock getObjectLock();
 
     /**
+     * Returns the {@link InventoryCache} used by this repository.
+     *
+     * @return inventory cache
+     */
+    default InventoryCache getInventoryCache() {
+        return InventoryCache.noop();
+    }
+
+    /**
+     * Returns the {@link ObjectMetadataStore} index used by this repository.
+     *
+     * @return object metadata store
+     */
+    default ObjectMetadataStore getMetadataStore() {
+        return ObjectMetadataStore.noop();
+    }
+
+    /**
      * Returns a builder to construct an {@link OcflRepository}.
      *
      * @return repository builder
@@ -407,6 +427,8 @@ public interface OcflRepository extends Closeable {
         Builder withLogger(OcflLogger logger);
         Builder withObjectLock(ObjectLock objectLock);
         Builder withUpgradeObjectsOnWrite(boolean upgradeObjectsOnWrite);
+        Builder withInventoryCache(InventoryCache inventoryCache);
+        Builder withMetadataStore(ObjectMetadataStore metadataStore);
 
         /**
          * Fluent alias for {@link #withUpgradeObjectsOnWrite(boolean)}.
@@ -416,6 +438,26 @@ public interface OcflRepository extends Closeable {
          */
         default Builder upgradeObjectsOnWrite(boolean upgradeObjectsOnWrite) {
             return withUpgradeObjectsOnWrite(upgradeObjectsOnWrite);
+        }
+
+        /**
+         * Fluent alias for {@link #withInventoryCache(InventoryCache)}.
+         *
+         * @param inventoryCache inventory cache
+         * @return this builder
+         */
+        default Builder inventoryCache(InventoryCache inventoryCache) {
+            return withInventoryCache(inventoryCache);
+        }
+
+        /**
+         * Fluent alias for {@link #withMetadataStore(ObjectMetadataStore)}.
+         *
+         * @param metadataStore object metadata store
+         * @return this builder
+         */
+        default Builder metadataStore(ObjectMetadataStore metadataStore) {
+            return withMetadataStore(metadataStore);
         }
 
         OcflRepository build();

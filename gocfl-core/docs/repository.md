@@ -556,3 +556,60 @@ OcflRepository redisRepo = OcflRepository.builder()
         .withObjectLock(redisLock)
         .build();
 ```
+
+---
+
+## Caching & Cloud Consistency (`org.gocfl.ocfl.cache` & `org.gocfl.ocfl.metadata`)
+
+To optimize S3/cloud roundtrips and provide $O(1)$ lookups, `OcflRepository` seamlessly coordinates with `InventoryCache` and `ObjectMetadataStore`.
+
+> 📖 **Full Documentation**: For in-depth architectural details, database schemas, Redis caching, and low-level SPI pass-through, see [**docs/cache.md**](cache.md).
+
+```mermaid
+flowchart TD
+    subgraph RepoLayer ["OcflRepository Facade"]
+        Repo["<b>DefaultOcflRepository</b>"]
+    end
+
+    subgraph Caching ["Caching Subsystem"]
+        IC["<b>InventoryCache</b><br/>• <code>InMemoryInventoryCache</code> (LRU/TTL)<br/>• <code>RedisInventoryCache</code> (Clustered)"]
+    end
+
+    subgraph Metadata ["Consistency & Indexing Layer"]
+        MS["<b>ObjectMetadataStore</b><br/>• <code>DbObjectMetadataStore</code> (SQL Tables)<br/>• <code>InMemoryObjectMetadataStore</code>"]
+    end
+
+    subgraph Storage ["Storage Root (S3 / FileSystem)"]
+        S3["<b>StorageRoot / S3 Bucket</b>"]
+    end
+
+    Repo -->|1. Fast Cached Reads| IC
+    Repo -->|2. O(1) Index & Streaming| MS
+    Repo -->|3. Storage Fallback / Writes| S3
+```
+
+### Full Enterprise Repository Example (Locking + Caching + Metadata Index)
+
+```java
+import org.gocfl.ocfl.cache.InventoryCache;
+import org.gocfl.ocfl.lock.DbObjectLock;
+import org.gocfl.ocfl.metadata.DbObjectMetadataStore;
+import org.gocfl.ocfl.repository.OcflRepository;
+import javax.sql.DataSource;
+import java.nio.file.Path;
+import java.time.Duration;
+
+DataSource dataSource = getProductionDataSource();
+
+OcflRepository enterpriseRepo = OcflRepository.builder()
+        .withPath(Path.of("/data/archive-storage-root"))
+        // 1. Distributed Write Lock
+        .withObjectLock(DbObjectLock.of(dataSource))
+        // 2. High-Performance LRU/TTL Inventory Cache
+        .withInventoryCache(InventoryCache.inMemory(20_000, Duration.ofMinutes(30)))
+        // 3. Database Metadata Consistency & Fast Index Store
+        .withMetadataStore(DbObjectMetadataStore.of(dataSource))
+        // 4. Transparent Upgrades on Write (1.0 -> 1.1)
+        .withUpgradeObjectsOnWrite(true)
+        .build();
+```

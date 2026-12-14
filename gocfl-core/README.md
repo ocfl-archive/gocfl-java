@@ -31,6 +31,8 @@ graph TD
 | **`org.gocfl.ocfl`** | High-level orchestration facade and convenience one-liners for loading, initializing, validating, extracting, and version detection. | [**docs/ocfl.md**](docs/ocfl.md) |
 | **`org.gocfl.ocfl.repository`** | High-level repository abstraction (modeled after `ocfl-java`, optional DX facade) for ingesting, updating, reading, streaming, and validating OCFL objects. | [**docs/repository.md**](docs/repository.md) |
 | **`org.gocfl.ocfl.lock`** | Distributed locking & clustering framework: Virtual Thread `InMemoryObjectLock`, SQL Lease `DbObjectLock` (Postgres, MariaDB, H2, SQLite, Oracle), and `RedisObjectLock`. | [**docs/lock.md**](docs/lock.md) |
+| **`org.gocfl.ocfl.cache`** | High-performance inventory caching: Virtual-Thread-safe LRU/TTL `InMemoryInventoryCache` and cluster-wide `RedisInventoryCache`. | [**docs/cache.md**](docs/cache.md) |
+| **`org.gocfl.ocfl.metadata`** | Cloud-consistency and metadata index layer: transactional `DbObjectMetadataStore` (SQL) and `InMemoryObjectMetadataStore` for fast O(1) lookups and streaming. | [**docs/cache.md**](docs/cache.md) |
 | **`org.gocfl.ocfl.version`** | OCFL version management (`1.0`, `1.1`, and prepared draft fragments for `2.0`), Namaste declaration file utilities, version comparison operations, and embedded specifications. | [**docs/version.md**](docs/version.md) |
 | **`org.gocfl.ocfl.validation`** | OCFL validation error & warning codes (`E000`–`E112`, `W000`–`W016`), immutable error instances, dynamic JSON error catalogs, and status collectors. | [**docs/validation.md**](docs/validation.md) |
 | **`org.gocfl.ocfl.inventory`** | OCFL Inventory (`inventory.json`) representation, Version history, Manifest, State, Fixity blocks, cryptographic digests, and metadata obfuscation. | [**docs/inventory.md**](docs/inventory.md) |
@@ -48,6 +50,7 @@ graph TD
 - [High-Level Facade (`docs/ocfl.md`)](docs/ocfl.md)
 - [High-Level Repository Facade (`docs/repository.md`)](docs/repository.md)
 - [Distributed Locking & Clustering (`docs/lock.md`)](docs/lock.md)
+- [Caching & Cloud Consistency (`docs/cache.md`)](docs/cache.md)
 - [OCFL Versions & Namaste (`docs/version.md`)](docs/version.md)
 - [Validation & Error Codes (`docs/validation.md`)](docs/validation.md)
 - [Inventory & Manifest (`docs/inventory.md`)](docs/inventory.md)

@@ -140,7 +140,7 @@ public class OcflTest {
                 assertThat(objFS.exists("v1/content/data/sample.txt")).isTrue();
 
                 // 3. Load Object
-                OcflObject loadedObj = Ocfl.loadObject(objFS, null, OcflLogger.nop());
+                OcflObject loadedObj = Ocfl.loadObject(objFS, OcflLogger.nop());
                 assertThat(loadedObj).isNotNull();
                 assertThat(loadedObj.getInventory()).isNotNull();
                 assertThat(loadedObj.getInventory().getId()).isEqualTo("urn:example:doc001");

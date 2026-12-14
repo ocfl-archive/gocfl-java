@@ -16,6 +16,7 @@
 package org.gocfl.ocfl.repository;
 
 import org.gocfl.ocfl.Ocfl;
+import org.gocfl.ocfl.cache.InventoryCache;
 import org.gocfl.ocfl.extension.io.ExtensionFileSystem;
 import org.gocfl.ocfl.inventory.DigestAlgorithm;
 import org.gocfl.ocfl.inventory.Inventory;
@@ -24,6 +25,9 @@ import org.gocfl.ocfl.inventory.Version;
 import org.gocfl.ocfl.inventory.VersionNumber;
 import org.gocfl.ocfl.inventory.Versions;
 import org.gocfl.ocfl.lock.ObjectLock;
+import org.gocfl.ocfl.metadata.NoOpObjectMetadataStore;
+import org.gocfl.ocfl.metadata.ObjectMetadata;
+import org.gocfl.ocfl.metadata.ObjectMetadataStore;
 import org.gocfl.ocfl.object.Extractor;
 import org.gocfl.ocfl.object.OcflObject;
 import org.gocfl.ocfl.object.VersionWriter;
@@ -60,6 +64,8 @@ public class DefaultOcflRepository implements OcflRepository {
     private final OcflLogger logger;
     private final ObjectLock objectLock;
     private final boolean upgradeObjectsOnWrite;
+    private final InventoryCache inventoryCache;
+    private final ObjectMetadataStore metadataStore;
 
     /**
      * Constructs a new {@code DefaultOcflRepository} with default in-memory locking.
@@ -73,7 +79,7 @@ public class DefaultOcflRepository implements OcflRepository {
                                  OcflVersion defaultVersion,
                                  DigestAlgorithm defaultDigestAlgorithm,
                                  OcflLogger logger) {
-        this(storageRoot, defaultVersion, defaultDigestAlgorithm, logger, ObjectLock.inMemory(), false);
+        this(storageRoot, defaultVersion, defaultDigestAlgorithm, logger, ObjectLock.inMemory(), false, InventoryCache.noop(), ObjectMetadataStore.noop());
     }
 
     /**
@@ -90,7 +96,7 @@ public class DefaultOcflRepository implements OcflRepository {
                                  DigestAlgorithm defaultDigestAlgorithm,
                                  OcflLogger logger,
                                  ObjectLock objectLock) {
-        this(storageRoot, defaultVersion, defaultDigestAlgorithm, logger, objectLock, false);
+        this(storageRoot, defaultVersion, defaultDigestAlgorithm, logger, objectLock, false, InventoryCache.noop(), ObjectMetadataStore.noop());
     }
 
     /**
@@ -109,37 +115,89 @@ public class DefaultOcflRepository implements OcflRepository {
                                  OcflLogger logger,
                                  ObjectLock objectLock,
                                  boolean upgradeObjectsOnWrite) {
+        this(storageRoot, defaultVersion, defaultDigestAlgorithm, logger, objectLock, upgradeObjectsOnWrite, InventoryCache.noop(), ObjectMetadataStore.noop());
+    }
+
+    /**
+     * Constructs a new {@code DefaultOcflRepository} with all enterprise components configured.
+     *
+     * @param storageRoot            underlying storage root
+     * @param defaultVersion         default OCFL version for newly created objects
+     * @param defaultDigestAlgorithm default digest algorithm for newly created objects
+     * @param logger                 target logger
+     * @param objectLock             object lock coordinator
+     * @param upgradeObjectsOnWrite  whether to upgrade older OCFL objects to defaultVersion when writing new versions
+     * @param inventoryCache         inventory caching provider
+     * @param metadataStore          metadata consistency and indexing store
+     */
+    public DefaultOcflRepository(StorageRoot storageRoot,
+                                 OcflVersion defaultVersion,
+                                 DigestAlgorithm defaultDigestAlgorithm,
+                                 OcflLogger logger,
+                                 ObjectLock objectLock,
+                                 boolean upgradeObjectsOnWrite,
+                                 InventoryCache inventoryCache,
+                                 ObjectMetadataStore metadataStore) {
         this.storageRoot = Objects.requireNonNull(storageRoot, "storageRoot must not be null");
         this.defaultVersion = defaultVersion != null ? defaultVersion : storageRoot.getVersion();
         this.defaultDigestAlgorithm = defaultDigestAlgorithm != null ? defaultDigestAlgorithm : storageRoot.getDigest();
         this.logger = logger != null ? logger : OcflLogger.nop();
         this.objectLock = objectLock != null ? objectLock : ObjectLock.inMemory();
         this.upgradeObjectsOnWrite = upgradeObjectsOnWrite;
+        this.inventoryCache = inventoryCache != null ? inventoryCache : InventoryCache.noop();
+        this.metadataStore = metadataStore != null ? metadataStore : ObjectMetadataStore.noop();
     }
 
     @Override
     public boolean containsObject(String objectId) throws IOException {
         Objects.requireNonNull(objectId, "objectId must not be null");
+        if (inventoryCache.get(objectId).isPresent()) {
+            return true;
+        }
+        if (metadataStore != null && !(metadataStore instanceof NoOpObjectMetadataStore)) {
+            return metadataStore.containsObject(objectId);
+        }
         return storageRoot.objectExists(objectId);
     }
 
     @Override
     public Optional<ObjectDetails> findObject(String objectId) throws IOException {
         Objects.requireNonNull(objectId, "objectId must not be null");
-        if (!storageRoot.objectExists(objectId)) {
+
+        // 1. Fast Cache Hit
+        Optional<Inventory> cachedInv = inventoryCache.get(objectId);
+        if (cachedInv.isPresent()) {
+            return Optional.of(buildObjectDetails(cachedInv.get(), defaultVersion));
+        }
+
+        // 2. Metadata Store existence check
+        if (metadataStore != null && !(metadataStore instanceof NoOpObjectMetadataStore)) {
+            if (!metadataStore.containsObject(objectId) && !storageRoot.objectExists(objectId)) {
+                return Optional.empty();
+            }
+        } else if (!storageRoot.objectExists(objectId)) {
             return Optional.empty();
         }
 
+        // 3. Storage Load
         String relFolder = storageRoot.idToFolder(objectId);
         ExtensionFileSystem objFS = storageRoot.getReadFS().subFileSystem(relFolder);
-        OcflObject obj = Ocfl.loadObject(objFS, null, logger);
+        OcflObject obj = Ocfl.loadObject(objFS, inventoryCache, logger);
 
         Inventory inv = obj.getInventory();
         if (inv == null) {
             throw new IOException("Object has no inventory: " + objectId);
         }
 
-        // Collect version history
+        inventoryCache.put(inv);
+        if (metadataStore != null && !(metadataStore instanceof NoOpObjectMetadataStore)) {
+            metadataStore.putMetadata(ObjectMetadata.fromInventory(inv, obj.getVersion(), relFolder));
+        }
+
+        return Optional.of(buildObjectDetails(inv, obj.getVersion()));
+    }
+
+    private ObjectDetails buildObjectDetails(Inventory inv, OcflVersion version) {
         List<ObjectDetails.VersionDetail> versionDetails = new ArrayList<>();
         Versions versions = inv.getVersions();
         if (versions != null) {
@@ -152,7 +210,6 @@ public class DefaultOcflRepository implements OcflRepository {
             }
         }
 
-        // Collect HEAD state files
         Map<String, String> filesMap = new LinkedHashMap<>();
         VersionNumber head = inv.getHead();
         if (versions != null && head != null && versions.hasVersion(head)) {
@@ -168,14 +225,14 @@ public class DefaultOcflRepository implements OcflRepository {
             }
         }
 
-        return Optional.of(new ObjectDetails(
+        return new ObjectDetails(
                 inv.getId(),
-                obj.getVersion(),
+                version != null ? version : defaultVersion,
                 head,
                 inv.getDigestAlgorithm(),
                 versionDetails,
                 filesMap
-        ));
+        );
     }
 
     @Override
@@ -213,7 +270,7 @@ public class DefaultOcflRepository implements OcflRepository {
             if (!storageRoot.objectExists(objectId)) {
                 obj = Ocfl.initObject(objWriteFS, defaultVersion, objectId, defaultDigestAlgorithm, null, null, logger);
             } else {
-                obj = Ocfl.loadObject(objWriteFS, null, logger);
+                obj = Ocfl.loadObject(objWriteFS, inventoryCache, logger);
                 if (upgradeObjectsOnWrite && defaultVersion != null && defaultVersion.isGreaterThan(obj.getVersion())) {
                     obj.withTargetVersion(defaultVersion);
                 }
@@ -225,6 +282,13 @@ public class DefaultOcflRepository implements OcflRepository {
             }
 
             storageRoot.setModified();
+
+            if (obj.getInventory() != null) {
+                inventoryCache.put(obj.getInventory());
+                if (metadataStore != null && !(metadataStore instanceof NoOpObjectMetadataStore)) {
+                    metadataStore.putMetadata(ObjectMetadata.fromInventory(obj.getInventory(), obj.getVersion(), relFolder));
+                }
+            }
         });
     }
 
@@ -245,7 +309,7 @@ public class DefaultOcflRepository implements OcflRepository {
 
         String relFolder = storageRoot.idToFolder(objectId);
         ExtensionFileSystem objFS = storageRoot.getReadFS().subFileSystem(relFolder);
-        OcflObject obj = Ocfl.loadObject(objFS, null, logger);
+        OcflObject obj = Ocfl.loadObject(objFS, inventoryCache, logger);
 
         try (Extractor extractor = obj.getExtractor().withDestFS(destFS)) {
             extractor.extract(version, false, "");
@@ -262,7 +326,7 @@ public class DefaultOcflRepository implements OcflRepository {
 
         String relFolder = storageRoot.idToFolder(objectId);
         ExtensionFileSystem objFS = storageRoot.getReadFS().subFileSystem(relFolder);
-        OcflObject obj = Ocfl.loadObject(objFS, null, logger);
+        OcflObject obj = Ocfl.loadObject(objFS, inventoryCache, logger);
 
         if (version == null || version.isLatest()) {
             try {
@@ -302,13 +366,17 @@ public class DefaultOcflRepository implements OcflRepository {
 
     @Override
     public Stream<String> streamObjectIds() throws IOException {
+        if (metadataStore != null && !(metadataStore instanceof NoOpObjectMetadataStore)) {
+            return metadataStore.streamObjectIds();
+        }
+
         List<String> folders = storageRoot.getObjectFolders();
         ExtensionFileSystem readFS = storageRoot.getReadFS();
         return folders.stream()
                 .map(folder -> {
                     try {
                         ExtensionFileSystem objFS = readFS.subFileSystem(folder);
-                        OcflObject obj = Ocfl.loadObject(objFS, null, OcflLogger.nop());
+                        OcflObject obj = Ocfl.loadObject(objFS, inventoryCache, OcflLogger.nop());
                         if (obj != null && obj.getInventory() != null && obj.getInventory().getId() != null) {
                             return obj.getInventory().getId();
                         }
@@ -402,6 +470,11 @@ public class DefaultOcflRepository implements OcflRepository {
                 }
                 storageRoot.setModified();
             }
+
+            inventoryCache.invalidate(objectId);
+            if (metadataStore != null && !(metadataStore instanceof NoOpObjectMetadataStore)) {
+                metadataStore.deleteMetadata(objectId);
+            }
         });
     }
 
@@ -421,19 +494,40 @@ public class DefaultOcflRepository implements OcflRepository {
     }
 
     @Override
+    public InventoryCache getInventoryCache() {
+        return inventoryCache;
+    }
+
+    @Override
+    public ObjectMetadataStore getMetadataStore() {
+        return metadataStore;
+    }
+
+    @Override
     public void close() throws IOException {
         try {
             storageRoot.close();
         } finally {
-            if (objectLock instanceof AutoCloseable autoCloseable) {
-                try {
+            try {
+                if (objectLock instanceof AutoCloseable autoCloseable) {
                     autoCloseable.close();
-                } catch (Exception e) {
-                    if (e instanceof IOException ioe) {
-                        throw ioe;
-                    }
-                    throw new IOException("Failed to close object lock: " + e.getMessage(), e);
                 }
+            } catch (Exception e) {
+                logger.warn("Error closing object lock: %s", e.getMessage());
+            }
+            try {
+                if (inventoryCache instanceof AutoCloseable autoCloseable) {
+                    autoCloseable.close();
+                }
+            } catch (Exception e) {
+                logger.warn("Error closing inventory cache: %s", e.getMessage());
+            }
+            try {
+                if (metadataStore instanceof AutoCloseable autoCloseable) {
+                    autoCloseable.close();
+                }
+            } catch (Exception e) {
+                logger.warn("Error closing metadata store: %s", e.getMessage());
             }
         }
     }
@@ -448,6 +542,8 @@ public class DefaultOcflRepository implements OcflRepository {
         private OcflLogger logger = OcflLogger.nop();
         private ObjectLock objectLock = ObjectLock.inMemory();
         private boolean upgradeObjectsOnWrite = false;
+        private InventoryCache inventoryCache = InventoryCache.noop();
+        private ObjectMetadataStore metadataStore = ObjectMetadataStore.noop();
 
         @Override
         public Builder withStorageRoot(StorageRoot storageRoot) {
@@ -500,11 +596,23 @@ public class DefaultOcflRepository implements OcflRepository {
         }
 
         @Override
+        public Builder withInventoryCache(InventoryCache inventoryCache) {
+            this.inventoryCache = inventoryCache != null ? inventoryCache : InventoryCache.noop();
+            return this;
+        }
+
+        @Override
+        public Builder withMetadataStore(ObjectMetadataStore metadataStore) {
+            this.metadataStore = metadataStore != null ? metadataStore : ObjectMetadataStore.noop();
+            return this;
+        }
+
+        @Override
         public OcflRepository build() {
             if (storageRoot == null) {
                 throw new IllegalStateException("StorageRoot must be specified (via withStorageRoot, withPath, or withFileSystem)");
             }
-            return new DefaultOcflRepository(storageRoot, defaultVersion, defaultDigestAlgorithm, logger, objectLock, upgradeObjectsOnWrite);
+            return new DefaultOcflRepository(storageRoot, defaultVersion, defaultDigestAlgorithm, logger, objectLock, upgradeObjectsOnWrite, inventoryCache, metadataStore);
         }
     }
 }
