@@ -4,36 +4,68 @@ Runnable examples, quickstarts, and integration walkthroughs for **gocfl-java** 
 
 ---
 
-## Overview
+## Architecture Overview
 
-This module provides standalone, executable Java programs demonstrating common OCFL operations corresponding to the `gocfl` Go examples:
+`gocfl-java` provides two complementary API layers:
+1. **Low-Level Core API (`Ocfl`, `StorageRoot`, `OcflObject`, `VersionWriter`)**: Fine-grained, direct control over storage roots, object structures, Namaste files, and version writer sessions.
+2. **High-Level Repository Facade (`OcflRepository`, `ObjectUpdater`)**: Developer-friendly, high-level abstraction managing automatic routing, thread-safe object locking, staged transactional updates, and direct content I/O.
 
 ```mermaid
-graph LR
-    SR["1. StorageRootInitExample<br/>(Initialize Storage Root)"] --> OA["2. ObjectAddExample<br/>(Create Object & v1)"]
-    OA --> OU["3. ObjectUpdateExample<br/>(Mutate Files & v2)"]
-    OU --> OV["4. ObjectValidateExample<br/>(Validate Spec Compliance)"]
-    OU --> OE["5. ObjectExtractExample<br/>(Extract Version Content)"]
-    OU --> OM["6. ObjectMetadataExample<br/>(Inspect Inventory & Hashes)"]
-    
-    subgraph "All-In-One"
-        FC["FullLifecycleCreateExample<br/>(StorageRoot + Object + v1 + Validation)"]
+graph TD
+    subgraph "High-Level Repository API (OcflRepository)"
+        R1["RepositoryInitExample<br/>(Initialize/Load Repository)"] --> R2["RepositoryPutExample<br/>(Ingest Directory / Auto-create)"]
+        R2 --> R3["RepositoryUpdateExample<br/>(Staged Mutations & Fixity)"]
+        R3 --> R4["RepositoryReadExample<br/>(Direct Read & Extraction)"]
+        R3 --> R5["RepositoryInspectExample<br/>(List, Describe, Validate)"]
+        R3 --> R6["RepositoryPurgeExample<br/>(Clean Object Deletion)"]
+        
+        subgraph "Repository All-In-One"
+            RL["RepositoryLifecycleExample<br/>(Full Repository Lifecycle)"]
+        end
+    end
+
+    subgraph "Low-Level Core API (StorageRoot & OcflObject)"
+        SR["StorageRootInitExample<br/>(Initialize Storage Root)"] --> OA["ObjectAddExample<br/>(Create Object & v1)"]
+        OA --> OU["ObjectUpdateExample<br/>(Mutate Files & v2)"]
+        OU --> OV["ObjectValidateExample<br/>(Validate Spec Compliance)"]
+        OU --> OE["ObjectExtractExample<br/>(Extract Version Content)"]
+        OU --> OM["ObjectMetadataExample<br/>(Inspect Inventory & Hashes)"]
+        
+        subgraph "Core All-In-One"
+            FC["FullLifecycleCreateExample<br/>(StorageRoot + Object + v1 + Validation)"]
+        end
     end
 ```
 
 ---
 
-## Available Examples
+## Available Examples & Documentation
 
-| Example Class | Corresponds to Go | Description |
+Every example has a dedicated, in-depth Markdown documentation guide with Mermaid diagrams, code walkthroughs, and CLI flags:
+
+### 1. High-Level `OcflRepository` Examples
+
+| Example Class | Documentation Guide | Description |
 |---|---|---|
-| **`StorageRootInitExample`** | `storageroot_init` | Initializes a new OCFL Storage Root directory (`0=ocfl_1.1`). |
-| **`ObjectAddExample`** | `object_add` | Bootstraps a new OCFL Object and commits initial files in Version 1 (`v1`). |
-| **`ObjectUpdateExample`** | `object_upd` | Updates an existing object with file renames, deletions, and new files in Version 2 (`v2`). |
-| **`ObjectValidateExample`** | `object_validate` | Validates an OCFL Object against the OCFL Specification (Namaste, digests, sidecars). |
-| **`ObjectExtractExample`** | `object_extract` | Extracts files from an OCFL Object version into a destination directory. |
-| **`ObjectMetadataExample`** | `object_metadata` | Reads and formats structural and cryptographic metadata from `inventory.json`. |
-| **`FullLifecycleCreateExample`** | `create` | Complete end-to-end lifecycle walkthrough from storage root initialization to object validation. |
+| **`RepositoryInitExample`** | [**docs/repository-init.md**](docs/repository-init.md) | Initializes or loads an `OcflRepository` using the builder and validates root conformance. |
+| **`RepositoryPutExample`** | [**docs/repository-put.md**](docs/repository-put.md) | Ingests an entire directory into an object with automatic object bootstrapping and versioning. |
+| **`RepositoryUpdateExample`** | [**docs/repository-update.md**](docs/repository-update.md) | Performs granular staged updates (add, stream, rename, remove, fixity) via `ObjectUpdater`. |
+| **`RepositoryReadExample`** | [**docs/repository-read.md**](docs/repository-read.md) | Reads file contents directly as strings/bytes/streams and extracts version payloads to disk. |
+| **`RepositoryInspectExample`** | [**docs/repository-inspect.md**](docs/repository-inspect.md) | Lists objects, displays version history and manifest digests (`ObjectDetails`), and validates spec compliance. |
+| **`RepositoryPurgeExample`** | [**docs/repository-purge.md**](docs/repository-purge.md) | Permanently deletes an object and its folder hierarchy from the repository. |
+| **`RepositoryLifecycleExample`** | [**docs/repository-lifecycle.md**](docs/repository-lifecycle.md) | Complete end-to-end repository lifecycle walkthrough (init, put, update, read, inspect, validate, extract, purge). |
+
+### 2. Low-Level Core API Examples
+
+| Example Class | Documentation Guide | Description |
+|---|---|---|
+| **`StorageRootInitExample`** | [**docs/storageroot-init.md**](docs/storageroot-init.md) | Initializes a new OCFL Storage Root directory (`0=ocfl_1.1`). |
+| **`ObjectAddExample`** | [**docs/object-add.md**](docs/object-add.md) | Bootstraps a new OCFL Object and commits initial files in Version 1 (`v1`). |
+| **`ObjectUpdateExample`** | [**docs/object-update.md**](docs/object-update.md) | Updates an existing object with file renames, deletions, and new files in Version 2 (`v2`). |
+| **`ObjectValidateExample`** | [**docs/object-validate.md**](docs/object-validate.md) | Validates an OCFL Object against the OCFL Specification (Namaste, digests, sidecars). |
+| **`ObjectExtractExample`** | [**docs/object-extract.md**](docs/object-extract.md) | Extracts files from an OCFL Object version into a destination directory. |
+| **`ObjectMetadataExample`** | [**docs/object-metadata.md**](docs/object-metadata.md) | Reads and formats structural and cryptographic metadata from `inventory.json`. |
+| **`FullLifecycleCreateExample`** | [**docs/full-lifecycle-create.md**](docs/full-lifecycle-create.md) | Complete end-to-end lifecycle walkthrough from storage root initialization to object validation. |
 
 ---
 
@@ -46,7 +78,48 @@ Right-click on any example class (or click the green **Run** icon next to `publi
 
 ### 2. Using Maven Wrapper (`mvnw`)
 
-Execute any example directly from the command line using the `exec-maven-plugin`:
+Execute any example directly from the command line using `exec:java`:
+
+#### Running `OcflRepository` Examples
+
+```powershell
+# 1. Initialize or load an OCFL Repository
+.\mvnw.cmd -pl gocfl-examples compile exec:java `
+    -Dexec.mainClass="org.gocfl.examples.repository.RepositoryInitExample" `
+    -Dexec.args="-path ./my-repository"
+
+# 2. Ingest an entire directory as an object (v1)
+.\mvnw.cmd -pl gocfl-examples compile exec:java `
+    -Dexec.mainClass="org.gocfl.examples.repository.RepositoryPutExample" `
+    -Dexec.args="-path ./my-repository -id item-001"
+
+# 3. Apply staged updates (add, rename, remove, fixity) (v2)
+.\mvnw.cmd -pl gocfl-examples compile exec:java `
+    -Dexec.mainClass="org.gocfl.examples.repository.RepositoryUpdateExample" `
+    -Dexec.args="-path ./my-repository -id item-001"
+
+# 4. Read file content or extract version payload
+.\mvnw.cmd -pl gocfl-examples compile exec:java `
+    -Dexec.mainClass="org.gocfl.examples.repository.RepositoryReadExample" `
+    -Dexec.args="-path ./my-repository -id item-001 -dest ./extracted-files"
+
+# 5. Inspect repository objects, version history, and validation
+.\mvnw.cmd -pl gocfl-examples compile exec:java `
+    -Dexec.mainClass="org.gocfl.examples.repository.RepositoryInspectExample" `
+    -Dexec.args="-path ./my-repository -id item-001"
+
+# 6. Purge an object from the repository
+.\mvnw.cmd -pl gocfl-examples compile exec:java `
+    -Dexec.mainClass="org.gocfl.examples.repository.RepositoryPurgeExample" `
+    -Dexec.args="-path ./my-repository -id item-001"
+
+# 7. Run Complete Repository Lifecycle Walkthrough
+.\mvnw.cmd -pl gocfl-examples compile exec:java `
+    -Dexec.mainClass="org.gocfl.examples.repository.RepositoryLifecycleExample" `
+    -Dexec.args="-path ./my-repository -id lifecycle-demo-001"
+```
+
+#### Running Low-Level Core API Examples
 
 ```powershell
 # 1. Initialize a Storage Root
@@ -87,18 +160,15 @@ Execute any example directly from the command line using the `exec-maven-plugin`
 
 ---
 
-## Command Line Parameters
+## Detailed Guides Index
 
-All examples support standard CLI parameters:
-
-- **`-path <path>`**: Absolute or relative path to the OCFL Storage Root.
-- **`-id <object_id>`**: *(Optional)* The OCFL Object ID (defaults to `my-object-id`).
-- **`-objectpath <path>`**: *(Alternative)* Direct path to an OCFL Object directory (bypasses storage root folder routing).
-- **`-dest <path>`**: *(For extraction)* Destination directory where files will be extracted.
-- **`-version <vX>`**: *(For extraction)* Specific version number to extract (e.g. `v1`, defaults to head version).
-
----
-
-## Code Walkthroughs
-
-Detailed explanations and code snippets are available in [**docs/examples.md**](docs/examples.md).
+For comprehensive walkthroughs, architectural sequence diagrams, and Java 21 code examples, see:
+- [**Master Examples Guide (`docs/examples.md`)**](docs/examples.md)
+- [**OcflRepository Initialization Guide (`docs/repository-init.md`)**](docs/repository-init.md)
+- [**OcflRepository Put Object Guide (`docs/repository-put.md`)**](docs/repository-put.md)
+- [**OcflRepository Update Object Guide (`docs/repository-update.md`)**](docs/repository-update.md)
+- [**OcflRepository Read & Extract Guide (`docs/repository-read.md`)**](docs/repository-read.md)
+- [**OcflRepository Inspect & Validate Guide (`docs/repository-inspect.md`)**](docs/repository-inspect.md)
+- [**OcflRepository Purge Guide (`docs/repository-purge.md`)**](docs/repository-purge.md)
+- [**OcflRepository Lifecycle Guide (`docs/repository-lifecycle.md`)**](docs/repository-lifecycle.md)
+- [**Low-Level Core Examples Guides (`docs/storageroot-init.md`, etc.)**](docs/storageroot-init.md)

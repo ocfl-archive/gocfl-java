@@ -21,6 +21,13 @@ import org.gocfl.examples.object.ObjectExtractExample;
 import org.gocfl.examples.object.ObjectMetadataExample;
 import org.gocfl.examples.object.ObjectUpdateExample;
 import org.gocfl.examples.object.ObjectValidateExample;
+import org.gocfl.examples.repository.RepositoryInitExample;
+import org.gocfl.examples.repository.RepositoryInspectExample;
+import org.gocfl.examples.repository.RepositoryLifecycleExample;
+import org.gocfl.examples.repository.RepositoryPurgeExample;
+import org.gocfl.examples.repository.RepositoryPutExample;
+import org.gocfl.examples.repository.RepositoryReadExample;
+import org.gocfl.examples.repository.RepositoryUpdateExample;
 import org.gocfl.examples.storageroot.StorageRootInitExample;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -85,5 +92,52 @@ public class ExamplesExecutionTest {
         assertThat(objPath.resolve("inventory.json")).exists();
         assertThat(objPath.resolve("v1/content/README.md")).exists();
         assertThat(objPath.resolve("v1/content/data/info.txt")).exists();
+    }
+
+    @Test
+    @DisplayName("Should execute OcflRepository example pipeline sequentially")
+    public void testRepositoryExamplePipeline(@TempDir Path tempDir) throws Exception {
+        Path repoPath = tempDir.resolve("repo-root");
+        String objectId = "item-pipeline-test-01";
+        Path extractDest = tempDir.resolve("repo-extracted");
+
+        // 1. RepositoryInitExample
+        RepositoryInitExample.main(new String[]{"-path", repoPath.toString()});
+        assertThat(repoPath.resolve("0=ocfl_1.1")).exists();
+
+        // 2. RepositoryPutExample (v1)
+        RepositoryPutExample.main(new String[]{"-path", repoPath.toString(), "-id", objectId});
+        Path objPath = repoPath.resolve(objectId);
+        assertThat(objPath.resolve("0=ocfl_object_1.1")).exists();
+        assertThat(objPath.resolve("inventory.json")).exists();
+        assertThat(objPath.resolve("v1/content/README.md")).exists();
+
+        // 3. RepositoryUpdateExample (v2)
+        RepositoryUpdateExample.main(new String[]{"-path", repoPath.toString(), "-id", objectId});
+        assertThat(objPath.resolve("v2/content/reports/summary.txt")).exists();
+        assertThat(objPath.resolve("v2/content/metadata/status.json")).exists();
+
+        // 4. RepositoryReadExample
+        RepositoryReadExample.main(new String[]{"-path", repoPath.toString(), "-id", objectId, "-file", "reports/summary.txt", "-dest", extractDest.toString()});
+        assertThat(extractDest.resolve("reports/summary.txt")).exists();
+        assertThat(extractDest.resolve("metadata/status.json")).exists();
+
+        // 5. RepositoryInspectExample
+        RepositoryInspectExample.main(new String[]{"-path", repoPath.toString(), "-id", objectId});
+
+        // 6. RepositoryPurgeExample
+        RepositoryPurgeExample.main(new String[]{"-path", repoPath.toString(), "-id", objectId});
+        assertThat(objPath).doesNotExist();
+    }
+
+    @Test
+    @DisplayName("Should execute RepositoryLifecycleExample end-to-end")
+    public void testRepositoryLifecycleExample(@TempDir Path tempDir) throws Exception {
+        Path repoPath = tempDir.resolve("lifecycle-repo");
+        String objectId = "item-lifecycle-test";
+
+        RepositoryLifecycleExample.main(new String[]{"-path", repoPath.toString(), "-id", objectId});
+        assertThat(repoPath.resolve("0=ocfl_1.1")).exists();
+        assertThat(repoPath.resolve(objectId)).doesNotExist(); // Purged at end of lifecycle
     }
 }
