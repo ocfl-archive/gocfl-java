@@ -87,10 +87,10 @@ S3 credentials and custom endpoints (e.g. MinIO or LocalStack) can be provided i
 | :--- | :--- | :--- |
 | **`init`** | Initializes an empty OCFL storage root (`0=ocfl_1.x`) | ✅ Available |
 | **`add`** | Adds a new object to an existing OCFL storage root (`v1`) | ✅ Available |
+| **`create`** | Initializes an OCFL storage root and creates the initial object version | ✅ Available |
+| **`update`** | Commits a new version to an existing OCFL object (`v2`, `v3`, ...) | ✅ Available |
+| **`validate`** | Validates an OCFL storage root or object against the specification | ✅ Available |
 | **`initconfig`** | Initializes user configuration and extracts extension templates | ✅ Available |
-| **`create`** | Initializes an OCFL storage root and creates the initial object version | ⏳ Planned |
-| **`update`** | Commits a new version to an existing OCFL object (`v2`, `v3`, ...) | ⏳ Planned |
-| **`validate`** | Validates an OCFL storage root or object against the specification | ⏳ Planned |
 | **`extract`** | Exports an object version or metadata to a target folder | ⏳ Planned |
 | **`stat`** | Displays structured inventory and version details | ⏳ Planned |
 

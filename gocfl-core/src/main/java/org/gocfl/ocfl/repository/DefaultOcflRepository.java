@@ -17,6 +17,7 @@ package org.gocfl.ocfl.repository;
 
 import org.gocfl.ocfl.Ocfl;
 import org.gocfl.ocfl.cache.InventoryCache;
+import org.gocfl.ocfl.extension.ExtensionFactory;
 import org.gocfl.ocfl.extension.io.ExtensionFileSystem;
 import org.gocfl.ocfl.inventory.DigestAlgorithm;
 import org.gocfl.ocfl.inventory.Inventory;
@@ -397,7 +398,7 @@ public class DefaultOcflRepository implements OcflRepository {
 
         String relFolder = storageRoot.idToFolder(objectId);
         ExtensionFileSystem objFS = storageRoot.getReadFS().subFileSystem(relFolder);
-        return Ocfl.validateObject(objFS, null, logger);
+        return Ocfl.validateObject(objFS, (ExtensionFactory) null, logger);
     }
 
     @Override
@@ -421,7 +422,7 @@ public class DefaultOcflRepository implements OcflRepository {
                         ValidationStatus itemStatus = new ValidationStatus();
                         try {
                             ExtensionFileSystem objFS = storageRoot.getReadFS().subFileSystem(folder);
-                            return Ocfl.validateObject(objFS, null, logger);
+                            return Ocfl.validateObject(objFS, (ExtensionFactory) null, logger);
                         } catch (Exception e) {
                             itemStatus.add(ErrorCode.E001, "Error validating object at " + folder + ": " + e.getMessage());
                             return itemStatus;

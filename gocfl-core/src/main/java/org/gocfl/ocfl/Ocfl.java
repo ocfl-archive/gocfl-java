@@ -192,7 +192,7 @@ public final class Ocfl {
      * @throws IOException if loading fails
      */
     public static OcflObject loadObject(Path objectPath) throws IOException {
-        return loadObject(objectPath, null, OcflLogger.nop());
+        return loadObject(objectPath, (ExtensionFactory) null, OcflLogger.nop());
     }
 
     /**
@@ -204,7 +204,56 @@ public final class Ocfl {
      * @throws IOException if loading fails
      */
     public static OcflObject loadObject(Path objectPath, OcflLogger logger) throws IOException {
-        return loadObject(objectPath, null, logger);
+        return loadObject(objectPath, (ExtensionFactory) null, logger);
+    }
+
+    /**
+     * Loads an existing OCFL object from the given local path with a custom extension factory and logging.
+     *
+     * @param objectPath directory path of the OCFL object
+     * @param extFactory custom extension factory
+     * @param logger     target logger
+     * @return loaded {@link OcflObject}
+     * @throws IOException if loading fails
+     */
+    public static OcflObject loadObject(Path objectPath, ExtensionFactory extFactory, OcflLogger logger) throws IOException {
+        Objects.requireNonNull(objectPath, "objectPath must not be null");
+        return loadObject(ExtensionFileSystem.of(objectPath), extFactory, logger);
+    }
+
+    /**
+     * Loads an existing OCFL object from a virtual filesystem with a custom extension factory and logging.
+     *
+     * @param fsys       virtual filesystem scoped to the object root
+     * @param extFactory custom extension factory
+     * @param logger     target logger
+     * @return loaded {@link OcflObject}
+     * @throws IOException if loading fails
+     */
+    public static OcflObject loadObject(ExtensionFileSystem fsys, ExtensionFactory extFactory, OcflLogger logger) throws IOException {
+        Objects.requireNonNull(fsys, "fsys must not be null");
+        if (logger == null) {
+            logger = OcflLogger.nop();
+        }
+        if (extFactory == null) {
+            extFactory = ExtensionFactory.create();
+        }
+
+        Optional<OcflVersion> detectedVersion = detectObjectVersion(fsys);
+        OcflVersion version = detectedVersion.orElse(OcflVersion.DEFAULT);
+        logger.withVersion(version);
+
+        FactoryObject factory = OcflFactory.createObjectFactory(version, extFactory, logger);
+
+        OcflObject obj = factory.newObject()
+                .withReadFS(fsys)
+                .withWriteFS(fsys);
+
+        try (Loader loader = obj.getLoader()) {
+            loader.load();
+        }
+
+        return obj;
     }
 
     /**
@@ -890,7 +939,7 @@ public final class Ocfl {
      * @throws IOException if reading the object fails
      */
     public static ValidationStatus validateObject(Path objectPath) throws IOException {
-        return validateObject(objectPath, null, OcflLogger.nop());
+        return validateObject(objectPath, (ExtensionFactory) null, OcflLogger.nop());
     }
 
     /**
@@ -902,7 +951,51 @@ public final class Ocfl {
      * @throws IOException if reading the object fails
      */
     public static ValidationStatus validateObject(Path objectPath, OcflLogger logger) throws IOException {
-        return validateObject(objectPath, null, logger);
+        return validateObject(objectPath, (ExtensionFactory) null, logger);
+    }
+
+    /**
+     * Validates the OCFL object at the given directory path using a custom extension factory and logger.
+     *
+     * @param objectPath directory path of the OCFL object
+     * @param extFactory custom extension factory
+     * @param logger     target logger
+     * @return {@link ValidationStatus} containing any discovered errors and warnings
+     * @throws IOException if reading the object fails
+     */
+    public static ValidationStatus validateObject(Path objectPath, ExtensionFactory extFactory, OcflLogger logger) throws IOException {
+        Objects.requireNonNull(objectPath, "objectPath must not be null");
+        ExtensionFileSystem fs = ExtensionFileSystem.of(objectPath);
+        return validateObject(fs, extFactory, logger);
+    }
+
+    /**
+     * Validates the OCFL object in the given virtual filesystem with logging.
+     *
+     * @param objectFS virtual filesystem scoped to the object root
+     * @param logger   target logger
+     * @return {@link ValidationStatus} containing any discovered errors and warnings
+     * @throws IOException if reading or validation fails
+     */
+    public static ValidationStatus validateObject(ExtensionFileSystem objectFS, OcflLogger logger) throws IOException {
+        return validateObject(objectFS, (ExtensionFactory) null, logger);
+    }
+
+    /**
+     * Validates the OCFL object in the given virtual filesystem using a custom extension factory and logger.
+     *
+     * @param objectFS   virtual filesystem scoped to the object root
+     * @param extFactory custom extension factory
+     * @param logger     target logger
+     * @return {@link ValidationStatus} containing any discovered errors and warnings
+     * @throws IOException if reading or validation fails
+     */
+    public static ValidationStatus validateObject(ExtensionFileSystem objectFS, ExtensionFactory extFactory, OcflLogger logger) throws IOException {
+        if (logger == null) {
+            logger = OcflLogger.nop();
+        }
+        OcflObject obj = loadObject(objectFS, extFactory, logger);
+        return validateObject(obj, logger);
     }
 
     /**
@@ -930,7 +1023,7 @@ public final class Ocfl {
      * @throws IOException if reading or validation fails
      */
     public static ValidationStatus validateObject(ExtensionFileSystem objectFS) throws IOException {
-        return validateObject(objectFS, null, OcflLogger.nop());
+        return validateObject(objectFS, (ExtensionFactory) null, OcflLogger.nop());
     }
 
     /**

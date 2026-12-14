@@ -14,19 +14,19 @@ graph TD
     
     INIT["init (InitCommand)<br/>Initializes an empty OCFL storage root"]
     ADD["add (AddCommand)<br/>Adds new object to existing storage root"]
+    CREATE["create (CreateCommand)<br/>Initializes storage root & ingests object"]
+    UPD["update (UpdateCommand)<br/>Updates object version"]
+    VAL["validate (ValidateCommand)<br/>Validates storage root or object"]
     INITCONF["initconfig (InitConfigCommand)<br/>Extracts user config & extension templates"]
-    CREATE["create (Planned)<br/>Initializes storage root & ingests object"]
-    UPD["update (Planned)<br/>Updates object version"]
-    VAL["validate (Planned)<br/>Validates storage root or object"]
     EXTR["extract (Planned)<br/>Extracts object version"]
     STAT["stat (Planned)<br/>Displays OCFL metadata"]
     
     CLI --> INIT
     CLI --> ADD
+    CLI --> CREATE
+    CLI --> UPD
+    CLI --> VAL
     CLI --> INITCONF
-    CLI -.-> CREATE
-    CLI -.-> UPD
-    CLI -.-> VAL
     CLI -.-> EXTR
     CLI -.-> STAT
     
