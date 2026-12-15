@@ -30,18 +30,6 @@ if [ -n "$JAVA_HOME" ] && [ ! -d "$JAVA_HOME" ]; then
     fi
 fi
 
-# Always recompile gocfl-cli
-echo "Building gocfl-cli..."
-MVNW="$REPO_ROOT/mvnw"
-if [ ! -x "$MVNW" ]; then
-    if [ -f "$MVNW" ]; then
-        chmod +x "$MVNW" 2>/dev/null || true
-    else
-        MVNW="mvn"
-    fi
-fi
-(cd "$REPO_ROOT" && "$MVNW" package -am -pl :gocfl-cli -DskipTests -Dmaven.javadoc.skip=true)
-
 # Find executable shaded JAR (exclude -sources and -javadoc jars)
 find_jar() {
     if [ -d "$TARGET_DIR" ]; then
@@ -54,6 +42,57 @@ find_jar() {
     fi
     return 1
 }
+
+# Determine if rebuild is necessary based on git commit and source file timestamps
+is_build_required() {
+    local jar
+    jar="$(find_jar || true)"
+    if [ -z "$jar" ] || [ ! -f "$jar" ]; then
+        return 0 # Rebuild needed
+    fi
+
+    local git_props="$TARGET_DIR/classes/git.properties"
+    if [ ! -f "$git_props" ]; then
+        return 0 # Rebuild needed
+    fi
+
+    # Check git commit if git is available
+    if command -v git >/dev/null 2>&1 && (cd "$REPO_ROOT" && git rev-parse --is-inside-work-tree >/dev/null 2>&1); then
+        local built_commit
+        built_commit="$(grep -E '^git\.commit\.id=' "$git_props" 2>/dev/null | head -n 1 | cut -d'=' -f2- | tr -d '\r\n')"
+        local current_head
+        current_head="$(cd "$REPO_ROOT" && git rev-parse HEAD 2>/dev/null || true)"
+        if [ -n "$built_commit" ] && [ -n "$current_head" ] && [ "$current_head" != "$built_commit" ]; then
+            return 0 # Commit changed, rebuild needed
+        fi
+    fi
+
+    # Check if any source files are newer than the JAR
+    local newer_files
+    newer_files="$(find "$REPO_ROOT" -type f \( -name "*.java" -o -name "*.xml" -o -name "*.jte" -o -name "*.properties" -o -name "*.toml" -o -name "*.json" \) \
+        ! -path "*/target/*" ! -path "*/.git/*" ! -path "*/.idea/*" -newer "$jar" 2>/dev/null | head -n 1 || true)"
+
+    if [ -n "$newer_files" ]; then
+        return 0 # Source files modified after JAR creation
+    fi
+
+    return 1 # Up to date, no build needed
+}
+
+if is_build_required; then
+    echo "Building gocfl-cli..."
+    MVNW="$REPO_ROOT/mvnw"
+    if [ ! -x "$MVNW" ]; then
+        if [ -f "$MVNW" ]; then
+            chmod +x "$MVNW" 2>/dev/null || true
+        else
+            MVNW="mvn"
+        fi
+    fi
+    (cd "$REPO_ROOT" && "$MVNW" package -am -pl :gocfl-cli -DskipTests -Dmaven.javadoc.skip=true)
+else
+    echo "gocfl-cli is up to date. Skipping build."
+fi
 
 JAR_PATH="$(find_jar || true)"
 if [ -z "$JAR_PATH" ] || [ ! -f "$JAR_PATH" ]; then
