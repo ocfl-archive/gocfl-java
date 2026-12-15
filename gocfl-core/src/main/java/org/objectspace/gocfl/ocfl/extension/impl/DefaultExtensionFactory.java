@@ -273,7 +273,7 @@ public class DefaultExtensionFactory implements ExtensionFactory {
         if (ext == null) {
             throw new IOException("Creator returned null for extension " + name);
         }
-        if (!name.equals(ext.getName())) {
+        if (!name.equals(ext.getName()) && !registeredExtensions.containsKey(name)) {
             throw new IOException("Configured extensionName '" + name + "' does not match extension's getName() '" + ext.getName() + "'");
         }
 
@@ -331,7 +331,16 @@ public class DefaultExtensionFactory implements ExtensionFactory {
                 continue;
             }
 
-            Extension ext = loadExtensionFile(sub);
+            Extension ext;
+            try {
+                ext = loadExtensionFile(sub);
+            } catch (IOException e) {
+                if (strictExtensionConfig) {
+                    throw e;
+                }
+                logger.validationError(ErrorCode.W013, "Could not load extension '%s': %s", entryName, e.getMessage());
+                continue;
+            }
 
             if (!ext.isRegistered()) {
                 logger.validationError(ErrorCode.W013, "Extension %s is not registered", ext.getName());

@@ -16,6 +16,7 @@
 package org.objectspace.gocfl.extensions.layout0011;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.io.Serial;
@@ -27,6 +28,7 @@ import java.util.Objects;
  *
  * @author Juergen Enge
  */
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class DirectCleanPathLayout0011Config implements Serializable {
 
     @Serial
@@ -62,11 +64,35 @@ public class DirectCleanPathLayout0011Config implements Serializable {
     @JsonProperty("fallbackTupleSize")
     private int fallbackTupleSize = 0;
 
+    @JsonProperty("maxFilenameLen")
+    private int maxFilenameLen = 0;
+
+    @JsonProperty("fallbackSubdirs")
+    private int fallbackSubdirs = 0;
+
     /**
      * Constructs a default configuration.
      */
     public DirectCleanPathLayout0011Config() {
         this.extensionName = DirectCleanPathLayout0011Extension.NAME;
+    }
+
+    /**
+     * Constructs a configuration with standard parameters.
+     */
+    public DirectCleanPathLayout0011Config(
+            String extensionName,
+            int maxPathnameLen,
+            int maxPathSegmentLen,
+            String replacementString,
+            String whitespaceReplacementString,
+            boolean utfEncode,
+            String fallbackDigestAlgorithm,
+            String fallbackFolder,
+            int numberOfFallbackTuples,
+            int fallbackTupleSize) {
+        this(extensionName, maxPathnameLen, maxPathSegmentLen, replacementString, whitespaceReplacementString,
+                utfEncode, fallbackDigestAlgorithm, fallbackFolder, numberOfFallbackTuples, fallbackTupleSize, 0, 0);
     }
 
     /**
@@ -83,7 +109,9 @@ public class DirectCleanPathLayout0011Config implements Serializable {
             @JsonProperty("fallbackDigestAlgorithm") String fallbackDigestAlgorithm,
             @JsonProperty("fallbackFolder") String fallbackFolder,
             @JsonProperty("numberOfFallbackTuples") int numberOfFallbackTuples,
-            @JsonProperty("fallbackTupleSize") int fallbackTupleSize) {
+            @JsonProperty("fallbackTupleSize") int fallbackTupleSize,
+            @JsonProperty("maxFilenameLen") Integer maxFilenameLen,
+            @JsonProperty("fallbackSubdirs") Integer fallbackSubdirs) {
         this.extensionName = extensionName != null ? extensionName : DirectCleanPathLayout0011Extension.NAME;
         this.maxPathnameLen = maxPathnameLen > 0 ? maxPathnameLen : 32000;
         this.maxPathSegmentLen = maxPathSegmentLen > 0 ? maxPathSegmentLen : 127;
@@ -94,6 +122,8 @@ public class DirectCleanPathLayout0011Config implements Serializable {
         this.fallbackFolder = fallbackFolder != null ? fallbackFolder : "fallback";
         this.numberOfFallbackTuples = numberOfFallbackTuples;
         this.fallbackTupleSize = fallbackTupleSize;
+        this.maxFilenameLen = maxFilenameLen != null ? maxFilenameLen : 0;
+        this.fallbackSubdirs = fallbackSubdirs != null ? fallbackSubdirs : 0;
     }
 
     public String getExtensionName() {
@@ -174,6 +204,22 @@ public class DirectCleanPathLayout0011Config implements Serializable {
 
     public void setFallbackTupleSize(int fallbackTupleSize) {
         this.fallbackTupleSize = fallbackTupleSize;
+    }
+
+    public int getMaxFilenameLen() {
+        return maxFilenameLen;
+    }
+
+    public void setMaxFilenameLen(int maxFilenameLen) {
+        this.maxFilenameLen = maxFilenameLen;
+    }
+
+    public int getFallbackSubdirs() {
+        return fallbackSubdirs;
+    }
+
+    public void setFallbackSubdirs(int fallbackSubdirs) {
+        this.fallbackSubdirs = fallbackSubdirs;
     }
 
     @Override

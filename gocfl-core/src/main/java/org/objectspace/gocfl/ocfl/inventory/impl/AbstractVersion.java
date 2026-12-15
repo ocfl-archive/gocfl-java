@@ -176,6 +176,7 @@ public abstract class AbstractVersion implements Version {
         return this;
     }
 
+    @com.fasterxml.jackson.annotation.JsonIgnore
     @Override
     public VersionNumber getVersionNumber() {
         return versionNumber;

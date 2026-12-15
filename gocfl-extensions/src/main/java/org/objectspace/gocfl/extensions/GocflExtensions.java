@@ -65,8 +65,11 @@ public final class GocflExtensions {
         factory.registerExtension(NTupleOmitPrefixStorageLayout0007Extension.NAME, NTupleOmitPrefixStorageLayout0007Extension::new, NTupleOmitPrefixStorageLayout0007Extension.SPECIFICATION_DOC);
         factory.registerExtension(DigestAlgorithms0009Extension.NAME, DigestAlgorithms0009Extension::new, DigestAlgorithms0009Extension.SPECIFICATION_DOC);
         factory.registerExtension(DifferentialNTupleOmitPrefixStorageLayout0010Extension.NAME, DifferentialNTupleOmitPrefixStorageLayout0010Extension::new, DifferentialNTupleOmitPrefixStorageLayout0010Extension.SPECIFICATION_DOC);
+        factory.registerExtension("NNNN-differential-n-tuple-omit-prefix-storage-layout", DifferentialNTupleOmitPrefixStorageLayout0010Extension::new, DifferentialNTupleOmitPrefixStorageLayout0010Extension.SPECIFICATION_DOC);
         factory.registerExtension(DirectCleanPathLayout0011Extension.NAME, DirectCleanPathLayout0011Extension::new, DirectCleanPathLayout0011Extension.SPECIFICATION_DOC);
+        factory.registerExtension("NNNN-direct-clean-path-layout", DirectCleanPathLayout0011Extension::new, DirectCleanPathLayout0011Extension.SPECIFICATION_DOC);
         factory.registerExtension(HashAndNoPrefixIdNTupleStorageLayout0012Extension.NAME, HashAndNoPrefixIdNTupleStorageLayout0012Extension::new, HashAndNoPrefixIdNTupleStorageLayout0012Extension.SPECIFICATION_DOC);
+        factory.registerExtension("NNNN-hash-and-no-prefix-id-n-tuple-storage-layout", HashAndNoPrefixIdNTupleStorageLayout0012Extension::new, HashAndNoPrefixIdNTupleStorageLayout0012Extension.SPECIFICATION_DOC);
         factory.registerExtension(ContentSubpathExtension.NAME, ContentSubpathExtension::new, ContentSubpathExtension.SPECIFICATION_DOC);
         factory.registerExtension(FilesystemExtension.NAME, FilesystemExtension::new, FilesystemExtension.SPECIFICATION_DOC);
         factory.registerExtension(MetafileExtension.NAME, MetafileExtension::new, MetafileExtension.SPECIFICATION_DOC);
