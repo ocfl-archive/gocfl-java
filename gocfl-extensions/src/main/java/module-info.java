@@ -25,6 +25,7 @@ open module org.objectspace.gocfl.extensions {
     requires org.slf4j;
     requires java.desktop;
     requires java.net.http;
+    requires org.objectspace.indexer;
 
     exports org.objectspace.gocfl.extensions;
     exports org.objectspace.gocfl.extensions.digest0001;
@@ -43,4 +44,5 @@ open module org.objectspace.gocfl.extensions {
     exports org.objectspace.gocfl.extensions.thumbnail;
     exports org.objectspace.gocfl.extensions.timestamp;
     exports org.objectspace.gocfl.extensions.mets;
+    exports org.objectspace.gocfl.extensions.indexer;
 }

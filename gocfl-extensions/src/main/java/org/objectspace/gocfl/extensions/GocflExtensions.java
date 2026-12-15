@@ -19,6 +19,7 @@ import org.objectspace.gocfl.extensions.contentsubpath.ContentSubpathExtension;
 import org.objectspace.gocfl.extensions.digest0001.DigestAlgorithms0001Extension;
 import org.objectspace.gocfl.extensions.digest0009.DigestAlgorithms0009Extension;
 import org.objectspace.gocfl.extensions.filesystem.FilesystemExtension;
+import org.objectspace.gocfl.extensions.indexer.IndexerExtension;
 import org.objectspace.gocfl.extensions.layout0002.FlatDirectStorageLayout0002Extension;
 import org.objectspace.gocfl.extensions.layout0003.HashAndIdNTupleStorageLayout0003Extension;
 import org.objectspace.gocfl.extensions.layout0004.HashedNTupleStorageLayout0004Extension;
@@ -72,6 +73,7 @@ public final class GocflExtensions {
         factory.registerExtension(ThumbnailExtension.NAME, ThumbnailExtension::new, ThumbnailExtension.SPECIFICATION_DOC);
         factory.registerExtension(TimestampExtension.NAME, TimestampExtension::new, TimestampExtension.SPECIFICATION_DOC);
         factory.registerExtension(MetsExtension.NAME, MetsExtension::new, MetsExtension.SPECIFICATION_DOC);
+        factory.registerExtension(IndexerExtension.NAME, IndexerExtension::new, IndexerExtension.SPECIFICATION_DOC);
 
         return factory;
     }

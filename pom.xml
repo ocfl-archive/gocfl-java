@@ -147,6 +147,13 @@
                 <version>${bouncycastle.version}</version>
             </dependency>
 
+            <!-- Indexer -->
+            <dependency>
+                <groupId>org.objectspace</groupId>
+                <artifactId>indexer</artifactId>
+                <version>1.0.0-SNAPSHOT</version>
+            </dependency>
+
             <!-- Logging -->
             <dependency>
                 <groupId>org.slf4j</groupId>

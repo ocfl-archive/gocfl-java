@@ -54,6 +54,12 @@
             <artifactId>bcprov-jdk18on</artifactId>
         </dependency>
 
+        <!-- Indexer -->
+        <dependency>
+            <groupId>org.objectspace</groupId>
+            <artifactId>indexer</artifactId>
+        </dependency>
+
         <!-- Testing -->
         <dependency>
             <groupId>org.slf4j</groupId>
