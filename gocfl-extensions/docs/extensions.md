@@ -68,6 +68,20 @@ graph TD
 
 ---
 
+## Community Extensions (`NNNN-*`) & CLI Parameters
+
+| Extension Name | Primary Hooks | CLI Flag (`ExternalParam`) | TOML Config (`[extension.<name>]`) | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| **`NNNN-metafile`** | `ExtensionObjectChange` | `--ext-NNNN-metafile-source=<url\|path>`<br/>`--ext-NNNN-metafile-target=<dir>` | `source = "..."`<br/>`target = "..."` | Fetches external metadata JSON (e.g. `info.json`), validates against schema, and embeds in object or extracts to disk. |
+| **`NNNN-mets`** | `ExtensionObjectChange` | `--ext-NNNN-mets-descriptive-metadata=<ref>` | `descriptive-metadata = "..."` | Generates hierarchical METS XML manifests and maps descriptive metadata. |
+| **`NNNN-timestamp`** | `ExtensionMetadata` | `--ext-NNNN-timestamp-tsa=<url>` | `tsa = "..."` | Generates cryptographic RFC 3161 timestamps for `inventory.json`. |
+| **`NNNN-content-subpath`** | `ExtensionObjectContentPath` | `--ext-NNNN-content-subpath-area=<area>` | `area = "..."` | Maps version content into area-specific subdirectories (e.g. `v1/content/data/...`). |
+| **`NNNN-filesystem`** | `ExtensionObjectChange` | *(none)* | *(config.json)* | Stores source filesystem metadata (POSIX permissions, mtime, atime) in an extension file. |
+| **`NNNN-indexer`** | `ExtensionObjectChange` | *(none)* | *(config.json)* | Builds indexed metadata representations for fast search and aggregation. |
+| **`NNNN-thumbnail`** | `ExtensionObjectChange` | *(none)* | *(config.json)* | Manages thumbnail images for visual digital object previews. |
+
+---
+
 ## Usage Examples
 
 ### 1. Registering All Extensions with the ExtensionFactory

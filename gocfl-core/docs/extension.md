@@ -14,11 +14,21 @@ classDiagram
         +getConfig() Object
         +load(JsonNode, ExtensionFileSystem)
         +setParams(Map)
+        +getExternalParams() List~ExternalParam~
         +writeConfig(ExtensionFileSystem)
         +isRegistered() boolean
         +terminate()
         +withLogger(OcflLogger) Extension
         +getLogger() OcflLogger
+    }
+
+    class ExternalParam {
+        +getExtension() String
+        +getFunctions() List~String~
+        +getParam() String
+        +getDescription() String
+        +getDefaultValue() String
+        +isRequired() boolean
     }
 
     class InitialExtension {
@@ -317,6 +327,64 @@ factory.addStorageRootDefaultExtension(new PairTreeExtension());
 // Or register as default for newly created objects
 factory.addObjectDefaultExtension(new MyObjectExtension());
 ```
+
+---
+
+## Dynamic CLI Parameters (`ExternalParam`)
+
+Extensions can expose external parameters to the command-line interface (`gocfl-cli`) and runtime environment by implementing `Extension.getExternalParams()`.
+
+### `ExternalParam` Specification
+
+Each `ExternalParam` defines:
+- **`extension`**: Name of the declaring extension (e.g., `"NNNN-metafile"`).
+- **`functions`**: List of CLI subcommands where the parameter applies (e.g. `List.of("add", "update", "create")` or `List.of("extract")`).
+- **`param`**: Parameter identifier (e.g., `"source"`, `"target"`, `"tsa"`).
+- **`description`**: Help text shown in the CLI help overview (`--help`).
+- **`defaultValue`**: Optional default value.
+- **`required`**: Whether execution should fail if the parameter is absent when the extension is active.
+
+### Example Implementation in an Extension
+
+```java
+public class MyMetadataExtension implements Extension, ExtensionObjectChange {
+    public static final String NAME = "NNNN-my-metadata";
+    private URI metadataUrl;
+
+    @Override
+    public String getName() {
+        return NAME;
+    }
+
+    @Override
+    public List<ExternalParam> getExternalParams() {
+        ExternalParam sourceParam = new ExternalParam(
+            NAME,
+            List.of("create", "add", "update"),
+            "source",
+            "URL or path to metadata file (supports $ID placeholder)",
+            ""
+        );
+        sourceParam.setRequired(true);
+        return List.of(sourceParam);
+    }
+
+    @Override
+    public void setParams(Map<String, String> params) {
+        if (params != null) {
+            String val = params.get("ext-" + NAME + "-source");
+            if (val == null || val.isBlank()) {
+                val = params.get("source");
+            }
+            if (val != null && !val.isBlank()) {
+                this.metadataUrl = URI.create(val.trim());
+            }
+        }
+    }
+}
+```
+
+In `gocfl-cli`, this parameter is automatically available as `--ext-NNNN-my-metadata-source=<value>` on `create`, `add`, and `update` commands, and can alternatively be configured in `gocfl.toml` under `[extension.NNNN-my-metadata] source = "..."`.
 
 ---
 

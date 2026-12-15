@@ -17,6 +17,10 @@ Usage: gocfl add [-hqV] [-a=<userAddress>] [-c=<file>] [-d=<digest>]
                  [--no-compress]
                  [--default-object-extensions=<folder>]
                  [--fixity=<fixity>]...
+                 [--ext-NNNN-metafile-source=<url>]
+                 [--ext-NNNN-mets-descriptive-metadata=<ref>]
+                 [--ext-NNNN-timestamp-tsa=<url>]
+                 [--ext-NNNN-content-subpath-area=<area>]
                  [--s3-endpoint=<url>] [--s3-region=<region>]
                  [--s3-access-key-id=<key>] [--s3-secret-access-key=<secret>]
                  <storage-root> <source-path>
@@ -62,6 +66,15 @@ Usage: gocfl add [-hqV] [-a=<userAddress>] [-c=<file>] [-d=<digest>]
 | `-q, --quiet` | | `false` | | Suppress informational console output. |
 | `-h, --help` | | | | Display help message and exit. |
 
+### Extension Options
+
+| Option | TOML Key (`[extension.<name>]`) | Description |
+| :--- | :--- | :--- |
+| `--ext-NNNN-metafile-source=<url\|path>` | `[extension.NNNN-metafile] source` | URL or file path containing metadata for `NNNN-metafile`. Supports `$ID` token. **Required** when `NNNN-metafile` is active. |
+| `--ext-NNNN-mets-descriptive-metadata=<ref>` | `[extension.NNNN-mets] descriptive-metadata` | Reference to archived descriptive metadata file in METS manifest. |
+| `--ext-NNNN-timestamp-tsa=<url>` | `[extension.NNNN-timestamp] tsa` | Time Stamping Authority service URL for RFC 3161 timestamps. |
+| `--ext-NNNN-content-subpath-area=<area>` | `[extension.NNNN-content-subpath] area` | Subpath area identifier (default: `"content"`). |
+
 ### S3 & Cloud Storage Options
 
 | Option | Alias | TOML Key (`[s3]`) | Description |
@@ -88,6 +101,9 @@ deduplicate = true
 name = "Jürgen Enge"
 address = "mailto:juergen@info-age.net"
 
+[extension.NNNN-metafile]
+source = "D:/aiptest0/metadata/$ID.json"
+
 [s3]
 endpoint = "http://localhost:9000"
 region = "eu-central-1"
@@ -109,7 +125,15 @@ gocfl add /var/data/ocfl-storage /data/incoming/dataset-2026 \
   -a "mailto:alice.smith@unibas.ch"
 ```
 
-### 2. Ingest with Fixity Checksums and Deduplication
+### 2. Ingest with Dynamic Extension Metadata (`NNNN-metafile`)
+
+```bash
+gocfl add /var/data/ocfl-storage /data/incoming/dataset-2026 \
+  -i "urn:dataset:2026-001" \
+  --ext-NNNN-metafile-source "https://metadata.example.org/objects/$ID/info.json"
+```
+
+### 3. Ingest with Fixity Checksums and Deduplication
 
 ```bash
 gocfl add /var/data/ocfl-storage /data/large-archive \
@@ -119,7 +143,7 @@ gocfl add /var/data/ocfl-storage /data/large-archive \
   --deduplicate
 ```
 
-### 3. Ingest Directly into an S3 Storage Root
+### 4. Ingest Directly into an S3 Storage Root
 
 ```bash
 gocfl add s3://my-ocfl-bucket/repository /data/dataset-003 \

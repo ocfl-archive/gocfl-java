@@ -18,6 +18,10 @@ Usage: gocfl create [-hqV] [-a=<userAddress>] [-c=<file>] [-d=<digest>]
                     [--default-object-extensions=<folder>]
                     [--default-storageroot-extensions=<folder>]
                     [--fixity=<fixity>]...
+                    [--ext-NNNN-metafile-source=<url>]
+                    [--ext-NNNN-mets-descriptive-metadata=<ref>]
+                    [--ext-NNNN-timestamp-tsa=<url>]
+                    [--ext-NNNN-content-subpath-area=<area>]
                     [--s3-endpoint=<url>] [--s3-region=<region>]
                     [--s3-access-key-id=<key>] [--s3-secret-access-key=<secret>]
                     <storage-root> <source-path>
@@ -67,6 +71,15 @@ This is particularly useful in automated batch scripts, testing, or ad-hoc archi
 | `-q, --quiet` | | `false` | | Suppress informational console output. |
 | `-h, --help` | | | | Display help message and exit. |
 
+### Extension Options
+
+| Option | TOML Key (`[extension.<name>]`) | Description |
+| :--- | :--- | :--- |
+| `--ext-NNNN-metafile-source=<url\|path>` | `[extension.NNNN-metafile] source` | URL or file path containing metadata for `NNNN-metafile`. Supports `$ID` token. **Required** when `NNNN-metafile` is active. |
+| `--ext-NNNN-mets-descriptive-metadata=<ref>` | `[extension.NNNN-mets] descriptive-metadata` | Reference to archived descriptive metadata file in METS manifest. |
+| `--ext-NNNN-timestamp-tsa=<url>` | `[extension.NNNN-timestamp] tsa` | Time Stamping Authority service URL for RFC 3161 timestamps. |
+| `--ext-NNNN-content-subpath-area=<area>` | `[extension.NNNN-content-subpath] area` | Subpath area identifier (default: `"content"`). |
+
 ### S3 & Cloud Storage Options
 
 | Option | Alias | TOML Key (`[s3]`) | Description |
@@ -99,6 +112,9 @@ objectextensions = "/etc/gocfl/extensions/object"
 name = "Jürgen Enge"
 address = "mailto:juergen@info-age.net"
 
+[extension.NNNN-metafile]
+source = "/etc/gocfl/metadata/$ID.json"
+
 [s3]
 endpoint = "http://localhost:9000"
 region = "eu-central-1"
@@ -120,7 +136,15 @@ gocfl create /var/data/new-ocfl-repo /data/incoming/obj-001 \
   -a "mailto:juergen@info-age.net"
 ```
 
-### 2. Create in S3 Cloud Storage
+### 2. Create with `NNNN-metafile` Extension Metadata Source
+
+```bash
+gocfl create /var/data/new-ocfl-repo /data/incoming/dataset-01 \
+  -i "uid:testing123" \
+  --ext-NNNN-metafile-source "file:///data/incoming/info.json"
+```
+
+### 3. Create in S3 Cloud Storage
 
 ```bash
 gocfl create s3://my-cloud-bucket/repository /data/documents \

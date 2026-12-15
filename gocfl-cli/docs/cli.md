@@ -102,6 +102,47 @@ address = "mailto:juergen@info-age.net"
 
 ---
 
+## Dynamic Extension CLI Parameters & Validation
+
+`gocfl-cli` features dynamic extension parameter registration. During CLI startup, each registered extension declares its supported commands and external parameters through the `ExternalParam` SPI (`Extension.getExternalParams()`). `gocfl-cli` automatically hooks these parameters as command-line options into the respective Picocli subcommands (`create`, `add`, `update`, `extract`).
+
+### Available Dynamic Extension Options
+
+| Option Flag | Applies To Subcommands | TOML Mapping (`gocfl.toml`) | Description |
+| :--- | :--- | :--- | :--- |
+| `--ext-NNNN-metafile-source=<url\|path>` | `create`, `add`, `update` | `[extension.NNNN-metafile] source` | Source URL or file path for metadata file. Supports `$ID` placeholder. **Required** when `NNNN-metafile` is enabled. |
+| `--ext-NNNN-metafile-target=<folder>` | `extract` | `[extension.NNNN-metafile] target` | Destination folder for extracted metadata files. |
+| `--ext-NNNN-mets-descriptive-metadata=<ref>` | `create`, `add`, `update` | `[extension.NNNN-mets] descriptive-metadata` | Reference to archived descriptive metadata (e.g. `ead:metadata:ead.xml`). |
+| `--ext-NNNN-timestamp-tsa=<url>` | `create`, `add`, `update` | `[extension.NNNN-timestamp] tsa` | Time Stamping Authority service URL for RFC 3161 timestamps. |
+| `--ext-NNNN-content-subpath-area=<area>` | `create`, `add`, `update` | `[extension.NNNN-content-subpath] area` | Subpath area for object files (default: `content`). |
+
+### Parameter Precedence & Resolution Order
+
+Extension parameters are resolved in three stages:
+
+```mermaid
+graph TD
+    CLI["1. CLI Flag<br/>(--ext-NNNN-metafile-source)"] --> RES["Resolved Effective Value"]
+    TOML["2. TOML File<br/>([extension.NNNN-metafile] source)"] --> RES
+    DEF["3. Default Value<br/>(Declared in ExternalParam)"] --> RES
+```
+
+1. **Explicit CLI Flag:** Overrides any TOML setting (e.g. `--ext-NNNN-metafile-source "D:/aiptest0/info.json"`).
+2. **Custom or Global TOML Configuration:** Defined in `gocfl.toml` under `[extension.<extension-name>]`.
+3. **Default Value:** Pre-configured default defined by the extension.
+
+### Validation & Error Handling
+
+To protect archive integrity and prevent uncommitted or missing metadata, active extensions validate their required parameters before object operations start:
+
+* **Missing Required Parameter:** If an object uses the `NNNN-metafile` extension and neither `--ext-NNNN-metafile-source` nor `[extension.NNNN-metafile].source` is provided, the command fails immediately with:
+  ```text
+  Error: Extension NNNN-metafile: required parameter 'source' is missing. Please provide it via '--ext-NNNN-metafile-source' or in configuration file under [extension.NNNN-metafile] source
+  ```
+* **Source Not Found:** If a configured metadata file or URL does not exist or cannot be fetched, execution stops before any files are written to the storage root.
+
+---
+
 ## Amazon S3 & Cloud Storage Integration
 
 `gocfl-cli` natively supports Amazon S3 and S3-compatible cloud object storage (such as MinIO, Ceph, and LocalStack) alongside local storage using Java NIO.2 Service Provider Interface (SPI) via `software.amazon.nio.s3:aws-java-nio-spi-for-s3`.

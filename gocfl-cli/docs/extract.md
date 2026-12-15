@@ -15,6 +15,7 @@ Usage: gocfl extract [-hqV] [-c=<file>] [-i=<objectId>] [-p=<objectPath>]
                      [--area=<area>] [--version=<version>]
                      [--with-manifest]
                      [--default-object-extensions=<folder>]
+                     [--ext-NNNN-metafile-target=<folder>]
                      [--s3-endpoint=<url>] [--s3-region=<region>]
                      [--s3-access-key-id=<key>] [--s3-secret-access-key=<secret>]
                      <storage-root> <target-folder>
@@ -56,6 +57,12 @@ Usage: gocfl extract [-hqV] [-c=<file>] [-i=<objectId>] [-p=<objectPath>]
 | `-q, --quiet` | | `false` | | Suppress informational console output. |
 | `-h, --help` | | | | Display help message and exit. |
 
+### Extension Options
+
+| Option | TOML Key (`[extension.<name>]`) | Description |
+| :--- | :--- | :--- |
+| `--ext-NNNN-metafile-target=<folder>` | `[extension.NNNN-metafile] target` | Destination folder for extracted metadata files. |
+
 ### S3 & Cloud Storage Options
 
 | Option | Alias | TOML Key (`[s3]`) | Description |
@@ -78,6 +85,9 @@ version = "latest"
 manifest = true
 area = "content"
 
+[extension.NNNN-metafile]
+target = "/tmp/extracted-metadata"
+
 [s3]
 endpoint = "http://localhost:9000"
 region = "eu-central-1"
@@ -96,7 +106,15 @@ gocfl extract /var/data/ocfl-storage /tmp/extracted-dataset \
   -i "urn:dataset:2026-001"
 ```
 
-### 2. Extract a Specific Historical Version (`v1`)
+### 2. Extract with Extension Metadata Target (`NNNN-metafile`)
+
+```bash
+gocfl extract /var/data/ocfl-storage /tmp/extracted-dataset \
+  -i "urn:dataset:2026-001" \
+  --ext-NNNN-metafile-target /tmp/metadata-export
+```
+
+### 3. Extract a Specific Historical Version (`v1`)
 
 ```bash
 gocfl extract /var/data/ocfl-storage /tmp/dataset-v1 \

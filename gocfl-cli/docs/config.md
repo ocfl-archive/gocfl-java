@@ -67,6 +67,51 @@ accesskey = "wJalrXUtnFEMI/K7MDENG..."   # S3 Secret Access Key
 
 ---
 
+## Extension Configuration (`[extension]`)
+
+The `[extension]` table allows you to configure runtime parameters for OCFL community and custom extensions. This provides complete parity with Go `gocfl`'s `--ext-*` flags and TOML configuration files.
+
+```toml
+[extension]
+
+[extension.NNNN-metafile]
+source = "D:/aiptest0/metadata/$ID.json"             # Path, URI, or URL to source metadata
+
+[extension.NNNN-mets]
+descriptive-metadata = "ead:metadata:ead.xml"         # Reference to archived descriptive metadata
+
+[extension.NNNN-timestamp]
+tsa = "https://freetsa.org/tsr"                       # RFC 3161 Time Stamping Authority URL
+
+[extension.NNNN-content-subpath]
+area = "content"                                      # Default content area for subpath layout
+```
+
+### Extension Parameter Reference
+
+| Extension Table | Key | CLI Flag Equivalent | Description |
+| :--- | :--- | :--- | :--- |
+| `[extension.NNNN-metafile]` | `source` | `--ext-NNNN-metafile-source` | Path or URL to metadata file. Supports `$ID` placeholder. **Required** for `create`, `add`, `update` when `NNNN-metafile` is active. |
+| `[extension.NNNN-metafile]` | `target` | `--ext-NNNN-metafile-target` | Target directory for extracted metadata during `extract`. |
+| `[extension.NNNN-mets]` | `descriptive-metadata` | `--ext-NNNN-mets-descriptive-metadata` | Reference to descriptive metadata file (e.g. `ead:metadata:ead.xml`). |
+| `[extension.NNNN-timestamp]` | `tsa` | `--ext-NNNN-timestamp-tsa` | RFC 3161 Time Stamping Authority service URL. |
+| `[extension.NNNN-content-subpath]` | `area` | `--ext-NNNN-content-subpath-area` | Subpath area identifier (default: `"content"`). |
+
+### Dynamic `$ID` Placeholder
+In metadata source URLs and file paths, the `$ID` token is automatically replaced with the target OCFL object's identifier (e.g., `uid:testing123`):
+
+```toml
+[extension.NNNN-metafile]
+source = "https://metadata.example.org/api/objects/$ID/info.json"
+```
+
+### Supported Source Schemes
+* **Local Filesystem Paths:** `D:/aiptest0/metadata/$ID.json`, `/var/data/metadata.json`, `../relative/info.json`
+* **File URIs:** `file:///D:/aiptest0/metadata/$ID.json`, `file:///etc/gocfl/info.json`
+* **HTTP & HTTPS URLs:** `https://my-server.local/metadata/$ID.json` (fetched with schema validation during ingest)
+
+---
+
 ## Command Sections
 
 ### 1. `[init]` — Repository Initialization

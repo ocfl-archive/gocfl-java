@@ -17,6 +17,10 @@ Usage: gocfl update [-hqV] [-a=<userAddress>] [-c=<file>] [-i=<objectId>]
                     [--no-compress]
                     [--default-object-extensions=<folder>]
                     [--fixity=<fixity>]...
+                    [--ext-NNNN-metafile-source=<url>]
+                    [--ext-NNNN-mets-descriptive-metadata=<ref>]
+                    [--ext-NNNN-timestamp-tsa=<url>]
+                    [--ext-NNNN-content-subpath-area=<area>]
                     [--s3-endpoint=<url>] [--s3-region=<region>]
                     [--s3-access-key-id=<key>] [--s3-secret-access-key=<secret>]
                     <storage-root> <source-path>
@@ -63,6 +67,15 @@ Usage: gocfl update [-hqV] [-a=<userAddress>] [-c=<file>] [-i=<objectId>]
 | `-q, --quiet` | | `false` | | Suppress informational console output. |
 | `-h, --help` | | | | Display help message and exit. |
 
+### Extension Options
+
+| Option | TOML Key (`[extension.<name>]`) | Description |
+| :--- | :--- | :--- |
+| `--ext-NNNN-metafile-source=<url\|path>` | `[extension.NNNN-metafile] source` | URL or file path containing metadata for `NNNN-metafile`. Supports `$ID` token. **Required** when `NNNN-metafile` is active. |
+| `--ext-NNNN-mets-descriptive-metadata=<ref>` | `[extension.NNNN-mets] descriptive-metadata` | Reference to archived descriptive metadata file in METS manifest. |
+| `--ext-NNNN-timestamp-tsa=<url>` | `[extension.NNNN-timestamp] tsa` | Time Stamping Authority service URL for RFC 3161 timestamps. |
+| `--ext-NNNN-content-subpath-area=<area>` | `[extension.NNNN-content-subpath] area` | Subpath area identifier (default: `"content"`). |
+
 ### S3 & Cloud Storage Options
 
 | Option | Alias | TOML Key (`[s3]`) | Description |
@@ -88,6 +101,9 @@ echo = true
 name = "Jürgen Enge"
 address = "mailto:juergen@info-age.net"
 
+[extension.NNNN-metafile]
+source = "D:/aiptest0/metadata/$ID.json"
+
 [s3]
 endpoint = "http://localhost:9000"
 region = "eu-central-1"
@@ -109,7 +125,15 @@ gocfl update /var/data/ocfl-storage /data/workspace/dataset-v2 \
   -a "mailto:alice.smith@unibas.ch"
 ```
 
-### 2. Update without Echo (Additive-Only Ingest)
+### 2. Update with Extension Metadata Source (`NNNN-metafile`)
+
+```bash
+gocfl update /var/data/ocfl-storage /data/workspace/dataset-v2 \
+  -i "urn:dataset:2026-001" \
+  --ext-NNNN-metafile-source "file:///data/metadata/update-v2.json"
+```
+
+### 3. Update without Echo (Additive-Only Ingest)
 
 ```bash
 gocfl update /var/data/ocfl-storage /data/incremental-files \
@@ -118,7 +142,7 @@ gocfl update /var/data/ocfl-storage /data/incremental-files \
   -m "Added new logs without removing existing files"
 ```
 
-### 3. Update an S3 Object
+### 4. Update an S3 Object
 
 ```bash
 gocfl update s3://my-ocfl-bucket/repository /data/dataset-v3 \
