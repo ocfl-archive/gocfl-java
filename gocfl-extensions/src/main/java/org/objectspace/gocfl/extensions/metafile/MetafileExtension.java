@@ -97,12 +97,14 @@ public class MetafileExtension implements Extension, ExtensionObjectChange, Exte
 
     @Override
     public List<ExternalParam> getExternalParams() {
-        return List.of(
-                new ExternalParam(NAME, List.of("add", "update", "create"), "source",
-                        "url with metadata file. $ID will be replaced with object ID i.e. file:///c:/temp/$ID.json", ""),
-                new ExternalParam(NAME, List.of("extract", "objectextension"), "target",
-                        "url with metadata target folder", "")
-        );
+        ExternalParam sourceParam = new ExternalParam(NAME, List.of("add", "update", "create"), "source",
+                "url with metadata file. $ID will be replaced with object ID i.e. file:///c:/temp/$ID.json", "");
+        sourceParam.setRequired(true);
+
+        ExternalParam targetParam = new ExternalParam(NAME, List.of("extract", "objectextension"), "target",
+                "url with metadata target folder", "");
+
+        return List.of(sourceParam, targetParam);
     }
 
     @Override
@@ -115,13 +117,17 @@ public class MetafileExtension implements Extension, ExtensionObjectChange, Exte
     @Override
     public void setParams(Map<String, String> params) {
         if (params != null) {
-            String paramName = "ext-" + NAME + "-source";
-            String val = params.get(paramName);
+            String val = params.get("ext-" + NAME + "-source");
+            if (val == null || val.isBlank()) {
+                val = params.get("source");
+            }
             if (val != null && !val.isBlank()) {
                 val = val.trim();
                 try {
                     if (val.matches("^[A-Za-z]:.*")) {
                         this.metadataSource = URI.create("file:///" + val.replace('\\', '/'));
+                    } else if (val.startsWith("file://") || val.startsWith("http://") || val.startsWith("https://")) {
+                        this.metadataSource = URI.create(val);
                     } else if (val.startsWith("/")) {
                         this.metadataSource = URI.create("file://" + val);
                     } else if (val.contains("://")) {
@@ -187,7 +193,7 @@ public class MetafileExtension implements Extension, ExtensionObjectChange, Exte
      */
     public Object fetchMetadata(String objectId) throws IOException {
         if (metadataSource == null) {
-            return null;
+            throw new IOException("Extension " + NAME + ": required parameter 'source' is not configured (use --ext-" + NAME + "-source or configure [extension." + NAME + "] source)");
         }
         String uriStr = metadataSource.toString().replace("$ID", objectId != null ? objectId : "");
         if (uriStr.startsWith("http://") || uriStr.startsWith("https://")) {
@@ -199,21 +205,33 @@ public class MetafileExtension implements Extension, ExtensionObjectChange, Exte
                     Object parsed = MAPPER.readValue(resp.body(), Object.class);
                     metadataMap.put(objectId, parsed);
                     return parsed;
+                } else {
+                    throw new IOException("Extension " + NAME + ": failed to fetch metadata from " + uriStr + " (HTTP " + resp.statusCode() + ")");
                 }
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
-                throw new IOException("Interrupted while fetching " + uriStr, e);
+                throw new IOException("Extension " + NAME + ": interrupted while fetching metadata from " + uriStr, e);
             }
-        } else if (uriStr.startsWith("file:/")) {
-            Path file = Paths.get(URI.create(uriStr));
-            if (Files.exists(file)) {
-                String content = Files.readString(file);
-                Object parsed = MAPPER.readValue(content, Object.class);
-                metadataMap.put(objectId, parsed);
-                return parsed;
+        } else {
+            Path file;
+            if (uriStr.startsWith("file:/")) {
+                try {
+                    file = Paths.get(URI.create(uriStr));
+                } catch (Exception e) {
+                    String raw = uriStr.replaceFirst("^file:/+", "");
+                    file = Paths.get(raw);
+                }
+            } else {
+                file = Paths.get(uriStr);
             }
+            if (!Files.exists(file)) {
+                throw new IOException("Extension " + NAME + ": metadata source file not found: " + file.toAbsolutePath());
+            }
+            String content = Files.readString(file);
+            Object parsed = MAPPER.readValue(content, Object.class);
+            metadataMap.put(objectId, parsed);
+            return parsed;
         }
-        return null;
     }
 
     @Override
@@ -223,8 +241,14 @@ public class MetafileExtension implements Extension, ExtensionObjectChange, Exte
         }
         if (versionWriter instanceof org.objectspace.gocfl.ocfl.object.VersionWriter vw) {
             String objectId = vw.getObject() != null ? vw.getObject().getId() : null;
+            if (metadataSource == null) {
+                throw new IOException("Extension " + NAME + ": required parameter 'source' is missing. Please provide it via '--ext-" + NAME + "-source' or in configuration file under [extension." + NAME + "] source");
+            }
             Object fetched = fetchMetadata(objectId);
-            if (fetched != null && vw.getObject() != null && vw.getObject().getWriteFS() != null) {
+            if (fetched == null) {
+                throw new IOException("Extension " + NAME + ": could not fetch metadata from source '" + metadataSource + "' for object '" + objectId + "'");
+            }
+            if (vw.getObject() != null && vw.getObject().getWriteFS() != null) {
                 String storageType = config.getStorageType() != null ? config.getStorageType().toLowerCase() : "extension";
                 String storageName = config.getStorageName() != null ? config.getStorageName() : "metadata";
                 String fileName = config.getName() != null ? config.getName() : "info.json";

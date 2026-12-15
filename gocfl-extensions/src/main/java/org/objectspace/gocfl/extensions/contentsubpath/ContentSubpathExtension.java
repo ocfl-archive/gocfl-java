@@ -114,10 +114,12 @@ public class ContentSubpathExtension implements Extension,
     @Override
     public void setParams(Map<String, String> params) {
         if (params != null) {
-            String paramName = "ext-" + NAME + "-area";
-            String val = params.get(paramName);
+            String val = params.get("ext-" + NAME + "-area");
+            if (val == null || val.isBlank()) {
+                val = params.get("area");
+            }
             if (val != null && !val.isBlank()) {
-                this.area = val;
+                this.area = val.trim();
             }
         }
     }

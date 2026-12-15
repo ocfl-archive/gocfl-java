@@ -199,6 +199,16 @@ public class CommunityExtensionsTest {
         }
 
         @Test
+        @DisplayName("Should fail when required metadata source is missing or not found")
+        void testMetafileMissingSource(@TempDir Path tempDir) {
+            MetafileExtension ext = new MetafileExtension();
+            org.junit.jupiter.api.Assertions.assertThrows(IOException.class, () -> ext.fetchMetadata("obj-001"));
+
+            ext.setParams(Map.of("ext-" + MetafileExtension.NAME + "-source", tempDir.resolve("non-existing.json").toString()));
+            org.junit.jupiter.api.Assertions.assertThrows(IOException.class, () -> ext.fetchMetadata("obj-001"));
+        }
+
+        @Test
         @DisplayName("Specification markdown loading")
         void testSpec() {
             assertThat(MetafileExtension.SPECIFICATION_DOC).isNotEmpty().contains("metafile");

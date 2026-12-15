@@ -109,6 +109,9 @@ public class MetsExtension implements Extension, ExtensionObjectChange, Extensio
     public void setParams(Map<String, String> params) {
         if (params != null) {
             String descParam = params.get("ext-" + NAME + "-descriptive-metadata");
+            if (descParam == null || descParam.isBlank()) {
+                descParam = params.get("descriptive-metadata");
+            }
             if (descParam != null && !descParam.isBlank()) {
                 config.setPrimaryDescriptiveMetadata(descParam.trim());
             }

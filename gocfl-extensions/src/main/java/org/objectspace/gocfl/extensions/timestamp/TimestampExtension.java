@@ -19,6 +19,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.objectspace.gocfl.extensions.ExtensionSpecLoader;
 import org.objectspace.gocfl.ocfl.extension.Extension;
+import org.objectspace.gocfl.ocfl.extension.ExternalParam;
 import org.objectspace.gocfl.ocfl.extension.hook.ExtensionMetadata;
 import org.objectspace.gocfl.ocfl.extension.io.ExtensionFileSystem;
 import org.objectspace.gocfl.ocfl.logger.OcflLogger;
@@ -26,6 +27,7 @@ import org.objectspace.gocfl.ocfl.logger.OcflLogger;
 import java.io.IOException;
 import java.io.Writer;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
@@ -84,6 +86,14 @@ public class TimestampExtension implements Extension, ExtensionMetadata {
     }
 
     @Override
+    public List<ExternalParam> getExternalParams() {
+        return List.of(
+                new ExternalParam(NAME, List.of("add", "update", "create"), "tsa",
+                        "Time Stamping Authority URL for RFC 3161 timestamps", "")
+        );
+    }
+
+    @Override
     public void load(JsonNode data, ExtensionFileSystem extFS) throws IOException {
         if (data != null && !data.isNull()) {
             this.config = MAPPER.treeToValue(data, TimestampConfig.class);
@@ -94,6 +104,9 @@ public class TimestampExtension implements Extension, ExtensionMetadata {
     public void setParams(Map<String, String> params) {
         if (params != null) {
             String tsaParam = params.get("ext-" + NAME + "-tsa");
+            if (tsaParam == null || tsaParam.isBlank()) {
+                tsaParam = params.get("tsa");
+            }
             if (tsaParam != null && !tsaParam.isBlank()) {
                 config.setTsa(tsaParam.trim());
             }
