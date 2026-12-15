@@ -6,3 +6,4 @@ target/
 *.log
 /qodana.yaml
 .junie/plans
+/data/aiptest/output/
