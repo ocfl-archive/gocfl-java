@@ -15,6 +15,7 @@
  */
 package org.objectspace.gocfl.cli.cmd;
 
+import org.objectspace.gocfl.cli.config.CliExtensionHelper;
 import org.objectspace.gocfl.cli.config.ConfigLoader;
 import org.objectspace.gocfl.cli.config.GocflConfig;
 import org.objectspace.gocfl.cli.config.S3Config;
@@ -31,6 +32,8 @@ import org.slf4j.LoggerFactory;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.Option;
 import picocli.CommandLine.Parameters;
+import picocli.CommandLine.Spec;
+import picocli.CommandLine.Model.CommandSpec;
 
 import java.io.IOException;
 import java.nio.file.DirectoryStream;
@@ -38,6 +41,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.Callable;
 
 /**
@@ -58,6 +62,9 @@ import java.util.concurrent.Callable;
         description = "Validates an OCFL storage root or a specific OCFL object"
 )
 public class ValidateCommand implements Callable<Integer> {
+
+    @Spec
+    private CommandSpec spec;
 
     @Option(
             names = {"--help", "-h"},
@@ -221,7 +228,8 @@ public class ValidateCommand implements Callable<Integer> {
         }
 
         // Setup Extension Factory
-        ExtensionFactory factory = GocflExtensions.createFactory();
+        Map<String, String> extParams = CliExtensionHelper.resolveExtensionParams(spec, config, "validate");
+        ExtensionFactory factory = GocflExtensions.createFactory(extParams, logger);
         if (effectiveStorageRootExtensions != null && Files.isDirectory(effectiveStorageRootExtensions)) {
             try {
                 loadStorageRootExtensionsFromFolder(factory, effectiveStorageRootExtensions);

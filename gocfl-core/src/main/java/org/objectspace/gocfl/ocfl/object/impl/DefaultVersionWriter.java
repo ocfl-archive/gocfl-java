@@ -354,7 +354,7 @@ public class DefaultVersionWriter implements VersionWriter {
         }
 
         if (object.getExtensionManager() != null) {
-            object.getExtensionManager().updateObjectBefore();
+            object.getExtensionManager().updateObjectBefore(this);
         }
 
         ExtensionFileSystem writeFS = object.getWriteFS();
@@ -408,7 +408,7 @@ public class DefaultVersionWriter implements VersionWriter {
         writeFS.writeString("inventory.json" + sidecarExtension, sidecarDigest + " inventory.json\n");
 
         if (object.getExtensionManager() != null) {
-            object.getExtensionManager().updateObjectAfter();
+            object.getExtensionManager().updateObjectAfter(this);
         }
 
         inv.setModified(true);

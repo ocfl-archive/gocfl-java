@@ -23,6 +23,7 @@ import org.objectspace.gocfl.cli.cmd.InitCommand;
 import org.objectspace.gocfl.cli.cmd.InitConfigCommand;
 import org.objectspace.gocfl.cli.cmd.UpdateCommand;
 import org.objectspace.gocfl.cli.cmd.ValidateCommand;
+import org.objectspace.gocfl.cli.config.CliExtensionHelper;
 import picocli.CommandLine;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.HelpCommand;
@@ -70,7 +71,9 @@ public class GocflCli implements Callable<Integer> {
      * @return configured CommandLine instance
      */
     public static CommandLine createCommandLine() {
-        return new CommandLine(new GocflCli());
+        CommandLine cmd = new CommandLine(new GocflCli());
+        CliExtensionHelper.configureExtensionOptions(cmd);
+        return cmd;
     }
 
     /**

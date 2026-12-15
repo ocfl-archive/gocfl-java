@@ -22,6 +22,7 @@ import org.objectspace.gocfl.extensions.manager.GocflExtensionManager;
 import org.objectspace.gocfl.ocfl.extension.Extension;
 import org.objectspace.gocfl.ocfl.extension.ExtensionFactory;
 import org.objectspace.gocfl.ocfl.extension.ExtensionManager;
+import org.objectspace.gocfl.ocfl.extension.ExternalParam;
 import org.objectspace.gocfl.ocfl.extension.InitialExtension;
 import org.objectspace.gocfl.ocfl.extension.config.InitialConfig;
 import org.objectspace.gocfl.ocfl.extension.config.ManagerConfig;
@@ -60,6 +61,7 @@ public class DefaultExtensionFactory implements ExtensionFactory {
     private final List<Extension> defaultStorageRoot = new ArrayList<>();
     private final List<Extension> defaultObject = new ArrayList<>();
     private final Map<String, String> extensionParams = new ConcurrentHashMap<>();
+    private final List<ExternalParam> registeredExternalParams = new ArrayList<>();
     private boolean strictExtensionConfig;
     private OcflLogger logger;
 
@@ -113,6 +115,22 @@ public class DefaultExtensionFactory implements ExtensionFactory {
         Objects.requireNonNull(name, "extension name must not be null");
         Objects.requireNonNull(builder, "extension builder must not be null");
 
+        List<ExternalParam> extParams = List.of();
+        try {
+            Extension ext = builder.get();
+            if (ext != null) {
+                extParams = ext.getExternalParams();
+            }
+        } catch (Exception ignored) {
+        }
+        registerExtension(name, builder, extParams, documentation);
+    }
+
+    @Override
+    public void registerExtension(String name, Supplier<Extension> builder, List<ExternalParam> externalParams, String documentation) {
+        Objects.requireNonNull(name, "extension name must not be null");
+        Objects.requireNonNull(builder, "extension builder must not be null");
+
         addCreator(name, (data, extFS) -> {
             Extension ext = builder.get();
             if (ext == null) {
@@ -122,14 +140,51 @@ public class DefaultExtensionFactory implements ExtensionFactory {
             ext.setParams(effectiveParams());
             ext.load(data, extFS);
             return ext;
-        }, documentation);
+        }, externalParams, documentation);
     }
 
     @Override
-    public void addCreator(String name, ExtensionCreator creator, String documentation) {
+    public void addCreator(String name, ExtensionCreator creator, List<ExternalParam> externalParams, String documentation) {
         Objects.requireNonNull(name, "extension name must not be null");
         Objects.requireNonNull(creator, "extension creator must not be null");
         registeredExtensions.put(name, new ExtensionRegistration(creator, documentation));
+
+        if (externalParams != null) {
+            for (ExternalParam p : externalParams) {
+                if (p != null) {
+                    synchronized (registeredExternalParams) {
+                        boolean exists = registeredExternalParams.stream()
+                                .anyMatch(existing -> Objects.equals(existing.getParamName(), p.getParamName()));
+                        if (!exists) {
+                            registeredExternalParams.add(p);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    @Override
+    public List<ExternalParam> getExternalParams() {
+        synchronized (registeredExternalParams) {
+            return Collections.unmodifiableList(new ArrayList<>(registeredExternalParams));
+        }
+    }
+
+    @Override
+    public List<ExternalParam> getExternalParams(String function) {
+        if (function == null || function.isBlank()) {
+            return getExternalParams();
+        }
+        synchronized (registeredExternalParams) {
+            List<ExternalParam> result = new ArrayList<>();
+            for (ExternalParam p : registeredExternalParams) {
+                if (p.isApplicable(function)) {
+                    result.add(p);
+                }
+            }
+            return Collections.unmodifiableList(result);
+        }
     }
 
     @Override

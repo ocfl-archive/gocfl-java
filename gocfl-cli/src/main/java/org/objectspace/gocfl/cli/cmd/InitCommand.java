@@ -15,6 +15,7 @@
  */
 package org.objectspace.gocfl.cli.cmd;
 
+import org.objectspace.gocfl.cli.config.CliExtensionHelper;
 import org.objectspace.gocfl.cli.config.ConfigLoader;
 import org.objectspace.gocfl.cli.config.GocflConfig;
 import org.objectspace.gocfl.cli.config.S3Config;
@@ -34,11 +35,14 @@ import org.slf4j.LoggerFactory;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.Option;
 import picocli.CommandLine.Parameters;
+import picocli.CommandLine.Spec;
+import picocli.CommandLine.Model.CommandSpec;
 
 import java.io.IOException;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Map;
 import java.util.concurrent.Callable;
 
 /**
@@ -55,6 +59,9 @@ import java.util.concurrent.Callable;
         description = "Initializes an empty OCFL storage root structure (local path or s3:// URI)"
 )
 public class InitCommand implements Callable<Integer> {
+
+    @Spec
+    private CommandSpec spec;
 
     @Option(
             names = {"--help", "-h"},
@@ -219,9 +226,10 @@ public class InitCommand implements Callable<Integer> {
             OcflLogger logger = OcflLogger.of(LoggerFactory.getLogger("org.objectspace.gocfl.cli.init"), version);
 
             // 4. Initialize storage root (with or without custom extension folder)
+            Map<String, String> extParams = CliExtensionHelper.resolveExtensionParams(spec, config, "init");
             StorageRoot storageRoot;
             if (effectiveStorageRootExtensions != null && Files.isDirectory(effectiveStorageRootExtensions)) {
-                ExtensionFactory extFactory = GocflExtensions.createFactory();
+                ExtensionFactory extFactory = GocflExtensions.createFactory(extParams, logger);
                 loadExtensionsFromFolder(extFactory, effectiveStorageRootExtensions);
 
                 FactoryStorageRoot srFactory = OcflFactory.createStorageRootFactory(version, extFactory, logger);
@@ -229,7 +237,7 @@ public class InitCommand implements Callable<Integer> {
                 storageRoot.withWritePath(resolvedPath).withReadPath(resolvedPath);
                 storageRoot.getInitializer().init();
             } else {
-                storageRoot = Ocfl.initStorageRoot(resolvedPath, version, digestAlgorithm, logger);
+                storageRoot = Ocfl.initStorageRoot(resolvedPath, version, digestAlgorithm, extParams, null, logger);
             }
 
             if (!quiet) {

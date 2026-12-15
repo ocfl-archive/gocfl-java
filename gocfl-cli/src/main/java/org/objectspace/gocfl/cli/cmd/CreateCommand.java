@@ -15,6 +15,7 @@
  */
 package org.objectspace.gocfl.cli.cmd;
 
+import org.objectspace.gocfl.cli.config.CliExtensionHelper;
 import org.objectspace.gocfl.cli.config.ConfigLoader;
 import org.objectspace.gocfl.cli.config.GocflConfig;
 import org.objectspace.gocfl.cli.config.S3Config;
@@ -36,6 +37,8 @@ import org.slf4j.LoggerFactory;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.Option;
 import picocli.CommandLine.Parameters;
+import picocli.CommandLine.Spec;
+import picocli.CommandLine.Model.CommandSpec;
 
 import java.io.IOException;
 import java.nio.file.DirectoryStream;
@@ -43,6 +46,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.Callable;
 
 /**
@@ -64,6 +68,9 @@ import java.util.concurrent.Callable;
         description = "Creates a new OCFL storage root and ingests an initial object (combines init and add)"
 )
 public class CreateCommand implements Callable<Integer> {
+
+    @Spec
+    private CommandSpec spec;
 
     @Option(
             names = {"--help", "-h"},
@@ -382,7 +389,8 @@ public class CreateCommand implements Callable<Integer> {
         OcflLogger logger = quiet ? OcflLogger.nop() : OcflLogger.of(LoggerFactory.getLogger(CreateCommand.class), version);
 
         // 7. Setup Extension Factory
-        ExtensionFactory factory = GocflExtensions.createFactory();
+        Map<String, String> extParams = CliExtensionHelper.resolveExtensionParams(spec, config, "create");
+        ExtensionFactory factory = GocflExtensions.createFactory(extParams, logger);
         if (effectiveStorageRootExtensions != null) {
             if (Files.isDirectory(effectiveStorageRootExtensions)) {
                 try {

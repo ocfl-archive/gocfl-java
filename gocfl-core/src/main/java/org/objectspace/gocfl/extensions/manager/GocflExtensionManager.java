@@ -498,15 +498,25 @@ public class GocflExtensionManager implements ExtensionManager {
 
     @Override
     public void updateObjectBefore() throws IOException {
+        updateObjectBefore(null);
+    }
+
+    @Override
+    public void updateObjectBefore(Object versionWriter) throws IOException {
         for (ExtensionObjectChange oc : objectChange) {
-            oc.updateObjectBefore();
+            oc.updateObjectBefore(versionWriter);
         }
     }
 
     @Override
     public void updateObjectAfter() throws IOException {
+        updateObjectAfter(null);
+    }
+
+    @Override
+    public void updateObjectAfter(Object versionWriter) throws IOException {
         for (ExtensionObjectChange oc : objectChange) {
-            oc.updateObjectAfter();
+            oc.updateObjectAfter(versionWriter);
         }
     }
 

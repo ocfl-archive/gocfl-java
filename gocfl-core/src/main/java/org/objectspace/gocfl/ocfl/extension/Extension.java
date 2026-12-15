@@ -20,6 +20,7 @@ import org.objectspace.gocfl.ocfl.extension.io.ExtensionFileSystem;
 import org.objectspace.gocfl.ocfl.logger.OcflLogger;
 
 import java.io.IOException;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -43,6 +44,15 @@ public interface Extension extends AutoCloseable {
      * @return configuration object or map
      */
     Object getConfig();
+
+    /**
+     * Returns the list of external parameters accepted by this extension for CLI / configuration integration.
+     *
+     * @return list of external parameters
+     */
+    default List<ExternalParam> getExternalParams() {
+        return List.of();
+    }
 
     /**
      * Initializes the extension with the provided configuration data and filesystem access.

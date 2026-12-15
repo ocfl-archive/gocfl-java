@@ -22,6 +22,7 @@ import org.objectspace.gocfl.ocfl.logger.OcflLogger;
 
 import java.io.IOException;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
 
@@ -66,13 +67,50 @@ public interface ExtensionFactory {
     void registerExtension(String name, Supplier<Extension> builder, String documentation);
 
     /**
+     * Registers a builder supplier and explicit external parameters for a given extension name.
+     *
+     * @param name           extension name
+     * @param builder        supplier creating a new extension instance
+     * @param externalParams list of external parameters
+     * @param documentation  optional markdown documentation
+     */
+    void registerExtension(String name, Supplier<Extension> builder, List<ExternalParam> externalParams, String documentation);
+
+    /**
      * Registers a creator function for a given extension name.
      *
      * @param name          extension name
      * @param creator       creator function
      * @param documentation optional markdown documentation
      */
-    void addCreator(String name, ExtensionCreator creator, String documentation);
+    default void addCreator(String name, ExtensionCreator creator, String documentation) {
+        addCreator(name, creator, List.of(), documentation);
+    }
+
+    /**
+     * Registers a creator function and explicit external parameters for a given extension name.
+     *
+     * @param name           extension name
+     * @param creator        creator function
+     * @param externalParams list of external parameters
+     * @param documentation  optional markdown documentation
+     */
+    void addCreator(String name, ExtensionCreator creator, List<ExternalParam> externalParams, String documentation);
+
+    /**
+     * Returns an unmodifiable list of all registered external parameters across all extensions.
+     *
+     * @return list of external parameters
+     */
+    List<ExternalParam> getExternalParams();
+
+    /**
+     * Returns an unmodifiable list of external parameters applicable to the given command/function.
+     *
+     * @param function command name (e.g. "add", "create", "extract")
+     * @return filtered list of external parameters
+     */
+    List<ExternalParam> getExternalParams(String function);
 
     /**
      * Adds a default extension for storage roots.

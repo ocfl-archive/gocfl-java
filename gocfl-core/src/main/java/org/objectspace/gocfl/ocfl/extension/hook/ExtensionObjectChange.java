@@ -27,5 +27,11 @@ public interface ExtensionObjectChange extends Extension {
     String HOOK_NAME = "ObjectChange";
 
     default void updateObjectBefore() throws IOException {}
+    default void updateObjectBefore(Object versionWriter) throws IOException {
+        updateObjectBefore();
+    }
     default void updateObjectAfter() throws IOException {}
+    default void updateObjectAfter(Object versionWriter) throws IOException {
+        updateObjectAfter();
+    }
 }

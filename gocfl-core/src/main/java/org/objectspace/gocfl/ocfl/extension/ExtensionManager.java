@@ -164,7 +164,13 @@ public interface ExtensionManager extends Extension {
     default void deleteFileBefore(String path, String area) throws IOException {}
     default void deleteFileAfter(String path, String area) throws IOException {}
     default void updateObjectBefore() throws IOException {}
+    default void updateObjectBefore(Object versionWriter) throws IOException {
+        updateObjectBefore();
+    }
     default void updateObjectAfter() throws IOException {}
+    default void updateObjectAfter(Object versionWriter) throws IOException {
+        updateObjectAfter();
+    }
 
     /**
      * Returns fixity digest algorithms required by active extensions.

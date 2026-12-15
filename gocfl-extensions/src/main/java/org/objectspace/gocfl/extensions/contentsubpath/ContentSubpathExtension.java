@@ -19,6 +19,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.objectspace.gocfl.extensions.ExtensionSpecLoader;
 import org.objectspace.gocfl.ocfl.extension.Extension;
+import org.objectspace.gocfl.ocfl.extension.ExternalParam;
 import org.objectspace.gocfl.ocfl.extension.hook.ExtensionArea;
 import org.objectspace.gocfl.ocfl.extension.hook.ExtensionMetadata;
 import org.objectspace.gocfl.ocfl.extension.hook.ExtensionObjectChange;
@@ -93,6 +94,14 @@ public class ContentSubpathExtension implements Extension,
     @Override
     public Object getConfig() {
         return config;
+    }
+
+    @Override
+    public List<ExternalParam> getExternalParams() {
+        return List.of(
+                new ExternalParam(NAME, List.of("extract"), "area",
+                        "subpath for extraction (default: 'content'). 'all' for complete extraction", "")
+        );
     }
 
     @Override

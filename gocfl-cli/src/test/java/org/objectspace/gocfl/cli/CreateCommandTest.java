@@ -286,7 +286,7 @@ public class CreateCommandTest {
     }
 
     @Test
-    @DisplayName("Should display help message correctly")
+    @DisplayName("Should display help message correctly including extension flags")
     public void testCreateHelp() {
         CommandLine cmd = GocflCli.createCommandLine();
         StringWriter sw = new StringWriter();
@@ -299,5 +299,57 @@ public class CreateCommandTest {
         assertThat(helpOutput).contains("--object-id");
         assertThat(helpOutput).contains("--ocfl-version");
         assertThat(helpOutput).contains("--digest");
+        assertThat(helpOutput).contains("--ext-NNNN-metafile-source");
+        assertThat(helpOutput).contains("--ext-NNNN-mets-descriptive-metadata");
+    }
+
+    @Test
+    @DisplayName("Should support CLI extension flags such as --ext-NNNN-metafile-source")
+    public void testCreateWithExtensionFlags(@TempDir Path tempDir) throws Exception {
+        Path rootPath = tempDir.resolve("repo-ext-flag");
+        Path srcPath = tempDir.resolve("src-ext-flag");
+        Files.createDirectories(srcPath);
+        Files.writeString(srcPath.resolve("data.txt"), "Payload with metafile");
+
+        Path metadataFile = tempDir.resolve("info.json");
+        Files.writeString(metadataFile, """
+                {
+                    "title": "Test Title",
+                    "description": "Test Metadata via CLI flag"
+                }
+                """);
+
+        // Setup Metafile extension in default object extensions folder
+        Path objExtDir = tempDir.resolve("obj-extensions/NNNN-metafile");
+        Files.createDirectories(objExtDir);
+        Files.writeString(objExtDir.resolve("config.json"), """
+                {
+                    "extensionName": "NNNN-metafile",
+                    "storageType": "extension",
+                    "storageName": "metadata",
+                    "name": "info.json"
+                }
+                """);
+
+        String objectId = "obj-meta-flag";
+
+        int exitCode = GocflCli.execute(
+                "create",
+                rootPath.toString(),
+                srcPath.toString(),
+                "-i", objectId,
+                "--default-object-extensions", tempDir.resolve("obj-extensions").toString(),
+                "--ext-NNNN-metafile-source", metadataFile.toString()
+        );
+        assertThat(exitCode).isEqualTo(0);
+
+        StorageRoot storageRoot = Ocfl.loadStorageRoot(rootPath);
+        String relPath = storageRoot.idToFolder(objectId);
+        Path objPath = rootPath.resolve(relPath);
+
+        // Verify that metafile info.json was generated and written in extension folder
+        Path targetMetaFile = objPath.resolve("extensions/NNNN-metafile/metadata/info.json");
+        assertThat(Files.exists(targetMetaFile)).isTrue();
+        assertThat(Files.readString(targetMetaFile)).contains("Test Metadata via CLI flag");
     }
 }

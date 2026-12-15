@@ -19,6 +19,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.objectspace.gocfl.extensions.ExtensionSpecLoader;
 import org.objectspace.gocfl.ocfl.extension.Extension;
+import org.objectspace.gocfl.ocfl.extension.ExternalParam;
 import org.objectspace.gocfl.ocfl.extension.hook.ExtensionMetadata;
 import org.objectspace.gocfl.ocfl.extension.hook.ExtensionObjectChange;
 import org.objectspace.gocfl.ocfl.extension.io.ExtensionFileSystem;
@@ -87,6 +88,14 @@ public class MetsExtension implements Extension, ExtensionObjectChange, Extensio
     @Override
     public Object getConfig() {
         return config;
+    }
+
+    @Override
+    public List<ExternalParam> getExternalParams() {
+        return List.of(
+                new ExternalParam(NAME, List.of("add", "update", "create"), "descriptive-metadata",
+                        "reference to archived descriptive metadata (i.e. ead:metadata:ead.xml)", "")
+        );
     }
 
     @Override

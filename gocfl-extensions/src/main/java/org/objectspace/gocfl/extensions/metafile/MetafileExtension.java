@@ -19,6 +19,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.objectspace.gocfl.extensions.ExtensionSpecLoader;
 import org.objectspace.gocfl.ocfl.extension.Extension;
+import org.objectspace.gocfl.ocfl.extension.ExternalParam;
 import org.objectspace.gocfl.ocfl.extension.hook.ExtensionMetadata;
 import org.objectspace.gocfl.ocfl.extension.hook.ExtensionObjectChange;
 import org.objectspace.gocfl.ocfl.extension.io.ExtensionFileSystem;
@@ -34,6 +35,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
@@ -91,6 +93,16 @@ public class MetafileExtension implements Extension, ExtensionObjectChange, Exte
     @Override
     public Object getConfig() {
         return config;
+    }
+
+    @Override
+    public List<ExternalParam> getExternalParams() {
+        return List.of(
+                new ExternalParam(NAME, List.of("add", "update", "create"), "source",
+                        "url with metadata file. $ID will be replaced with object ID i.e. file:///c:/temp/$ID.json", ""),
+                new ExternalParam(NAME, List.of("extract", "objectextension"), "target",
+                        "url with metadata target folder", "")
+        );
     }
 
     @Override
@@ -202,6 +214,33 @@ public class MetafileExtension implements Extension, ExtensionObjectChange, Exte
             }
         }
         return null;
+    }
+
+    @Override
+    public void updateObjectBefore(Object versionWriter) throws IOException {
+        if (versionWriter == null) {
+            return;
+        }
+        if (versionWriter instanceof org.objectspace.gocfl.ocfl.object.VersionWriter vw) {
+            String objectId = vw.getObject() != null ? vw.getObject().getId() : null;
+            Object fetched = fetchMetadata(objectId);
+            if (fetched != null && vw.getObject() != null && vw.getObject().getWriteFS() != null) {
+                String storageType = config.getStorageType() != null ? config.getStorageType().toLowerCase() : "extension";
+                String storageName = config.getStorageName() != null ? config.getStorageName() : "metadata";
+                String fileName = config.getName() != null ? config.getName() : "info.json";
+                byte[] jsonBytes = MAPPER.writerWithDefaultPrettyPrinter().writeValueAsBytes(fetched);
+
+                if ("extension".equals(storageType)) {
+                    String targetPath = "extensions/" + NAME + "/" + storageName + "/" + fileName;
+                    vw.getObject().getWriteFS().writeString(targetPath, new String(jsonBytes, java.nio.charset.StandardCharsets.UTF_8));
+                } else if ("area".equals(storageType)) {
+                    vw.addData(jsonBytes, fileName, true, storageName, true, false);
+                } else if ("path".equals(storageType)) {
+                    String targetPath = storageName + "/" + fileName;
+                    vw.addData(jsonBytes, targetPath, true, "", true, false);
+                }
+            }
+        }
     }
 
     @Override
