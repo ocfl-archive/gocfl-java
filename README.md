@@ -17,11 +17,11 @@ flowchart TD
 
     subgraph CoreModule ["gocfl-core (Core OCFL Engine)"]
         direction TB
-        RepoFacade["High-Level Repository Facade<br/><code>org.gocfl.ocfl.repository</code>"]
-        Facade["Unified Facade & Factories<br/><code>org.gocfl.ocfl.factory</code>"]
-        Domain["Object & StorageRoot Management<br/><code>org.gocfl.ocfl.object</code> & <code>storageroot</code>"]
+        RepoFacade["High-Level Repository Facade<br/><code>org.objectspace.gocfl.ocfl.repository</code>"]
+        Facade["Unified Facade & Factories<br/><code>org.objectspace.gocfl.ocfl.factory</code>"]
+        Domain["Object & StorageRoot Management<br/><code>org.objectspace.gocfl.ocfl.object</code> & <code>storageroot</code>"]
         Spec["Specification, Inventory & Validation<br/><code>inventory</code>, <code>validation</code>, <code>version</code>, <code>logger</code>"]
-        SPI["Extension SPI & Base Extensions<br/><code>org.gocfl.ocfl.extension</code>"]
+        SPI["Extension SPI & Base Extensions<br/><code>org.objectspace.gocfl.ocfl.extension</code>"]
         
         RepoFacade --> Domain
         Facade --> Domain
@@ -71,20 +71,20 @@ The core OCFL specification engine and domain models.
 
 | Package | Description | Documentation |
 |---|---|---|
-| **`org.gocfl.ocfl`** | High-level orchestration facade and convenience one-liners for loading, initializing, validating, extracting, and version detection. | [**gocfl-core/docs/ocfl.md**](gocfl-core/docs/ocfl.md) |
-| **`org.gocfl.ocfl.repository`** | High-level repository abstraction (modeled after `ocfl-java`, optional DX facade) for ingesting, updating, reading, streaming, and validating OCFL objects. | [**gocfl-core/docs/repository.md**](gocfl-core/docs/repository.md) |
-| **`org.gocfl.ocfl.lock`** | Distributed locking & clustering framework: Virtual Thread `InMemoryObjectLock`, SQL Lease `DbObjectLock` (Postgres, MariaDB, H2, SQLite, Oracle), and `RedisObjectLock`. | [**gocfl-core/docs/lock.md**](gocfl-core/docs/lock.md) |
-| **`org.gocfl.ocfl.cache`** | High-performance inventory caching: Virtual-Thread-safe LRU/TTL `InMemoryInventoryCache` and cluster-wide `RedisInventoryCache`. | [**gocfl-core/docs/cache.md**](gocfl-core/docs/cache.md) |
-| **`org.gocfl.ocfl.metadata`** | Cloud-consistency and metadata index layer: transactional `DbObjectMetadataStore` (SQL) and `InMemoryObjectMetadataStore` for fast O(1) lookups and streaming. | [**gocfl-core/docs/cache.md**](gocfl-core/docs/cache.md) |
-| **`org.gocfl.ocfl.version`** | OCFL version management (`1.0`, `1.1`, and prepared draft fragments for `2.0`), Namaste filename generation/extraction, version comparisons, and embedded specifications. | [**gocfl-core/docs/version.md**](gocfl-core/docs/version.md) |
-| **`org.gocfl.ocfl.validation`** | OCFL validation error & warning codes (`E000`–`E112`, `W000`–`W016`), immutable error instances, dynamic JSON error catalogs, and status collectors. | [**gocfl-core/docs/validation.md**](gocfl-core/docs/validation.md) |
-| **`org.gocfl.ocfl.inventory`** | OCFL Inventory (`inventory.json`) representation, Version history, Manifest, State, Fixity blocks, cryptographic digests, and metadata obfuscation. | [**gocfl-core/docs/inventory.md**](gocfl-core/docs/inventory.md) |
-| **`org.gocfl.ocfl.logger`** | Structured OCFL logging based on SLF4J 2.0+ Fluent API, contextual key-value pairs, specification version tracking, and integrated validation status collection. | [**gocfl-core/docs/logger.md**](gocfl-core/docs/logger.md) |
-| **`org.gocfl.ocfl.extension`** | OCFL extension framework / SPI, hook definitions, and Java NIO.2 virtual file systems (`ExtensionFileSystem`). | [**gocfl-core/docs/extension.md**](gocfl-core/docs/extension.md) |
-| **`org.gocfl.extensions`** | Base extension implementations: `org.gocfl.extensions.initial` (`initial`) and `org.gocfl.extensions.manager` (`NNNN-gocfl-extension-manager`). | [**gocfl-core/docs/extension.md**](gocfl-core/docs/extension.md) |
-| **`org.gocfl.ocfl.storageroot`** | Storage Root management, root conformance declarations, layout path mapping, and recursive object folder discovery. | [**gocfl-core/docs/storageroot.md**](gocfl-core/docs/storageroot.md) |
-| **`org.gocfl.ocfl.object`** | OCFL Object lifecycle, version mutation (`VersionWriter`), multi-hash streaming with `gocfl-utils`, extraction, and validation. | [**gocfl-core/docs/object.md**](gocfl-core/docs/object.md) |
-| **`org.gocfl.ocfl.factory`** | Unified Factory architecture combining object, inventory, storage root, and extension factories across OCFL specification versions (`1.0`, `1.1`, and prepared `2.0` stubs). | [**gocfl-core/docs/factory.md**](gocfl-core/docs/factory.md) |
+| **`org.objectspace.gocfl.ocfl`** | High-level orchestration facade and convenience one-liners for loading, initializing, validating, extracting, and version detection. | [**gocfl-core/docs/ocfl.md**](gocfl-core/docs/ocfl.md) |
+| **`org.objectspace.gocfl.ocfl.repository`** | High-level repository abstraction (modeled after `ocfl-java`, optional DX facade) for ingesting, updating, reading, streaming, and validating OCFL objects. | [**gocfl-core/docs/repository.md**](gocfl-core/docs/repository.md) |
+| **`org.objectspace.gocfl.ocfl.lock`** | Distributed locking & clustering framework: Virtual Thread `InMemoryObjectLock`, SQL Lease `DbObjectLock` (Postgres, MariaDB, H2, SQLite, Oracle), and `RedisObjectLock`. | [**gocfl-core/docs/lock.md**](gocfl-core/docs/lock.md) |
+| **`org.objectspace.gocfl.ocfl.cache`** | High-performance inventory caching: Virtual-Thread-safe LRU/TTL `InMemoryInventoryCache` and cluster-wide `RedisInventoryCache`. | [**gocfl-core/docs/cache.md**](gocfl-core/docs/cache.md) |
+| **`org.objectspace.gocfl.ocfl.metadata`** | Cloud-consistency and metadata index layer: transactional `DbObjectMetadataStore` (SQL) and `InMemoryObjectMetadataStore` for fast O(1) lookups and streaming. | [**gocfl-core/docs/cache.md**](gocfl-core/docs/cache.md) |
+| **`org.objectspace.gocfl.ocfl.version`** | OCFL version management (`1.0`, `1.1`, and prepared draft fragments for `2.0`), Namaste filename generation/extraction, version comparisons, and embedded specifications. | [**gocfl-core/docs/version.md**](gocfl-core/docs/version.md) |
+| **`org.objectspace.gocfl.ocfl.validation`** | OCFL validation error & warning codes (`E000`–`E112`, `W000`–`W016`), immutable error instances, dynamic JSON error catalogs, and status collectors. | [**gocfl-core/docs/validation.md**](gocfl-core/docs/validation.md) |
+| **`org.objectspace.gocfl.ocfl.inventory`** | OCFL Inventory (`inventory.json`) representation, Version history, Manifest, State, Fixity blocks, cryptographic digests, and metadata obfuscation. | [**gocfl-core/docs/inventory.md**](gocfl-core/docs/inventory.md) |
+| **`org.objectspace.gocfl.ocfl.logger`** | Structured OCFL logging based on SLF4J 2.0+ Fluent API, contextual key-value pairs, specification version tracking, and integrated validation status collection. | [**gocfl-core/docs/logger.md**](gocfl-core/docs/logger.md) |
+| **`org.objectspace.gocfl.ocfl.extension`** | OCFL extension framework / SPI, hook definitions, and Java NIO.2 virtual file systems (`ExtensionFileSystem`). | [**gocfl-core/docs/extension.md**](gocfl-core/docs/extension.md) |
+| **`org.objectspace.gocfl.extensions`** | Base extension implementations: `org.objectspace.gocfl.extensions.initial` (`initial`) and `org.objectspace.gocfl.extensions.manager` (`NNNN-gocfl-extension-manager`). | [**gocfl-core/docs/extension.md**](gocfl-core/docs/extension.md) |
+| **`org.objectspace.gocfl.ocfl.storageroot`** | Storage Root management, root conformance declarations, layout path mapping, and recursive object folder discovery. | [**gocfl-core/docs/storageroot.md**](gocfl-core/docs/storageroot.md) |
+| **`org.objectspace.gocfl.ocfl.object`** | OCFL Object lifecycle, version mutation (`VersionWriter`), multi-hash streaming with `gocfl-utils`, extraction, and validation. | [**gocfl-core/docs/object.md**](gocfl-core/docs/object.md) |
+| **`org.objectspace.gocfl.ocfl.factory`** | Unified Factory architecture combining object, inventory, storage root, and extension factories across OCFL specification versions (`1.0`, `1.1`, and prepared `2.0` stubs). | [**gocfl-core/docs/factory.md**](gocfl-core/docs/factory.md) |
 | **Integration Tests** | Comprehensive test suites: Multi-version lifecycle, hierarchy discovery, fixity streaming, fault injection, Jimfs virtual FS, and Java 21 concurrency. | [**gocfl-core/docs/integration_tests.md**](gocfl-core/docs/integration_tests.md) |
 
 ### `gocfl-utils`
@@ -92,8 +92,8 @@ High-throughput concurrent streaming and cryptographic checksum utilities.
 
 | Package | Description | Documentation |
 |---|---|---|
-| **`org.gocfl.utils.concurrentwriter`** | Concurrent fan-out stream dispatcher backed by Java 21 Virtual Threads and non-blocking circular pipes for parallel stream consumption. | [**gocfl-utils/docs/concurrentwriter.md**](gocfl-utils/docs/concurrentwriter.md) |
-| **`org.gocfl.utils.checksum`** | Stream-oriented multi-hash digest computation (SHA-512, SHA-256, MD5, Blake2b, Size), stream copy with checksums, and constant-time verification. | [**gocfl-utils/docs/checksum.md**](gocfl-utils/docs/checksum.md) |
+| **`org.objectspace.gocfl.utils.concurrentwriter`** | Concurrent fan-out stream dispatcher backed by Java 21 Virtual Threads and non-blocking circular pipes for parallel stream consumption. | [**gocfl-utils/docs/concurrentwriter.md**](gocfl-utils/docs/concurrentwriter.md) |
+| **`org.objectspace.gocfl.utils.checksum`** | Stream-oriented multi-hash digest computation (SHA-512, SHA-256, MD5, Blake2b, Size), stream copy with checksums, and constant-time verification. | [**gocfl-utils/docs/checksum.md**](gocfl-utils/docs/checksum.md) |
 
 ### `gocfl-extensions`
 Standard and community-registered extensions for OCFL storage layouts, fixities, and path sanitization.
@@ -141,10 +141,10 @@ Runnable examples and walkthroughs for OCFL operations and lifecycles.
 ### 1. High-Level Facade (`gocfl-core`)
 
 ```java
-import org.gocfl.ocfl.Ocfl;
-import org.gocfl.ocfl.inventory.DigestAlgorithm;
-import org.gocfl.ocfl.object.OcflObject;
-import org.gocfl.ocfl.validation.ValidationStatus;
+import org.objectspace.gocfl.ocfl.Ocfl;
+import org.objectspace.gocfl.ocfl.inventory.DigestAlgorithm;
+import org.objectspace.gocfl.ocfl.object.OcflObject;
+import org.objectspace.gocfl.ocfl.validation.ValidationStatus;
 import java.nio.file.Path;
 
 // 1. Load an object with automatic OCFL version detection
@@ -165,7 +165,7 @@ OcflObject newObj = Ocfl.initObject(Path.of("/data/storage/obj-02"), "ark:/12345
 ### 2. Concurrent Multi-Hash Streaming (`gocfl-utils`)
 
 ```java
-import org.gocfl.utils.checksum.*;
+import org.objectspace.gocfl.utils.checksum.*;
 import java.io.FileOutputStream;
 import java.util.List;
 import java.util.Map;
@@ -193,7 +193,7 @@ System.out.println("Byte Size: " + checksums.get(DigestAlgorithm.SIZE));
 ### 2. Working with OCFL Versions (`gocfl-core`)
 
 ```java
-import org.gocfl.ocfl.version.OcflVersion;
+import org.objectspace.gocfl.ocfl.version.OcflVersion;
 
 // Parse or look up OCFL version
 OcflVersion version = OcflVersion.from("1.1");
@@ -215,8 +215,8 @@ String spec11 = OcflVersion.OCFL_SPEC_1_1;
 ### 3. Validating and Reporting Issues (`gocfl-core`)
 
 ```java
-import org.gocfl.ocfl.validation.*;
-import org.gocfl.ocfl.version.OcflVersion;
+import org.objectspace.gocfl.ocfl.validation.*;
+import org.objectspace.gocfl.ocfl.version.OcflVersion;
 
 // Instantiate and enrich a validation error
 ValidationError error = ValidationErrors.getValidationError(OcflVersion.V1_1, ErrorCode.E001)
@@ -237,9 +237,9 @@ if (!status.isValid()) {
 ### 4. Instantiating via Unified Factory (`gocfl-core`)
 
 ```java
-import org.gocfl.ocfl.factory.*;
-import org.gocfl.ocfl.object.OcflObject;
-import org.gocfl.ocfl.version.OcflVersion;
+import org.objectspace.gocfl.ocfl.factory.*;
+import org.objectspace.gocfl.ocfl.object.OcflObject;
+import org.objectspace.gocfl.ocfl.version.OcflVersion;
 
 // Create unified factory for OCFL 1.1
 FactoryObject objectFactory = OcflFactory.createObjectFactory(OcflVersion.V1_1);

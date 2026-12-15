@@ -1,6 +1,6 @@
-# Checksum (`org.gocfl.utils.checksum`)
+# Checksum (`org.objectspace.gocfl.utils.checksum`)
 
-The `org.gocfl.utils.checksum` module provides a high-throughput, concurrent, stream-oriented cryptographic digest calculation toolkit for Java 21+. It enables computing multiple cryptographic and structural hash digests (e.g. SHA-512, SHA-256, MD5, Blake2b, Size) simultaneously over a single data stream with minimal memory overhead and zero redundant I/O cycles.
+The `org.objectspace.gocfl.utils.checksum` module provides a high-throughput, concurrent, stream-oriented cryptographic digest calculation toolkit for Java 21+. It enables computing multiple cryptographic and structural hash digests (e.g. SHA-512, SHA-256, MD5, Blake2b, Size) simultaneously over a single data stream with minimal memory overhead and zero redundant I/O cycles.
 
 ---
 

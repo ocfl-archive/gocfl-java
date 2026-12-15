@@ -109,36 +109,36 @@ sequenceDiagram
 
 # Initialize or load an OCFL Repository
 .\mvnw.cmd -pl :gocfl-examples compile exec:java `
-    -Dexec.mainClass="org.gocfl.examples.repository.RepositoryInitExample" `
+    -Dexec.mainClass="org.objectspace.gocfl.examples.repository.RepositoryInitExample" `
     -Dexec.args="-path ./my-repository"
 
 # Ingest directory (v1)
 .\mvnw.cmd -pl :gocfl-examples compile exec:java `
-    -Dexec.mainClass="org.gocfl.examples.repository.RepositoryPutExample" `
+    -Dexec.mainClass="org.objectspace.gocfl.examples.repository.RepositoryPutExample" `
     -Dexec.args="-path ./my-repository -id item-001"
 
 # Stage mutations (v2)
 .\mvnw.cmd -pl :gocfl-examples compile exec:java `
-    -Dexec.mainClass="org.gocfl.examples.repository.RepositoryUpdateExample" `
+    -Dexec.mainClass="org.objectspace.gocfl.examples.repository.RepositoryUpdateExample" `
     -Dexec.args="-path ./my-repository -id item-001"
 
 # Read file directly or extract to folder
 .\mvnw.cmd -pl :gocfl-examples compile exec:java `
-    -Dexec.mainClass="org.gocfl.examples.repository.RepositoryReadExample" `
+    -Dexec.mainClass="org.objectspace.gocfl.examples.repository.RepositoryReadExample" `
     -Dexec.args="-path ./my-repository -id item-001 -dest ./extracted-files"
 
 # Inspect metadata & history
 .\mvnw.cmd -pl :gocfl-examples compile exec:java `
-    -Dexec.mainClass="org.gocfl.examples.repository.RepositoryInspectExample" `
+    -Dexec.mainClass="org.objectspace.gocfl.examples.repository.RepositoryInspectExample" `
     -Dexec.args="-path ./my-repository -id item-001"
 
 # Purge object
 .\mvnw.cmd -pl :gocfl-examples compile exec:java `
-    -Dexec.mainClass="org.gocfl.examples.repository.RepositoryPurgeExample" `
+    -Dexec.mainClass="org.objectspace.gocfl.examples.repository.RepositoryPurgeExample" `
     -Dexec.args="-path ./my-repository -id item-001"
 
 # Full repository lifecycle demo
 .\mvnw.cmd -pl :gocfl-examples compile exec:java `
-    -Dexec.mainClass="org.gocfl.examples.repository.RepositoryLifecycleExample" `
+    -Dexec.mainClass="org.objectspace.gocfl.examples.repository.RepositoryLifecycleExample" `
     -Dexec.args="-path ./my-repository -id lifecycle-demo-001"
 ```

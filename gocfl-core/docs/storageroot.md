@@ -1,6 +1,6 @@
-# OCFL Storage Root (`org.gocfl.ocfl.storageroot`)
+# OCFL Storage Root (`org.objectspace.gocfl.ocfl.storageroot`)
 
-The `org.gocfl.ocfl.storageroot` package provides modern, type-safe abstractions and implementations for managing top-level **Oxford Common File Layout (OCFL) Storage Roots**.
+The `org.objectspace.gocfl.ocfl.storageroot` package provides modern, type-safe abstractions and implementations for managing top-level **Oxford Common File Layout (OCFL) Storage Roots**.
 
 ---
 

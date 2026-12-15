@@ -4,7 +4,7 @@
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
-        <groupId>org.gocfl</groupId>
+        <groupId>org.objectspace.gocfl</groupId>
         <artifactId>gocfl-java</artifactId>
         <version>1.0.0-SNAPSHOT</version>
     </parent>
@@ -18,11 +18,11 @@
     <dependencies>
         <!-- GOCFL Core & Utils -->
         <dependency>
-            <groupId>org.gocfl</groupId>
+            <groupId>org.objectspace.gocfl</groupId>
             <artifactId>gocfl-core</artifactId>
         </dependency>
         <dependency>
-            <groupId>org.gocfl</groupId>
+            <groupId>org.objectspace.gocfl</groupId>
             <artifactId>gocfl-utils</artifactId>
         </dependency>
 

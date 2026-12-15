@@ -1,6 +1,6 @@
-# OCFL Object (`org.gocfl.ocfl.object`)
+# OCFL Object (`org.objectspace.gocfl.ocfl.object`)
 
-The `org.gocfl.ocfl.object` package coordinates the high-level orchestration of **Oxford Common File Layout (OCFL) Objects**: initializing, mutating and committing versions (`VersionWriter`), loading (`Loader`), extracting (`Extractor`), and validating (`Validator`).
+The `org.objectspace.gocfl.ocfl.object` package coordinates the high-level orchestration of **Oxford Common File Layout (OCFL) Objects**: initializing, mutating and committing versions (`VersionWriter`), loading (`Loader`), extracting (`Extractor`), and validating (`Validator`).
 
 ---
 

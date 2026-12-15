@@ -1,8 +1,8 @@
 # OCFL Numbered & Community Extensions (`gocfl-extensions`)
 
-The `gocfl-extensions` module (`org.gocfl.extensions`) provides modern Java implementations of standard and community-registered extensions for the **Oxford Common File Layout (OCFL)** specification.
+The `gocfl-extensions` module (`org.objectspace.gocfl.extensions`) provides modern Java implementations of standard and community-registered extensions for the **Oxford Common File Layout (OCFL)** specification.
 
-It builds directly on the SPI and lifecycle hooks defined in `gocfl-core` (`org.gocfl.ocfl.extension`) and is 100% interoperable with the Go `gocfl-extensions` repository.
+It builds directly on the SPI and lifecycle hooks defined in `gocfl-core` (`org.objectspace.gocfl.ocfl.extension`) and is 100% interoperable with the Go `gocfl-extensions` repository.
 
 ---
 
@@ -55,16 +55,16 @@ graph TD
 
 | Extension Name | Package | Primary Hook | Description |
 | :--- | :--- | :--- | :--- |
-| **`0001-digest-algorithms`** | `org.gocfl.extensions.digest0001` | `ExtensionFixityDigest` | Registers Blake2b (160, 256, 384) and SHA (512, 256) for fixity blocks. |
-| **`0002-flat-direct-storage-layout`** | `org.gocfl.extensions.layout0002` | `ExtensionStorageRootPath` | Direct 1:1 mapping of object identifiers to storage paths without transformation. |
-| **`0003-hash-and-id-n-tuple-storage-layout`** | `org.gocfl.extensions.layout0003` | `ExtensionStorageRootPath` | Hashed truncated N-tuple tree with an escaped object identifier encapsulating leaf directory. |
-| **`0004-hashed-n-tuple-storage-layout`** | `org.gocfl.extensions.layout0004` | `ExtensionStorageRootPath` | Pure hashed N-tuple storage hierarchy with full or short object root directories. |
-| **`0006-flat-omit-prefix-storage-layout`** | `org.gocfl.extensions.layout0006` | `ExtensionStorageRootPath` | Removes identifier prefixes preceding the right-most delimiter (e.g. `:`). |
-| **`0007-n-tuple-omit-prefix-storage-layout`** | `org.gocfl.extensions.layout0007` | `ExtensionStorageRootPath` | Pairtree-like hierarchy from prefix-omitted IDs with zero-padding and reverse options. |
-| **`0009-digest-algorithms`** | `org.gocfl.extensions.digest0009` | `ExtensionFixityDigest` | Comprehensive digest catalog: Blake2b (160..512), MD5, SHA-512, SHA-256, SHA-1, Size. |
-| **`0010-differential-n-tuple-omit-prefix-storage-layout`** | `org.gocfl.extensions.layout0010` | `ExtensionStorageRootPath` | Supports identifiers with heterogeneous segment lengths (e.g. `[2, 4, 2]`). |
-| **`0011-direct-clean-path-layout`** | `org.gocfl.extensions.layout0011` | `ExtensionStorageRootPath`, `ExtensionObjectContentPath` | Sanitizes dangerous filesystem characters or encodes them into `=uXXXX` hex format. |
-| **`0012-hash-and-no-prefix-id-n-tuple-storage-layout`** | `org.gocfl.extensions.layout0012` | `ExtensionStorageRootPath` | Omission across multiple delimiters (e.g. `:`, `/`) and hashing of the non-prefixed ID. |
+| **`0001-digest-algorithms`** | `org.objectspace.gocfl.extensions.digest0001` | `ExtensionFixityDigest` | Registers Blake2b (160, 256, 384) and SHA (512, 256) for fixity blocks. |
+| **`0002-flat-direct-storage-layout`** | `org.objectspace.gocfl.extensions.layout0002` | `ExtensionStorageRootPath` | Direct 1:1 mapping of object identifiers to storage paths without transformation. |
+| **`0003-hash-and-id-n-tuple-storage-layout`** | `org.objectspace.gocfl.extensions.layout0003` | `ExtensionStorageRootPath` | Hashed truncated N-tuple tree with an escaped object identifier encapsulating leaf directory. |
+| **`0004-hashed-n-tuple-storage-layout`** | `org.objectspace.gocfl.extensions.layout0004` | `ExtensionStorageRootPath` | Pure hashed N-tuple storage hierarchy with full or short object root directories. |
+| **`0006-flat-omit-prefix-storage-layout`** | `org.objectspace.gocfl.extensions.layout0006` | `ExtensionStorageRootPath` | Removes identifier prefixes preceding the right-most delimiter (e.g. `:`). |
+| **`0007-n-tuple-omit-prefix-storage-layout`** | `org.objectspace.gocfl.extensions.layout0007` | `ExtensionStorageRootPath` | Pairtree-like hierarchy from prefix-omitted IDs with zero-padding and reverse options. |
+| **`0009-digest-algorithms`** | `org.objectspace.gocfl.extensions.digest0009` | `ExtensionFixityDigest` | Comprehensive digest catalog: Blake2b (160..512), MD5, SHA-512, SHA-256, SHA-1, Size. |
+| **`0010-differential-n-tuple-omit-prefix-storage-layout`** | `org.objectspace.gocfl.extensions.layout0010` | `ExtensionStorageRootPath` | Supports identifiers with heterogeneous segment lengths (e.g. `[2, 4, 2]`). |
+| **`0011-direct-clean-path-layout`** | `org.objectspace.gocfl.extensions.layout0011` | `ExtensionStorageRootPath`, `ExtensionObjectContentPath` | Sanitizes dangerous filesystem characters or encodes them into `=uXXXX` hex format. |
+| **`0012-hash-and-no-prefix-id-n-tuple-storage-layout`** | `org.objectspace.gocfl.extensions.layout0012` | `ExtensionStorageRootPath` | Omission across multiple delimiters (e.g. `:`, `/`) and hashing of the non-prefixed ID. |
 
 ---
 
@@ -73,8 +73,8 @@ graph TD
 ### 1. Registering All Extensions with the ExtensionFactory
 
 ```java
-import org.gocfl.extensions.GocflExtensions;
-import org.gocfl.ocfl.extension.ExtensionFactory;
+import org.objectspace.gocfl.extensions.GocflExtensions;
+import org.objectspace.gocfl.ocfl.extension.ExtensionFactory;
 
 // Create a factory pre-populated with initial, gocfl-manager, and all 10 numbered extensions:
 ExtensionFactory factory = GocflExtensions.createFactory();
@@ -94,8 +94,8 @@ Extension ext = factory.loadExtensionData(configJson, null);
 ### 2. Using Storage Layout Extensions Programmatically
 
 ```java
-import org.gocfl.extensions.layout0003.HashAndIdNTupleStorageLayout0003Config;
-import org.gocfl.extensions.layout0003.HashAndIdNTupleStorageLayout0003Extension;
+import org.objectspace.gocfl.extensions.layout0003.HashAndIdNTupleStorageLayout0003Config;
+import org.objectspace.gocfl.extensions.layout0003.HashAndIdNTupleStorageLayout0003Extension;
 
 HashAndIdNTupleStorageLayout0003Config config = new HashAndIdNTupleStorageLayout0003Config(
     HashAndIdNTupleStorageLayout0003Extension.NAME,
@@ -112,8 +112,8 @@ String storagePath = layout.buildStorageRootPath(null, "..hor/rib:le-$id");
 ### 3. Direct Clean Path Layout (0011)
 
 ```java
-import org.gocfl.extensions.layout0011.DirectCleanPathLayout0011Config;
-import org.gocfl.extensions.layout0011.DirectCleanPathLayout0011Extension;
+import org.objectspace.gocfl.extensions.layout0011.DirectCleanPathLayout0011Config;
+import org.objectspace.gocfl.extensions.layout0011.DirectCleanPathLayout0011Extension;
 
 DirectCleanPathLayout0011Config config = new DirectCleanPathLayout0011Config(
     DirectCleanPathLayout0011Extension.NAME,
@@ -129,4 +129,4 @@ String clean = cleanLayout.build("~ info:fedora/-obj#ec@t-\"01 ");
 
 ## Embedded Specifications
 
-All original specification documents are embedded in the module's JAR under `org/gocfl/extensions/specs/` and accessible at runtime via `Extension.SPECIFICATION_DOC` or `ExtensionFactory.getExtensionDocs()`.
+All original specification documents are embedded in the module's JAR under `org/objectspace/gocfl/extensions/specs/` and accessible at runtime via `Extension.SPECIFICATION_DOC` or `ExtensionFactory.getExtensionDocs()`.

@@ -30,15 +30,15 @@ graph TD
     CLI --> EXTR
     CLI -.-> STAT
     
-    INIT --> FACADE["org.gocfl.ocfl.Ocfl<br/>(High-Level Facade)"]
-    INIT --> FACTORY["org.gocfl.ocfl.factory.OcflFactory"]
-    INIT --> EXT["org.gocfl.extensions.GocflExtensions"]
+    INIT --> FACADE["org.objectspace.gocfl.ocfl.Ocfl<br/>(High-Level Facade)"]
+    INIT --> FACTORY["org.objectspace.gocfl.ocfl.factory.OcflFactory"]
+    INIT --> EXT["org.objectspace.gocfl.extensions.GocflExtensions"]
 
     ADD --> FACADE
     ADD --> FACTORY
     ADD --> EXT
 
-    INITCONF --> TEMPLATES["org.gocfl.cli.config.DefaultTemplates"]
+    INITCONF --> TEMPLATES["org.objectspace.gocfl.cli.config.DefaultTemplates"]
 ```
 
 ---
@@ -523,7 +523,7 @@ Initialized GOCFL configuration:
 You can invoke the CLI programmatically from any Java application or integration test:
 
 ```java
-import org.gocfl.cli.GocflCli;
+import org.objectspace.gocfl.cli.GocflCli;
 
 // Execute with arguments and retrieve process exit code (0 = success)
 int exitCode = GocflCli.execute("init", "/tmp/my-repo", "--ocfl-version", "1.1", "-d", "sha512");

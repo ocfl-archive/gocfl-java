@@ -44,12 +44,12 @@ sequenceDiagram
 ## Java Code Walkthrough
 
 ```java
-package org.gocfl.examples.storageroot;
+package org.objectspace.gocfl.examples.storageroot;
 
-import org.gocfl.ocfl.Ocfl;
-import org.gocfl.ocfl.inventory.DigestAlgorithm;
-import org.gocfl.ocfl.storageroot.StorageRoot;
-import org.gocfl.ocfl.version.OcflVersion;
+import org.objectspace.gocfl.ocfl.Ocfl;
+import org.objectspace.gocfl.ocfl.inventory.DigestAlgorithm;
+import org.objectspace.gocfl.ocfl.storageroot.StorageRoot;
+import org.objectspace.gocfl.ocfl.version.OcflVersion;
 
 import java.nio.file.Path;
 
@@ -80,7 +80,7 @@ public class StorageRootInitExample {
 
 ```powershell
 .\mvnw.cmd -pl :gocfl-examples compile exec:java `
-    -Dexec.mainClass="org.gocfl.examples.storageroot.StorageRootInitExample" `
+    -Dexec.mainClass="org.objectspace.gocfl.examples.storageroot.StorageRootInitExample" `
     -Dexec.args="-path ./my-storage-root"
 ```
 

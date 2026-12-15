@@ -79,14 +79,14 @@ sequenceDiagram
 ## Java Code Walkthrough
 
 ```java
-package org.gocfl.examples.repository;
+package org.objectspace.gocfl.examples.repository;
 
-import org.gocfl.ocfl.Ocfl;
-import org.gocfl.ocfl.inventory.DigestAlgorithm;
-import org.gocfl.ocfl.repository.OcflRepository;
-import org.gocfl.ocfl.storageroot.StorageRoot;
-import org.gocfl.ocfl.validation.ValidationStatus;
-import org.gocfl.ocfl.version.OcflVersion;
+import org.objectspace.gocfl.ocfl.Ocfl;
+import org.objectspace.gocfl.ocfl.inventory.DigestAlgorithm;
+import org.objectspace.gocfl.ocfl.repository.OcflRepository;
+import org.objectspace.gocfl.ocfl.storageroot.StorageRoot;
+import org.objectspace.gocfl.ocfl.validation.ValidationStatus;
+import org.objectspace.gocfl.ocfl.version.OcflVersion;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -134,7 +134,7 @@ public class RepositoryInitExample {
 
 ```powershell
 .\mvnw.cmd -pl :gocfl-examples compile exec:java `
-    -Dexec.mainClass="org.gocfl.examples.repository.RepositoryInitExample" `
+    -Dexec.mainClass="org.objectspace.gocfl.examples.repository.RepositoryInitExample" `
     -Dexec.args="-path ./my-repository -version 1.1 -digest sha512"
 ```
 

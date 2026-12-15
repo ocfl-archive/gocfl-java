@@ -17,10 +17,10 @@
 /**
  * Command line interface for GOCFL (Oxford Common File Layout) operations.
  */
-open module org.gocfl.cli {
-    requires transitive org.gocfl;
-    requires transitive org.gocfl.utils;
-    requires transitive org.gocfl.extensions;
+open module org.objectspace.gocfl.cli {
+    requires transitive org.objectspace.gocfl;
+    requires transitive org.objectspace.gocfl.utils;
+    requires transitive org.objectspace.gocfl.extensions;
     requires info.picocli;
     requires org.slf4j;
     requires com.fasterxml.jackson.databind;
@@ -33,10 +33,10 @@ open module org.gocfl.cli {
 
     uses java.nio.file.spi.FileSystemProvider;
 
-    exports org.gocfl.cli;
-    exports org.gocfl.cli.cmd;
-    exports org.gocfl.cli.config;
-    exports org.gocfl.cli.fs;
-    exports org.gocfl.cli.display;
-    exports org.gocfl.cli.display.model;
+    exports org.objectspace.gocfl.cli;
+    exports org.objectspace.gocfl.cli.cmd;
+    exports org.objectspace.gocfl.cli.config;
+    exports org.objectspace.gocfl.cli.fs;
+    exports org.objectspace.gocfl.cli.display;
+    exports org.objectspace.gocfl.cli.display.model;
 }

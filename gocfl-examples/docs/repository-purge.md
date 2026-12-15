@@ -74,9 +74,9 @@ sequenceDiagram
 ## Java Code Walkthrough
 
 ```java
-package org.gocfl.examples.repository;
+package org.objectspace.gocfl.examples.repository;
 
-import org.gocfl.ocfl.repository.OcflRepository;
+import org.objectspace.gocfl.ocfl.repository.OcflRepository;
 
 import java.nio.file.Path;
 
@@ -110,7 +110,7 @@ public class RepositoryPurgeExample {
 
 ```powershell
 .\mvnw.cmd -pl :gocfl-examples compile exec:java `
-    -Dexec.mainClass="org.gocfl.examples.repository.RepositoryPurgeExample" `
+    -Dexec.mainClass="org.objectspace.gocfl.examples.repository.RepositoryPurgeExample" `
     -Dexec.args="-path ./my-repository -id disposable-item-001"
 ```
 

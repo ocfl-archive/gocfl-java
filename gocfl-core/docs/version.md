@@ -1,6 +1,6 @@
-# OCFL Version Package (`org.gocfl.ocfl.version`)
+# OCFL Version Package (`org.objectspace.gocfl.ocfl.version`)
 
-The `org.gocfl.ocfl.version` package manages supported versions of the **Oxford Common File Layout (OCFL)** specification. It is a modern, type-safe Java port of `pkg/ocfl/version` from [`gocfl`](https://github.com/ocfl-archive/gocfl).
+The `org.objectspace.gocfl.ocfl.version` package manages supported versions of the **Oxford Common File Layout (OCFL)** specification. It is a modern, type-safe Java port of `pkg/ocfl/version` from [`gocfl`](https://github.com/ocfl-archive/gocfl).
 
 ---
 
@@ -76,7 +76,7 @@ flowchart TD
 ### 1. Version Parsing and Validation
 
 ```java
-import org.gocfl.ocfl.version.OcflVersion;
+import org.objectspace.gocfl.ocfl.version.OcflVersion;
 import java.util.Optional;
 
 // Check validity

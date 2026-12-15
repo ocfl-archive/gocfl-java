@@ -57,11 +57,11 @@ sequenceDiagram
 ## Java Code Walkthrough
 
 ```java
-package org.gocfl.examples.object;
+package org.objectspace.gocfl.examples.object;
 
-import org.gocfl.ocfl.Ocfl;
-import org.gocfl.ocfl.storageroot.StorageRoot;
-import org.gocfl.ocfl.validation.ValidationStatus;
+import org.objectspace.gocfl.ocfl.Ocfl;
+import org.objectspace.gocfl.ocfl.storageroot.StorageRoot;
+import org.objectspace.gocfl.ocfl.validation.ValidationStatus;
 
 import java.nio.file.Path;
 
@@ -95,7 +95,7 @@ public class ObjectValidateExample {
 
 ```powershell
 .\mvnw.cmd -pl :gocfl-examples compile exec:java `
-    -Dexec.mainClass="org.gocfl.examples.object.ObjectValidateExample" `
+    -Dexec.mainClass="org.objectspace.gocfl.examples.object.ObjectValidateExample" `
     -Dexec.args="-path ./my-storage-root -id my-object-1"
 ```
 

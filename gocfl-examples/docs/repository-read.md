@@ -74,10 +74,10 @@ sequenceDiagram
 ## Java Code Walkthrough
 
 ```java
-package org.gocfl.examples.repository;
+package org.objectspace.gocfl.examples.repository;
 
-import org.gocfl.ocfl.inventory.VersionNumber;
-import org.gocfl.ocfl.repository.OcflRepository;
+import org.objectspace.gocfl.ocfl.inventory.VersionNumber;
+import org.objectspace.gocfl.ocfl.repository.OcflRepository;
 
 import java.nio.file.Path;
 
@@ -117,7 +117,7 @@ public class RepositoryReadExample {
 
 ```powershell
 .\mvnw.cmd -pl :gocfl-examples compile exec:java `
-    -Dexec.mainClass="org.gocfl.examples.repository.RepositoryReadExample" `
+    -Dexec.mainClass="org.objectspace.gocfl.examples.repository.RepositoryReadExample" `
     -Dexec.args="-path ./my-repository -id item-001 -dest ./extracted-files"
 ```
 

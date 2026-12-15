@@ -21,7 +21,7 @@ graph TD
         FACADE["Ocfl High-Level Facade"]
     end
 
-    subgraph "Integration Test Suites (org.gocfl.integration)"
+    subgraph "Integration Test Suites (org.objectspace.gocfl.integration)"
         IT1["1. ObjectLifecycleIntegrationTest<br/>(v1→v2→v3→v4 Deduplication & Extraction)"]
         IT2["2. StorageRootIntegrationTest<br/>(1.0/1.1 Roots & 2.0 Draft Stubs)"]
         IT3["3. FixityAndChecksumIntegrationTest<br/>(Multi-Digest Streaming & Fixity Validation)"]
@@ -51,7 +51,7 @@ graph TD
 ## Detailed Test Suites
 
 ### 1. `ObjectLifecycleIntegrationTest`
-**Location:** `org.gocfl.integration.ObjectLifecycleIntegrationTest`  
+**Location:** `org.objectspace.gocfl.integration.ObjectLifecycleIntegrationTest`  
 **Purpose:** Validates the end-to-end evolution of an OCFL object over four consecutive versions.
 
 ```mermaid
@@ -98,7 +98,7 @@ sequenceDiagram
 ---
 
 ### 2. `StorageRootIntegrationTest`
-**Location:** `org.gocfl.integration.StorageRootIntegrationTest`  
+**Location:** `org.objectspace.gocfl.integration.StorageRootIntegrationTest`  
 **Purpose:** Verifies multi-version storage root bootstrapping and deep object discovery.
 
 #### Key Verifications:
@@ -109,7 +109,7 @@ sequenceDiagram
 ---
 
 ### 3. `FixityAndChecksumIntegrationTest`
-**Location:** `org.gocfl.integration.FixityAndChecksumIntegrationTest`  
+**Location:** `org.objectspace.gocfl.integration.FixityAndChecksumIntegrationTest`  
 **Purpose:** Tests the integration between `gocfl-utils` multi-hash streaming and `gocfl-core` fixity validation.
 
 #### Key Verifications:
@@ -120,7 +120,7 @@ sequenceDiagram
 ---
 
 ### 4. `ValidationFaultInjectionIntegrationTest`
-**Location:** `org.gocfl.integration.ValidationFaultInjectionIntegrationTest`  
+**Location:** `org.objectspace.gocfl.integration.ValidationFaultInjectionIntegrationTest`  
 **Purpose:** Validates error reporting against malicious or corrupted OCFL objects.
 
 #### Fault Injection Test Matrix:
@@ -137,7 +137,7 @@ sequenceDiagram
 ---
 
 ### 5. `VirtualFileSystemIntegrationTest`
-**Location:** `org.gocfl.integration.VirtualFileSystemIntegrationTest`  
+**Location:** `org.objectspace.gocfl.integration.VirtualFileSystemIntegrationTest`  
 **Purpose:** Demonstrates serverless / in-memory execution using Java NIO.2 and Google Jimfs.
 
 #### Key Verifications:
@@ -147,7 +147,7 @@ sequenceDiagram
 ---
 
 ### 6. `ExtensionFrameworkIntegrationTest`
-**Location:** `org.gocfl.integration.ExtensionFrameworkIntegrationTest`  
+**Location:** `org.objectspace.gocfl.integration.ExtensionFrameworkIntegrationTest`  
 **Purpose:** Validates custom extension development, registration, layout translation, and manager orchestration.
 
 #### Key Verifications:
@@ -157,7 +157,7 @@ sequenceDiagram
 ---
 
 ### 7. `ConcurrentWorkloadIntegrationTest`
-**Location:** `org.gocfl.integration.ConcurrentWorkloadIntegrationTest`  
+**Location:** `org.objectspace.gocfl.integration.ConcurrentWorkloadIntegrationTest`  
 **Purpose:** Verifies thread safety and virtual thread scalability under Java 21.
 
 #### Key Verifications:
@@ -167,7 +167,7 @@ sequenceDiagram
 ---
 
 ### 8. `MetadataAndObfuscationIntegrationTest`
-**Location:** `org.gocfl.integration.MetadataAndObfuscationIntegrationTest`  
+**Location:** `org.objectspace.gocfl.integration.MetadataAndObfuscationIntegrationTest`  
 **Purpose:** Validates structured metadata extraction, file history analysis, and GDPR-compliant anonymization.
 
 #### Key Verifications:
@@ -185,7 +185,7 @@ sequenceDiagram
 
 ### Run only integration tests in `gocfl-core`
 ```powershell
-.\mvnw.cmd test -pl :gocfl-core -Dtest="org.gocfl.integration.*"
+.\mvnw.cmd test -pl :gocfl-core -Dtest="org.objectspace.gocfl.integration.*"
 ```
 
 ### Run a specific integration test

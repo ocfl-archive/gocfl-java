@@ -1,4 +1,4 @@
-# Caching & Cloud Consistency (`org.gocfl.ocfl.cache` & `org.gocfl.ocfl.metadata`)
+# Caching & Cloud Consistency (`org.objectspace.gocfl.ocfl.cache` & `org.objectspace.gocfl.ocfl.metadata`)
 
 This document describes the caching subsystem and cloud-consistency metadata layer in `gocfl-core`. These components provide optional performance optimizations for read-heavy workloads, S3/storage roundtrip reduction, and metadata indexing.
 
@@ -121,11 +121,11 @@ sequenceDiagram
 The caching layer and metadata index are integrated into the `OcflRepository.builder()`:
 
 ```java
-import org.gocfl.ocfl.Ocfl;
-import org.gocfl.ocfl.cache.InventoryCache;
-import org.gocfl.ocfl.lock.DbObjectLock;
-import org.gocfl.ocfl.metadata.DbObjectMetadataStore;
-import org.gocfl.ocfl.repository.OcflRepository;
+import org.objectspace.gocfl.ocfl.Ocfl;
+import org.objectspace.gocfl.ocfl.cache.InventoryCache;
+import org.objectspace.gocfl.ocfl.lock.DbObjectLock;
+import org.objectspace.gocfl.ocfl.metadata.DbObjectMetadataStore;
+import org.objectspace.gocfl.ocfl.repository.OcflRepository;
 
 import javax.sql.DataSource;
 import java.nio.file.Path;

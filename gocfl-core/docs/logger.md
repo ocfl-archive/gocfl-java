@@ -1,6 +1,6 @@
-# OCFL Logger (`org.gocfl.ocfl.logger`)
+# OCFL Logger (`org.objectspace.gocfl.ocfl.logger`)
 
-The `org.gocfl.ocfl.logger` package provides a structured, OCFL-aware logging and validation error tracking system for Java. It is directly modeled after Go's `pkg/ocfllogger` and built on modern Java's **SLF4J 2.0+ Fluent Logging API**.
+The `org.objectspace.gocfl.ocfl.logger` package provides a structured, OCFL-aware logging and validation error tracking system for Java. It is directly modeled after Go's `pkg/ocfllogger` and built on modern Java's **SLF4J 2.0+ Fluent Logging API**.
 
 ---
 
@@ -8,7 +8,7 @@ The `org.gocfl.ocfl.logger` package provides a structured, OCFL-aware logging an
 
 ```mermaid
 graph TD
-    subgraph "org.gocfl.ocfl.logger"
+    subgraph "org.objectspace.gocfl.ocfl.logger"
         OL["«interface»<br/>OcflLogger"]
         NOP["NopOcflLogger<br/>(Discards logs, tracks validation)"]
         IMPL["Slf4jOcflLogger<br/>(Structured SLF4J 2.0 Fluent API)"]
@@ -18,8 +18,8 @@ graph TD
     end
 
     subgraph "External & Core Integration"
-        VS["ValidationStatus<br/>(org.gocfl.ocfl.validation)"]
-        OV["OcflVersion<br/>(org.gocfl.ocfl.version)"]
+        VS["ValidationStatus<br/>(org.objectspace.gocfl.ocfl.validation)"]
+        OV["OcflVersion<br/>(org.objectspace.gocfl.ocfl.version)"]
         SLF["SLF4J 2.0+ Logger<br/>(org.slf4j.Logger)"]
     end
 
@@ -68,10 +68,10 @@ sequenceDiagram
 #### 1. Creating and Using a Contextual Logger
 
 ```java
-import org.gocfl.ocfl.logger.OcflLogger;
-import org.gocfl.ocfl.version.OcflVersion;
-import org.gocfl.ocfl.validation.ErrorCode;
-import org.gocfl.ocfl.validation.ValidationError;
+import org.objectspace.gocfl.ocfl.logger.OcflLogger;
+import org.objectspace.gocfl.ocfl.version.OcflVersion;
+import org.objectspace.gocfl.ocfl.validation.ErrorCode;
+import org.objectspace.gocfl.ocfl.validation.ValidationError;
 
 // Instantiate an OCFL logger for a class with an OCFL specification version
 OcflLogger logger = OcflLogger.getLogger(MyValidator.class, OcflVersion.V1_1)

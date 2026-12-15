@@ -76,12 +76,12 @@ sequenceDiagram
 ## Java Code Walkthrough
 
 ```java
-package org.gocfl.examples.repository;
+package org.objectspace.gocfl.examples.repository;
 
-import org.gocfl.ocfl.inventory.DigestAlgorithm;
-import org.gocfl.ocfl.repository.ObjectDetails;
-import org.gocfl.ocfl.repository.OcflRepository;
-import org.gocfl.ocfl.repository.VersionInfo;
+import org.objectspace.gocfl.ocfl.inventory.DigestAlgorithm;
+import org.objectspace.gocfl.ocfl.repository.ObjectDetails;
+import org.objectspace.gocfl.ocfl.repository.OcflRepository;
+import org.objectspace.gocfl.ocfl.repository.VersionInfo;
 
 import java.io.ByteArrayInputStream;
 import java.nio.charset.StandardCharsets;
@@ -135,7 +135,7 @@ public class RepositoryUpdateExample {
 
 ```powershell
 .\mvnw.cmd -pl :gocfl-examples compile exec:java `
-    -Dexec.mainClass="org.gocfl.examples.repository.RepositoryUpdateExample" `
+    -Dexec.mainClass="org.objectspace.gocfl.examples.repository.RepositoryUpdateExample" `
     -Dexec.args="-path ./my-repository -id item-001"
 ```
 

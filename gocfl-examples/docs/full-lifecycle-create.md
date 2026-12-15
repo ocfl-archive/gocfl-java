@@ -57,15 +57,15 @@ sequenceDiagram
 ## Java Code Walkthrough
 
 ```java
-package org.gocfl.examples.create;
+package org.objectspace.gocfl.examples.create;
 
-import org.gocfl.ocfl.Ocfl;
-import org.gocfl.ocfl.inventory.DigestAlgorithm;
-import org.gocfl.ocfl.object.OcflObject;
-import org.gocfl.ocfl.object.VersionWriter;
-import org.gocfl.ocfl.storageroot.StorageRoot;
-import org.gocfl.ocfl.validation.ValidationStatus;
-import org.gocfl.ocfl.version.OcflVersion;
+import org.objectspace.gocfl.ocfl.Ocfl;
+import org.objectspace.gocfl.ocfl.inventory.DigestAlgorithm;
+import org.objectspace.gocfl.ocfl.object.OcflObject;
+import org.objectspace.gocfl.ocfl.object.VersionWriter;
+import org.objectspace.gocfl.ocfl.storageroot.StorageRoot;
+import org.objectspace.gocfl.ocfl.validation.ValidationStatus;
+import org.objectspace.gocfl.ocfl.version.OcflVersion;
 
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
@@ -106,7 +106,7 @@ public class FullLifecycleCreateExample {
 
 ```powershell
 .\mvnw.cmd -pl :gocfl-examples compile exec:java `
-    -Dexec.mainClass="org.gocfl.examples.create.FullLifecycleCreateExample" `
+    -Dexec.mainClass="org.objectspace.gocfl.examples.create.FullLifecycleCreateExample" `
     -Dexec.args="-path ./my-storage-root -id demo-obj"
 ```
 

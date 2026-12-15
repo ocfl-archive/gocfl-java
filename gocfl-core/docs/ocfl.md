@@ -1,6 +1,6 @@
-# High-Level Orchestration Facade (`org.gocfl.ocfl`)
+# High-Level Orchestration Facade (`org.objectspace.gocfl.ocfl`)
 
-The `org.gocfl.ocfl` package provides the central, high-level entry point and orchestration facade for the `gocfl-java` library. It mirrors the top-level functions found in `pkg/ocfl` in the Go [`gocfl`](https://github.com/ocfl-archive/gocfl) implementation, allowing developers to perform common Oxford Common File Layout (OCFL) operations—such as loading, initializing, validating, extracting, and version detection—with clean, one-line method calls.
+The `org.objectspace.gocfl.ocfl` package provides the central, high-level entry point and orchestration facade for the `gocfl-java` library. It mirrors the top-level functions found in `pkg/ocfl` in the Go [`gocfl`](https://github.com/ocfl-archive/gocfl) implementation, allowing developers to perform common Oxford Common File Layout (OCFL) operations—such as loading, initializing, validating, extracting, and version detection—with clean, one-line method calls.
 
 ---
 
@@ -8,7 +8,7 @@ The `org.gocfl.ocfl` package provides the central, high-level entry point and or
 
 ```mermaid
 graph TD
-    Client["Client Code / Service / CLI"] --> OcflFacade["org.gocfl.ocfl.Ocfl<br/>(High-Level Facade)"]
+    Client["Client Code / Service / CLI"] --> OcflFacade["org.objectspace.gocfl.ocfl.Ocfl<br/>(High-Level Facade)"]
 
     subgraph "High-Level Actions"
         OcflFacade -->|Auto-Detect Version| VD["Version Detection<br/>(Namaste & Fallbacks)"]
@@ -38,8 +38,8 @@ graph TD
 Automatically identifies the OCFL specification version (`1.0`, `1.1`, or prepared `2.0` draft stubs) of an object or storage root by scanning for Namaste conformance files (`0=ocfl_object_1.x` / `0=ocfl_1.x`):
 
 ```java
-import org.gocfl.ocfl.Ocfl;
-import org.gocfl.ocfl.version.OcflVersion;
+import org.objectspace.gocfl.ocfl.Ocfl;
+import org.objectspace.gocfl.ocfl.version.OcflVersion;
 import java.nio.file.Path;
 import java.util.Optional;
 
@@ -83,9 +83,9 @@ sequenceDiagram
 ```
 
 ```java
-import org.gocfl.ocfl.Ocfl;
-import org.gocfl.ocfl.object.OcflObject;
-import org.gocfl.ocfl.storageroot.StorageRoot;
+import org.objectspace.gocfl.ocfl.Ocfl;
+import org.objectspace.gocfl.ocfl.object.OcflObject;
+import org.objectspace.gocfl.ocfl.storageroot.StorageRoot;
 import java.nio.file.Path;
 
 // Load an existing object with 1 line
@@ -103,11 +103,11 @@ StorageRoot storageRoot = Ocfl.loadStorageRoot(Path.of("/data/storage"));
 Bootstraps new OCFL storage structures with appropriate Namaste declarations, default digest algorithms (e.g. SHA-512), and active extensions:
 
 ```java
-import org.gocfl.ocfl.Ocfl;
-import org.gocfl.ocfl.inventory.DigestAlgorithm;
-import org.gocfl.ocfl.object.OcflObject;
-import org.gocfl.ocfl.storageroot.StorageRoot;
-import org.gocfl.ocfl.version.OcflVersion;
+import org.objectspace.gocfl.ocfl.Ocfl;
+import org.objectspace.gocfl.ocfl.inventory.DigestAlgorithm;
+import org.objectspace.gocfl.ocfl.object.OcflObject;
+import org.objectspace.gocfl.ocfl.storageroot.StorageRoot;
+import org.objectspace.gocfl.ocfl.version.OcflVersion;
 import java.nio.file.Path;
 
 // Initialize a new OCFL 1.1 Storage Root
@@ -132,8 +132,8 @@ OcflObject newObj = Ocfl.initObject(
 Validates root Namaste declarations, directory constraints, inventory manifests, version sequences, and cryptographic file fixities:
 
 ```java
-import org.gocfl.ocfl.Ocfl;
-import org.gocfl.ocfl.validation.ValidationStatus;
+import org.objectspace.gocfl.ocfl.Ocfl;
+import org.objectspace.gocfl.ocfl.validation.ValidationStatus;
 import java.nio.file.Path;
 
 // Validate object on disk
@@ -154,10 +154,10 @@ if (status.isValid()) {
 Extracts version states and files to target directory trees, or extracts flattened, queryable metadata structures:
 
 ```java
-import org.gocfl.ocfl.Ocfl;
-import org.gocfl.ocfl.inventory.Metadata;
-import org.gocfl.ocfl.inventory.VersionNumber;
-import org.gocfl.ocfl.logger.OcflLogger;
+import org.objectspace.gocfl.ocfl.Ocfl;
+import org.objectspace.gocfl.ocfl.inventory.Metadata;
+import org.objectspace.gocfl.ocfl.inventory.VersionNumber;
+import org.objectspace.gocfl.ocfl.logger.OcflLogger;
 import java.nio.file.Path;
 
 // 1. Extract latest version snapshot to an export folder
@@ -196,12 +196,12 @@ metadata.getVersions().forEach((vName, vMeta) -> {
 Every `Ocfl` method accepts virtual `ExtensionFileSystem` instances (backed by Google Jimfs), enabling fast in-memory execution for unit tests, cloud functions, and ephemeral processing:
 
 ```java
-import org.gocfl.ocfl.Ocfl;
-import org.gocfl.ocfl.extension.io.ExtensionFileSystem;
-import org.gocfl.ocfl.inventory.DigestAlgorithm;
-import org.gocfl.ocfl.object.OcflObject;
-import org.gocfl.ocfl.object.VersionWriter;
-import org.gocfl.ocfl.version.OcflVersion;
+import org.objectspace.gocfl.ocfl.Ocfl;
+import org.objectspace.gocfl.ocfl.extension.io.ExtensionFileSystem;
+import org.objectspace.gocfl.ocfl.inventory.DigestAlgorithm;
+import org.objectspace.gocfl.ocfl.object.OcflObject;
+import org.objectspace.gocfl.ocfl.object.VersionWriter;
+import org.objectspace.gocfl.ocfl.version.OcflVersion;
 import java.nio.charset.StandardCharsets;
 
 try (ExtensionFileSystem memFS = ExtensionFileSystem.inMemory()) {
@@ -226,11 +226,11 @@ try (ExtensionFileSystem memFS = ExtensionFileSystem.inMemory()) {
 For applications seeking an intuitive repository abstraction modeled after `ocfl-java` (with convenient `putObject`, `updateObject`, `readFile`, and `validateRepository` methods), the `Ocfl` facade provides one-line factories:
 
 ```java
-import org.gocfl.ocfl.Ocfl;
-import org.gocfl.ocfl.inventory.DigestAlgorithm;
-import org.gocfl.ocfl.repository.OcflRepository;
-import org.gocfl.ocfl.repository.VersionInfo;
-import org.gocfl.ocfl.version.OcflVersion;
+import org.objectspace.gocfl.ocfl.Ocfl;
+import org.objectspace.gocfl.ocfl.inventory.DigestAlgorithm;
+import org.objectspace.gocfl.ocfl.repository.OcflRepository;
+import org.objectspace.gocfl.ocfl.repository.VersionInfo;
+import org.objectspace.gocfl.ocfl.version.OcflVersion;
 import java.nio.file.Path;
 
 // Open an existing repository

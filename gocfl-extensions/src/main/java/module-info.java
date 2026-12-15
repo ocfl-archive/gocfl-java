@@ -16,23 +16,23 @@
 /**
  * Standard and community extensions for the Oxford Common File Layout (OCFL).
  */
-open module org.gocfl.extensions {
-    requires transitive org.gocfl;
-    requires transitive org.gocfl.utils;
+open module org.objectspace.gocfl.extensions {
+    requires transitive org.objectspace.gocfl;
+    requires transitive org.objectspace.gocfl.utils;
     requires com.google.common.jimfs;
     requires com.fasterxml.jackson.databind;
     requires com.fasterxml.jackson.core;
     requires org.slf4j;
 
-    exports org.gocfl.extensions;
-    exports org.gocfl.extensions.digest0001;
-    exports org.gocfl.extensions.layout0002;
-    exports org.gocfl.extensions.layout0003;
-    exports org.gocfl.extensions.layout0004;
-    exports org.gocfl.extensions.layout0006;
-    exports org.gocfl.extensions.layout0007;
-    exports org.gocfl.extensions.digest0009;
-    exports org.gocfl.extensions.layout0010;
-    exports org.gocfl.extensions.layout0011;
-    exports org.gocfl.extensions.layout0012;
+    exports org.objectspace.gocfl.extensions;
+    exports org.objectspace.gocfl.extensions.digest0001;
+    exports org.objectspace.gocfl.extensions.layout0002;
+    exports org.objectspace.gocfl.extensions.layout0003;
+    exports org.objectspace.gocfl.extensions.layout0004;
+    exports org.objectspace.gocfl.extensions.layout0006;
+    exports org.objectspace.gocfl.extensions.layout0007;
+    exports org.objectspace.gocfl.extensions.digest0009;
+    exports org.objectspace.gocfl.extensions.layout0010;
+    exports org.objectspace.gocfl.extensions.layout0011;
+    exports org.objectspace.gocfl.extensions.layout0012;
 }

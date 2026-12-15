@@ -1,6 +1,6 @@
-# OCFL Validation Package (`org.gocfl.ocfl.validation`)
+# OCFL Validation Package (`org.objectspace.gocfl.ocfl.validation`)
 
-The `org.gocfl.ocfl.validation` package provides data structures, error catalogs, and status collectors for OCFL specification errors (`E000`–`E112`) and warnings (`W000`–`W016`). It is a modern, type-safe Java port of `pkg/ocfl/validation` from [`gocfl`](https://github.com/ocfl-archive/gocfl).
+The `org.objectspace.gocfl.ocfl.validation` package provides data structures, error catalogs, and status collectors for OCFL specification errors (`E000`–`E112`) and warnings (`W000`–`W016`). It is a modern, type-safe Java port of `pkg/ocfl/validation` from [`gocfl`](https://github.com/ocfl-archive/gocfl).
 
 ---
 
@@ -118,8 +118,8 @@ Thread-safe collector for errors and warnings during validation runs:
 ### 1. Creating and Enriching Validation Errors
 
 ```java
-import org.gocfl.ocfl.validation.*;
-import org.gocfl.ocfl.version.OcflVersion;
+import org.objectspace.gocfl.ocfl.validation.*;
+import org.objectspace.gocfl.ocfl.version.OcflVersion;
 
 // Retrieve standard error from catalog for OCFL 1.1
 ValidationError err = ValidationErrors.getValidationError(OcflVersion.V1_1, ErrorCode.E001)
@@ -133,7 +133,7 @@ System.out.println(err.getMessage());
 ### 2. Collecting and Evaluating Validation Status
 
 ```java
-import org.gocfl.ocfl.validation.*;
+import org.objectspace.gocfl.ocfl.validation.*;
 
 // Create a new status collector
 ValidationStatus status = ValidationStatus.newStatus();

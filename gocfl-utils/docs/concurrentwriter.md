@@ -1,6 +1,6 @@
-# ConcurrentWriter (`org.gocfl.utils.concurrentwriter`)
+# ConcurrentWriter (`org.objectspace.gocfl.utils.concurrentwriter`)
 
-The `org.gocfl.utils.concurrentwriter` module provides a high-throughput, concurrent fan-out stream dispatcher for Java 21+. It allows an incoming byte stream written via an `OutputStream` to be duplicated and processed in parallel across multiple background consumers (`WriterRunner` instances) via asynchronous, non-blocking virtual-thread-backed pipes, as well as passed directly and synchronously to zero or more direct `OutputStream` sinks.
+The `org.objectspace.gocfl.utils.concurrentwriter` module provides a high-throughput, concurrent fan-out stream dispatcher for Java 21+. It allows an incoming byte stream written via an `OutputStream` to be duplicated and processed in parallel across multiple background consumers (`WriterRunner` instances) via asynchronous, non-blocking virtual-thread-backed pipes, as well as passed directly and synchronously to zero or more direct `OutputStream` sinks.
 
 ---
 

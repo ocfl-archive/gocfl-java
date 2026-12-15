@@ -89,11 +89,11 @@ sequenceDiagram
 ## Java Code Walkthrough
 
 ```java
-package org.gocfl.examples.repository;
+package org.objectspace.gocfl.examples.repository;
 
-import org.gocfl.ocfl.repository.ObjectDetails;
-import org.gocfl.ocfl.repository.OcflRepository;
-import org.gocfl.ocfl.validation.ValidationStatus;
+import org.objectspace.gocfl.ocfl.repository.ObjectDetails;
+import org.objectspace.gocfl.ocfl.repository.OcflRepository;
+import org.objectspace.gocfl.ocfl.validation.ValidationStatus;
 
 import java.nio.file.Path;
 import java.util.List;
@@ -141,7 +141,7 @@ public class RepositoryInspectExample {
 
 ```powershell
 .\mvnw.cmd -pl :gocfl-examples compile exec:java `
-    -Dexec.mainClass="org.gocfl.examples.repository.RepositoryInspectExample" `
+    -Dexec.mainClass="org.objectspace.gocfl.examples.repository.RepositoryInspectExample" `
     -Dexec.args="-path ./my-repository"
 ```
 

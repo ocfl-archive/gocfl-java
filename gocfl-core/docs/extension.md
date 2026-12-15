@@ -1,6 +1,6 @@
 # OCFL Extension Framework Documentation
 
-The `org.gocfl.ocfl.extension` package provides the core interfaces, configuration models, virtual file system abstractions, and management logic for OCFL community and custom extensions, ported from Go's `gocfl/pkg/ocfl/extension` and `gocfl/pkg/extensions`.
+The `org.objectspace.gocfl.ocfl.extension` package provides the core interfaces, configuration models, virtual file system abstractions, and management logic for OCFL community and custom extensions, ported from Go's `gocfl/pkg/ocfl/extension` and `gocfl/pkg/extensions`.
 
 ---
 
@@ -201,16 +201,16 @@ Whenever you instantiate a factory via `ExtensionFactory.create()` or `Extension
 To create a new extension (e.g. a storage layout or metadata hook), follow these 3 steps:
 
 #### Step A: Implement the `Extension` Interface and Desired Hooks
-Implement `org.gocfl.ocfl.extension.Extension` along with any specific hook interfaces (such as `ExtensionStorageRootPath` for storage layouts or `ExtensionContentChange` for change listeners).
+Implement `org.objectspace.gocfl.ocfl.extension.Extension` along with any specific hook interfaces (such as `ExtensionStorageRootPath` for storage layouts or `ExtensionContentChange` for change listeners).
 
 ```java
-package org.gocfl.extensions.layout.pairtree;
+package org.objectspace.gocfl.extensions.layout.pairtree;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import org.gocfl.ocfl.extension.Extension;
-import org.gocfl.ocfl.extension.hook.ExtensionStorageRootPath;
-import org.gocfl.ocfl.extension.io.ExtensionFileSystem;
-import org.gocfl.ocfl.logger.OcflLogger;
+import org.objectspace.gocfl.ocfl.extension.Extension;
+import org.objectspace.gocfl.ocfl.extension.hook.ExtensionStorageRootPath;
+import org.objectspace.gocfl.ocfl.extension.io.ExtensionFileSystem;
+import org.objectspace.gocfl.ocfl.logger.OcflLogger;
 
 import java.io.IOException;
 import java.util.Map;
@@ -291,7 +291,7 @@ public class PairTreeExtension implements Extension, ExtensionStorageRootPath {
 You can register your new extension with an `ExtensionFactory` using `registerExtension` or `addCreator`:
 
 ```java
-import org.gocfl.ocfl.extension.ExtensionFactory;
+import org.objectspace.gocfl.ocfl.extension.ExtensionFactory;
 
 // 1. Create or obtain the factory
 ExtensionFactory factory = ExtensionFactory.create();
@@ -325,8 +325,8 @@ factory.addObjectDefaultExtension(new MyObjectExtension());
 ### 1. Loading an Extension Manager from Virtual File System
 
 ```java
-import org.gocfl.ocfl.extension.*;
-import org.gocfl.ocfl.extension.io.ExtensionFileSystem;
+import org.objectspace.gocfl.ocfl.extension.*;
+import org.objectspace.gocfl.ocfl.extension.io.ExtensionFileSystem;
 
 // 1. Create factory (built-ins 'initial' and 'NNNN-gocfl-extension-manager' are ready)
 ExtensionFactory factory = ExtensionFactory.create();
@@ -356,7 +356,7 @@ System.out.println("Initial extension: " + manager.getInitial().getExtension());
 ### 2. Registering and Using a Custom Extension
 
 ```java
-import org.gocfl.ocfl.extension.*;
+import org.objectspace.gocfl.ocfl.extension.*;
 
 ExtensionFactory factory = ExtensionFactory.create();
 
@@ -378,12 +378,12 @@ In `gocfl-cli`, default template folders are configured via `storagerootextensio
 
 #### Storage-Root Extensions:
 ```java
-import org.gocfl.ocfl.Ocfl;
-import org.gocfl.ocfl.extension.io.ExtensionFileSystem;
-import org.gocfl.ocfl.inventory.DigestAlgorithm;
-import org.gocfl.ocfl.repository.OcflRepository;
-import org.gocfl.ocfl.storageroot.StorageRoot;
-import org.gocfl.ocfl.version.OcflVersion;
+import org.objectspace.gocfl.ocfl.Ocfl;
+import org.objectspace.gocfl.ocfl.extension.io.ExtensionFileSystem;
+import org.objectspace.gocfl.ocfl.inventory.DigestAlgorithm;
+import org.objectspace.gocfl.ocfl.repository.OcflRepository;
+import org.objectspace.gocfl.ocfl.storageroot.StorageRoot;
+import org.objectspace.gocfl.ocfl.version.OcflVersion;
 import java.nio.file.Path;
 import java.util.Map;
 

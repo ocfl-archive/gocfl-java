@@ -13,10 +13,10 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-open module org.gocfl.utils {
+open module org.objectspace.gocfl.utils {
     requires org.slf4j;
     requires static org.bouncycastle.provider;
 
-    exports org.gocfl.utils.concurrentwriter;
-    exports org.gocfl.utils.checksum;
+    exports org.objectspace.gocfl.utils.concurrentwriter;
+    exports org.objectspace.gocfl.utils.checksum;
 }

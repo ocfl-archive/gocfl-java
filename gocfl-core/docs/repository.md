@@ -1,6 +1,6 @@
-# High-Level Repository Facade (`org.gocfl.ocfl.repository`)
+# High-Level Repository Facade (`org.objectspace.gocfl.ocfl.repository`)
 
-The `org.gocfl.ocfl.repository` package provides an intuitive, high-level developer abstraction for managing Oxford Common File Layout (OCFL) storage roots and objects.
+The `org.objectspace.gocfl.ocfl.repository` package provides an intuitive, high-level developer abstraction for managing Oxford Common File Layout (OCFL) storage roots and objects.
 
 ---
 
@@ -19,7 +19,7 @@ flowchart TD
     subgraph GocflStyles ["gocfl-core Interaction Styles"]
         direction TB
         subgraph OptionA ["Option A: High-Level Repository Facade (Inspired by ocfl-java)"]
-            RepoFacade["<b>OcflRepository</b><br/><code>org.gocfl.ocfl.repository</code>"]
+            RepoFacade["<b>OcflRepository</b><br/><code>org.objectspace.gocfl.ocfl.repository</code>"]
             Updater["<b>ObjectUpdater</b><br/><i>(Granular mutation staging)</i>"]
             Details["<b>ObjectDetails / VersionDetail</b><br/><i>(Query & history descriptors)</i>"]
             RepoFacade --> Updater
@@ -71,7 +71,7 @@ While `OcflRepository` mirrors the programming model of `OCFL/ocfl-java`, its in
 
 | Aspect | `OCFL/ocfl-java` Repository | `gocfl-java` `OcflRepository` |
 |---|---|---|
-| **Primary Interface** | `io.ocfl.api.OcflRepository` | `org.gocfl.ocfl.repository.OcflRepository` |
+| **Primary Interface** | `io.ocfl.api.OcflRepository` | `org.objectspace.gocfl.ocfl.repository.OcflRepository` |
 | **Java Baseline** | Java 11+ | **Java 21+** (leveraging Virtual Threads & Sequenced Collections) |
 | **Ingest Pipeline** | Staged in `workDir`, followed by `ATOMIC_MOVE` | **Direct-Write Streaming** via `VersionWriter` (no scratch disk required) |
 | **Updater Callback** | `Consumer<OcflObjectUpdater>` | `@FunctionalInterface ObjectUpdaterAction` (throws `IOException` directly) |
@@ -222,10 +222,10 @@ sequenceDiagram
 You can construct an `OcflRepository` using the fluent builder, static factory methods, or convenience shortcuts on the central `Ocfl` class:
 
 ```java
-import org.gocfl.ocfl.Ocfl;
-import org.gocfl.ocfl.inventory.DigestAlgorithm;
-import org.gocfl.ocfl.repository.OcflRepository;
-import org.gocfl.ocfl.version.OcflVersion;
+import org.objectspace.gocfl.ocfl.Ocfl;
+import org.objectspace.gocfl.ocfl.inventory.DigestAlgorithm;
+import org.objectspace.gocfl.ocfl.repository.OcflRepository;
+import org.objectspace.gocfl.ocfl.version.OcflVersion;
 import java.nio.file.Path;
 
 // Option A: Open an existing repository from local disk
@@ -253,12 +253,12 @@ Just as in `gocfl-cli` (where default extensions are specified via `storageroote
 When creating a new OCFL storage root, pass the template configuration directory via `ExtensionFileSystem`:
 
 ```java
-import org.gocfl.ocfl.Ocfl;
-import org.gocfl.ocfl.extension.io.ExtensionFileSystem;
-import org.gocfl.ocfl.inventory.DigestAlgorithm;
-import org.gocfl.ocfl.repository.OcflRepository;
-import org.gocfl.ocfl.storageroot.StorageRoot;
-import org.gocfl.ocfl.version.OcflVersion;
+import org.objectspace.gocfl.ocfl.Ocfl;
+import org.objectspace.gocfl.ocfl.extension.io.ExtensionFileSystem;
+import org.objectspace.gocfl.ocfl.inventory.DigestAlgorithm;
+import org.objectspace.gocfl.ocfl.repository.OcflRepository;
+import org.objectspace.gocfl.ocfl.storageroot.StorageRoot;
+import org.objectspace.gocfl.ocfl.version.OcflVersion;
 import java.nio.file.Path;
 import java.util.Map;
 
@@ -317,8 +317,8 @@ repo.putObject(objectId, Path.of("/data/ingest-files"), VersionInfo.of("Initial 
 Import an entire directory tree as a new object or new version:
 
 ```java
-import org.gocfl.ocfl.repository.OcflRepository;
-import org.gocfl.ocfl.repository.VersionInfo;
+import org.objectspace.gocfl.ocfl.repository.OcflRepository;
+import org.objectspace.gocfl.ocfl.repository.VersionInfo;
 import java.nio.file.Path;
 
 OcflRepository repo = OcflRepository.of(Path.of("/data/archive"));
@@ -335,8 +335,8 @@ repo.putObject("ark:/12345/d1234", Path.of("/data/uploads/deposit-01"),
 Using `ObjectUpdaterAction`, mutations can be chained naturally inside a lambda without checked-exception boilerplate:
 
 ```java
-import org.gocfl.ocfl.repository.OcflRepository;
-import org.gocfl.ocfl.repository.VersionInfo;
+import org.objectspace.gocfl.ocfl.repository.OcflRepository;
+import org.objectspace.gocfl.ocfl.repository.VersionInfo;
 import java.nio.file.Path;
 
 repo.updateObject("ark:/12345/d1234", VersionInfo.of("Add metadata and remove draft"), updater -> {
@@ -358,7 +358,7 @@ repo.updateObject("ark:/12345/d1234", VersionInfo.of("Add metadata and remove dr
 `OcflRepository` offers ergonomic reading methods with built-in resource protection:
 
 ```java
-import org.gocfl.ocfl.inventory.VersionNumber;
+import org.objectspace.gocfl.ocfl.inventory.VersionNumber;
 import java.io.InputStream;
 
 // 1. Read entire file as UTF-8 String directly
@@ -385,8 +385,8 @@ try (InputStream in = repo.openFile("ark:/12345/d1234", "documents/final-report.
 `findObject` returns an `Optional<ObjectDetails>`, avoiding exception-driven control flow:
 
 ```java
-import org.gocfl.ocfl.repository.ObjectDetails;
-import org.gocfl.ocfl.repository.VersionDetail;
+import org.objectspace.gocfl.ocfl.repository.ObjectDetails;
+import org.objectspace.gocfl.ocfl.repository.VersionDetail;
 import java.util.Optional;
 
 Optional<ObjectDetails> opt = repo.findObject("ark:/12345/d1234");
@@ -430,7 +430,7 @@ try (var idStream = repo.streamObjectIds()) {
 `validateRepository()` discovers all object directories and verifies their compliance concurrently using Java 21 lightweight virtual threads:
 
 ```java
-import org.gocfl.ocfl.validation.ValidationStatus;
+import org.objectspace.gocfl.ocfl.validation.ValidationStatus;
 
 // Validates entire repository concurrently across all objects
 ValidationStatus repoStatus = repo.validateRepository();
@@ -449,8 +449,8 @@ if (repoStatus.isValid()) {
 Instead of catching generic `FileNotFoundException`, callers can catch specific typed exceptions:
 
 ```java
-import org.gocfl.ocfl.repository.OcflObjectNotFoundException;
-import org.gocfl.ocfl.repository.OcflFileNotFoundException;
+import org.objectspace.gocfl.ocfl.repository.OcflObjectNotFoundException;
+import org.objectspace.gocfl.ocfl.repository.OcflFileNotFoundException;
 
 try {
     String text = repo.readString("non-existent-id", "file.txt");
@@ -520,7 +520,7 @@ OcflRepository repo = OcflRepository.builder()
 
 ---
 
-## Distributed Locking & Clustering (`org.gocfl.ocfl.lock`)
+## Distributed Locking & Clustering (`org.objectspace.gocfl.ocfl.lock`)
 
 To safely coordinate concurrent mutations across multiple threads or clustered application nodes, `gocfl-core` includes a first-class, modern Java locking framework.
 
@@ -528,7 +528,7 @@ To safely coordinate concurrent mutations across multiple threads or clustered a
 
 ```mermaid
 flowchart TD
-    subgraph LockAPI ["ObjectLock Interface (`org.gocfl.ocfl.lock`)"]
+    subgraph LockAPI ["ObjectLock Interface (`org.objectspace.gocfl.ocfl.lock`)"]
         OL["<b>ObjectLock</b><br/>• <code>doInWriteLock(id, action)</code><br/>• <code>lockWrite(id, timeout)</code>"]
     end
 
@@ -563,8 +563,8 @@ flowchart TD
 `InMemoryObjectLock` uses per-object `ReentrantLock` instances with automatic reference-counted cleanup:
 
 ```java
-import org.gocfl.ocfl.lock.ObjectLock;
-import org.gocfl.ocfl.repository.OcflRepository;
+import org.objectspace.gocfl.ocfl.lock.ObjectLock;
+import org.objectspace.gocfl.ocfl.repository.OcflRepository;
 
 OcflRepository repo = OcflRepository.builder()
         .withPath(Path.of("/data/archive"))
@@ -577,8 +577,8 @@ OcflRepository repo = OcflRepository.builder()
 `DbObjectLock` manages cluster-wide write leases in a standard SQL database table (`ocfl_object_lock`), supporting PostgreSQL, MariaDB/MySQL, H2, SQLite, and Oracle:
 
 ```java
-import org.gocfl.ocfl.lock.DbObjectLock;
-import org.gocfl.ocfl.repository.OcflRepository;
+import org.objectspace.gocfl.ocfl.lock.DbObjectLock;
+import org.objectspace.gocfl.ocfl.repository.OcflRepository;
 import javax.sql.DataSource;
 import java.time.Duration;
 
@@ -602,8 +602,8 @@ OcflRepository clusteredRepo = OcflRepository.builder()
 `RedisObjectLock` provides sub-millisecond distributed locking via Redis atomic `SET NX PX` and atomic Lua release scripts:
 
 ```java
-import org.gocfl.ocfl.lock.RedisObjectLock;
-import org.gocfl.ocfl.repository.OcflRepository;
+import org.objectspace.gocfl.ocfl.lock.RedisObjectLock;
+import org.objectspace.gocfl.ocfl.repository.OcflRepository;
 
 // Option A: Out-of-the-box zero-dependency RESP socket client
 RedisObjectLock redisLock = RedisObjectLock.builder()
@@ -627,7 +627,7 @@ OcflRepository redisRepo = OcflRepository.builder()
 
 ---
 
-## Caching & Cloud Consistency (`org.gocfl.ocfl.cache` & `org.gocfl.ocfl.metadata`)
+## Caching & Cloud Consistency (`org.objectspace.gocfl.ocfl.cache` & `org.objectspace.gocfl.ocfl.metadata`)
 
 To optimize S3/cloud roundtrips and provide $O(1)$ lookups, `OcflRepository` seamlessly coordinates with `InventoryCache` and `ObjectMetadataStore`.
 
@@ -663,10 +663,10 @@ flowchart TD
 ### Full Enterprise Repository Example (Locking + Caching + Metadata Index)
 
 ```java
-import org.gocfl.ocfl.cache.InventoryCache;
-import org.gocfl.ocfl.lock.DbObjectLock;
-import org.gocfl.ocfl.metadata.DbObjectMetadataStore;
-import org.gocfl.ocfl.repository.OcflRepository;
+import org.objectspace.gocfl.ocfl.cache.InventoryCache;
+import org.objectspace.gocfl.ocfl.lock.DbObjectLock;
+import org.objectspace.gocfl.ocfl.metadata.DbObjectMetadataStore;
+import org.objectspace.gocfl.ocfl.repository.OcflRepository;
 import javax.sql.DataSource;
 import java.nio.file.Path;
 import java.time.Duration;

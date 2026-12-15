@@ -1,6 +1,6 @@
-# Distributed Locking & Clustering (`org.gocfl.ocfl.lock`)
+# Distributed Locking & Clustering (`org.objectspace.gocfl.ocfl.lock`)
 
-The `org.gocfl.ocfl.lock` package provides a modern, type-safe, and modular locking framework for orchestrating concurrent write operations on OCFL objects. It prevents race conditions, inventory corruptions, and split-brain states when multiple threads, asynchronous tasks, or clustered application nodes ingest or update the same OCFL objects simultaneously.
+The `org.objectspace.gocfl.ocfl.lock` package provides a modern, type-safe, and modular locking framework for orchestrating concurrent write operations on OCFL objects. It prevents race conditions, inventory corruptions, and split-brain states when multiple threads, asynchronous tasks, or clustered application nodes ingest or update the same OCFL objects simultaneously.
 
 ---
 
@@ -206,8 +206,8 @@ sequenceDiagram
 `InMemoryObjectLock` tracks locks per OCFL object ID. It uses a fair `ReentrantLock` per identifier and automatically cleans up map entries when reference counts reach zero:
 
 ```java
-import org.gocfl.ocfl.lock.ObjectLock;
-import org.gocfl.ocfl.repository.OcflRepository;
+import org.objectspace.gocfl.ocfl.lock.ObjectLock;
+import org.objectspace.gocfl.ocfl.repository.OcflRepository;
 import java.nio.file.Path;
 import java.time.Duration;
 
@@ -228,8 +228,8 @@ OcflRepository repo = OcflRepository.builder()
 `DbObjectLock` coordinates locks through a shared database table. It automatically creates the lock table if configured, detects database dialects, and maintains a lightweight background heartbeat executor for lease extensions:
 
 ```java
-import org.gocfl.ocfl.lock.DbObjectLock;
-import org.gocfl.ocfl.repository.OcflRepository;
+import org.objectspace.gocfl.ocfl.lock.DbObjectLock;
+import org.objectspace.gocfl.ocfl.repository.OcflRepository;
 import javax.sql.DataSource;
 import java.time.Duration;
 
@@ -278,8 +278,8 @@ CREATE TABLE ocfl_object_lock (
 No external dependencies (Jedis, Lettuce) required; uses standard Java NIO sockets:
 
 ```java
-import org.gocfl.ocfl.lock.RedisObjectLock;
-import org.gocfl.ocfl.repository.OcflRepository;
+import org.objectspace.gocfl.ocfl.lock.RedisObjectLock;
+import org.objectspace.gocfl.ocfl.repository.OcflRepository;
 import java.time.Duration;
 
 RedisObjectLock redisLock = RedisObjectLock.builder()
@@ -302,8 +302,8 @@ OcflRepository repo = OcflRepository.builder()
 Integrate with existing Redis client libraries (Jedis, Lettuce, Redisson, Spring Data Redis, Quarkus Redis):
 
 ```java
-import org.gocfl.ocfl.lock.RedisClientAdapter;
-import org.gocfl.ocfl.lock.RedisObjectLock;
+import org.objectspace.gocfl.ocfl.lock.RedisClientAdapter;
+import org.objectspace.gocfl.ocfl.lock.RedisObjectLock;
 
 // Example with Jedis / Lettuce client
 RedisClientAdapter adapter = (command, args) -> {
@@ -358,8 +358,8 @@ The locking framework defines a clean exception hierarchy inheriting from `java.
 - **`ObjectLockedException`**: Thrown when an object is locked and non-blocking or lease acquisition fails. Callers can query `e.getObjectId()` and `e.getLockOwner()`.
 
 ```java
-import org.gocfl.ocfl.lock.LockTimeoutException;
-import org.gocfl.ocfl.lock.ObjectLockedException;
+import org.objectspace.gocfl.ocfl.lock.LockTimeoutException;
+import org.objectspace.gocfl.ocfl.lock.ObjectLockedException;
 
 try {
     repo.updateObject("ark:/12345/d1", versionInfo, updater -> {

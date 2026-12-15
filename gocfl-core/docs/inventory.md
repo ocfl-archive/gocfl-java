@@ -1,6 +1,6 @@
-# OCFL Inventory Package (`org.gocfl.ocfl.inventory`)
+# OCFL Inventory Package (`org.objectspace.gocfl.ocfl.inventory`)
 
-The **`org.gocfl.ocfl.inventory`** package provides a complete, modern, and type-safe Java implementation of the **OCFL Inventory (`inventory.json`)** according to the Oxford Common File Layout (OCFL) specifications (OCFL 1.0 and 1.1, with prepared draft stubs for 2.0).
+The **`org.objectspace.gocfl.ocfl.inventory`** package provides a complete, modern, and type-safe Java implementation of the **OCFL Inventory (`inventory.json`)** according to the Oxford Common File Layout (OCFL) specifications (OCFL 1.0 and 1.1, with prepared draft stubs for 2.0).
 
 ---
 
@@ -8,7 +8,7 @@ The **`org.gocfl.ocfl.inventory`** package provides a complete, modern, and type
 
 ```mermaid
 graph TD
-    subgraph API [org.gocfl.ocfl.inventory - Public API]
+    subgraph API [org.objectspace.gocfl.ocfl.inventory - Public API]
         INV[Inventory]
         VERS[Versions]
         VER[Version]
@@ -19,7 +19,7 @@ graph TD
         FACT[InventoryFactory]
     end
 
-    subgraph IMPL [org.gocfl.ocfl.inventory.impl - Base Classes]
+    subgraph IMPL [org.objectspace.gocfl.ocfl.inventory.impl - Base Classes]
         AINV[AbstractInventory]
         AVERS[AbstractVersions]
         AVER[AbstractVersion]
@@ -30,19 +30,19 @@ graph TD
         DFACT[DefaultInventoryFactory]
     end
 
-    subgraph V10 [org.gocfl.ocfl.inventory.impl.v10 - OCFL 1.0]
+    subgraph V10 [org.objectspace.gocfl.ocfl.inventory.impl.v10 - OCFL 1.0]
         INV10[InventoryV10]
         VER10[VersionV10]
         FACT10[InventoryFactoryV10]
     end
 
-    subgraph V11 [org.gocfl.ocfl.inventory.impl.v11 - OCFL 1.1]
+    subgraph V11 [org.objectspace.gocfl.ocfl.inventory.impl.v11 - OCFL 1.1]
         INV11[InventoryV11]
         VER11[VersionV11]
         FACT11[InventoryFactoryV11]
     end
 
-    subgraph V20 [org.gocfl.ocfl.inventory.impl.v20 - OCFL 2.0]
+    subgraph V20 [org.objectspace.gocfl.ocfl.inventory.impl.v20 - OCFL 2.0]
         INV20[InventoryV20]
         VER20[VersionV20]
         FACT20[InventoryFactoryV20]
@@ -143,11 +143,11 @@ classDiagram
 ## Key Features
 
 1. **Clean Separation of API and Implementation**:
-   - `org.gocfl.ocfl.inventory`: Public interfaces and domain types.
-   - `org.gocfl.ocfl.inventory.impl`: Common abstract base classes encapsulating standard algorithms.
-   - `org.gocfl.ocfl.inventory.impl.v10`: OCFL 1.0 specific implementations.
-   - `org.gocfl.ocfl.inventory.impl.v11`: OCFL 1.1 specific implementations (default).
-   - `org.gocfl.ocfl.inventory.impl.v20`: OCFL 2.0 prepared draft implementations.
+   - `org.objectspace.gocfl.ocfl.inventory`: Public interfaces and domain types.
+   - `org.objectspace.gocfl.ocfl.inventory.impl`: Common abstract base classes encapsulating standard algorithms.
+   - `org.objectspace.gocfl.ocfl.inventory.impl.v10`: OCFL 1.0 specific implementations.
+   - `org.objectspace.gocfl.ocfl.inventory.impl.v11`: OCFL 1.1 specific implementations (default).
+   - `org.objectspace.gocfl.ocfl.inventory.impl.v20`: OCFL 2.0 prepared draft implementations.
 
 2. **Polymorphic Jackson Deserialization**:
    Jackson automatically deserializes `inventory.json` into `InventoryV10`, `InventoryV11`, or `InventoryV20` based on the `"type"` field:
@@ -178,8 +178,8 @@ classDiagram
 ### 1. Creating and Modifying an Inventory Programmatically
 
 ```java
-import org.gocfl.ocfl.inventory.*;
-import org.gocfl.ocfl.version.OcflVersion;
+import org.objectspace.gocfl.ocfl.inventory.*;
+import org.objectspace.gocfl.ocfl.version.OcflVersion;
 
 // Create a new OCFL 1.1 inventory
 Inventory inv = Inventory.create("https://example.org/objects/obj-123", OcflVersion.V1_1, DigestAlgorithm.SHA512);

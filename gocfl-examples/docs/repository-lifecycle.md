@@ -101,16 +101,16 @@ sequenceDiagram
 ## Java Code Walkthrough
 
 ```java
-package org.gocfl.examples.repository;
+package org.objectspace.gocfl.examples.repository;
 
-import org.gocfl.ocfl.Ocfl;
-import org.gocfl.ocfl.inventory.DigestAlgorithm;
-import org.gocfl.ocfl.inventory.VersionNumber;
-import org.gocfl.ocfl.repository.ObjectDetails;
-import org.gocfl.ocfl.repository.OcflRepository;
-import org.gocfl.ocfl.repository.VersionInfo;
-import org.gocfl.ocfl.validation.ValidationStatus;
-import org.gocfl.ocfl.version.OcflVersion;
+import org.objectspace.gocfl.ocfl.Ocfl;
+import org.objectspace.gocfl.ocfl.inventory.DigestAlgorithm;
+import org.objectspace.gocfl.ocfl.inventory.VersionNumber;
+import org.objectspace.gocfl.ocfl.repository.ObjectDetails;
+import org.objectspace.gocfl.ocfl.repository.OcflRepository;
+import org.objectspace.gocfl.ocfl.repository.VersionInfo;
+import org.objectspace.gocfl.ocfl.validation.ValidationStatus;
+import org.objectspace.gocfl.ocfl.version.OcflVersion;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -170,7 +170,7 @@ public class RepositoryLifecycleExample {
 
 ```powershell
 .\mvnw.cmd -pl :gocfl-examples compile exec:java `
-    -Dexec.mainClass="org.gocfl.examples.repository.RepositoryLifecycleExample" `
+    -Dexec.mainClass="org.objectspace.gocfl.examples.repository.RepositoryLifecycleExample" `
     -Dexec.args="-path ./my-repository -id lifecycle-demo-001"
 ```
 

@@ -13,48 +13,48 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-open module org.gocfl {
-    requires transitive org.gocfl.utils;
+open module org.objectspace.gocfl {
+    requires transitive org.objectspace.gocfl.utils;
     requires transitive java.sql;
     requires java.naming;
     requires com.fasterxml.jackson.databind;
     requires org.slf4j;
     requires com.google.common.jimfs;
 
-    exports org.gocfl.ocfl;
-    exports org.gocfl.ocfl.repository;
-    exports org.gocfl.ocfl.lock;
-    exports org.gocfl.ocfl.cache;
-    exports org.gocfl.ocfl.metadata;
-    exports org.gocfl.ocfl.version;
-    exports org.gocfl.ocfl.validation;
-    exports org.gocfl.ocfl.inventory;
-    exports org.gocfl.ocfl.inventory.impl;
-    exports org.gocfl.ocfl.inventory.impl.v10;
-    exports org.gocfl.ocfl.inventory.impl.v11;
-    exports org.gocfl.ocfl.inventory.impl.v20;
-    exports org.gocfl.ocfl.logger;
-    exports org.gocfl.ocfl.logger.impl;
-    exports org.gocfl.ocfl.extension;
-    exports org.gocfl.ocfl.extension.config;
-    exports org.gocfl.ocfl.extension.hook;
-    exports org.gocfl.ocfl.extension.impl;
-    exports org.gocfl.ocfl.extension.io;
-    exports org.gocfl.extensions.initial;
-    exports org.gocfl.extensions.manager;
-    exports org.gocfl.ocfl.storageroot;
-    exports org.gocfl.ocfl.storageroot.impl;
-    exports org.gocfl.ocfl.storageroot.impl.v10;
-    exports org.gocfl.ocfl.storageroot.impl.v11;
-    exports org.gocfl.ocfl.storageroot.impl.v20;
-    exports org.gocfl.ocfl.object;
-    exports org.gocfl.ocfl.object.impl;
-    exports org.gocfl.ocfl.object.impl.v10;
-    exports org.gocfl.ocfl.object.impl.v11;
-    exports org.gocfl.ocfl.object.impl.v20;
-    exports org.gocfl.ocfl.factory;
-    exports org.gocfl.ocfl.factory.impl;
-    exports org.gocfl.ocfl.factory.impl.v10;
-    exports org.gocfl.ocfl.factory.impl.v11;
-    exports org.gocfl.ocfl.factory.impl.v20;
+    exports org.objectspace.gocfl.ocfl;
+    exports org.objectspace.gocfl.ocfl.repository;
+    exports org.objectspace.gocfl.ocfl.lock;
+    exports org.objectspace.gocfl.ocfl.cache;
+    exports org.objectspace.gocfl.ocfl.metadata;
+    exports org.objectspace.gocfl.ocfl.version;
+    exports org.objectspace.gocfl.ocfl.validation;
+    exports org.objectspace.gocfl.ocfl.inventory;
+    exports org.objectspace.gocfl.ocfl.inventory.impl;
+    exports org.objectspace.gocfl.ocfl.inventory.impl.v10;
+    exports org.objectspace.gocfl.ocfl.inventory.impl.v11;
+    exports org.objectspace.gocfl.ocfl.inventory.impl.v20;
+    exports org.objectspace.gocfl.ocfl.logger;
+    exports org.objectspace.gocfl.ocfl.logger.impl;
+    exports org.objectspace.gocfl.ocfl.extension;
+    exports org.objectspace.gocfl.ocfl.extension.config;
+    exports org.objectspace.gocfl.ocfl.extension.hook;
+    exports org.objectspace.gocfl.ocfl.extension.impl;
+    exports org.objectspace.gocfl.ocfl.extension.io;
+    exports org.objectspace.gocfl.extensions.initial;
+    exports org.objectspace.gocfl.extensions.manager;
+    exports org.objectspace.gocfl.ocfl.storageroot;
+    exports org.objectspace.gocfl.ocfl.storageroot.impl;
+    exports org.objectspace.gocfl.ocfl.storageroot.impl.v10;
+    exports org.objectspace.gocfl.ocfl.storageroot.impl.v11;
+    exports org.objectspace.gocfl.ocfl.storageroot.impl.v20;
+    exports org.objectspace.gocfl.ocfl.object;
+    exports org.objectspace.gocfl.ocfl.object.impl;
+    exports org.objectspace.gocfl.ocfl.object.impl.v10;
+    exports org.objectspace.gocfl.ocfl.object.impl.v11;
+    exports org.objectspace.gocfl.ocfl.object.impl.v20;
+    exports org.objectspace.gocfl.ocfl.factory;
+    exports org.objectspace.gocfl.ocfl.factory.impl;
+    exports org.objectspace.gocfl.ocfl.factory.impl.v10;
+    exports org.objectspace.gocfl.ocfl.factory.impl.v11;
+    exports org.objectspace.gocfl.ocfl.factory.impl.v20;
 }

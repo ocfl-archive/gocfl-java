@@ -1,16 +1,16 @@
-# OCFL Unified Factory Module (`org.gocfl.ocfl.factory`)
+# OCFL Unified Factory Module (`org.objectspace.gocfl.ocfl.factory`)
 
-The `org.gocfl.ocfl.factory` package provides a **Unified Factory** architecture to instantiate all OCFL components (Objects, Inventories, Storage Roots, and Extensions) correctly according to specific OCFL specification versions (1.0 and 1.1, with prepared draft stubs for 2.0).
+The `org.objectspace.gocfl.ocfl.factory` package provides a **Unified Factory** architecture to instantiate all OCFL components (Objects, Inventories, Storage Roots, and Extensions) correctly according to specific OCFL specification versions (1.0 and 1.1, with prepared draft stubs for 2.0).
 
 ---
 
 ## 1. Architecture Overview
 
 In the Oxford Common File Layout specification, component implementations differ depending on the OCFL version. The Unified Factory binds together:
-- **`org.gocfl.ocfl.object.ObjectFactory`**: Creates object loaders, initializers, validators, extractors, and version writers.
-- **`org.gocfl.ocfl.inventory.InventoryFactory`**: Creates inventories, versions, states, manifests, fixity blocks, and users.
-- **`org.gocfl.ocfl.storageroot.StorageRootFactory`**: Creates storage roots, loaders, and initializers.
-- **`org.gocfl.ocfl.extension.ExtensionFactory`**: Resolves and instantiates extension managers and plugins.
+- **`org.objectspace.gocfl.ocfl.object.ObjectFactory`**: Creates object loaders, initializers, validators, extractors, and version writers.
+- **`org.objectspace.gocfl.ocfl.inventory.InventoryFactory`**: Creates inventories, versions, states, manifests, fixity blocks, and users.
+- **`org.objectspace.gocfl.ocfl.storageroot.StorageRootFactory`**: Creates storage roots, loaders, and initializers.
+- **`org.objectspace.gocfl.ocfl.extension.ExtensionFactory`**: Resolves and instantiates extension managers and plugins.
 
 ```mermaid
 classDiagram
@@ -130,10 +130,10 @@ sequenceDiagram
 ### 3.1 Creating Objects via Unified Factory
 
 ```java
-import org.gocfl.ocfl.factory.OcflFactory;
-import org.gocfl.ocfl.factory.FactoryObject;
-import org.gocfl.ocfl.object.OcflObject;
-import org.gocfl.ocfl.version.OcflVersion;
+import org.objectspace.gocfl.ocfl.factory.OcflFactory;
+import org.objectspace.gocfl.ocfl.factory.FactoryObject;
+import org.objectspace.gocfl.ocfl.object.OcflObject;
+import org.objectspace.gocfl.ocfl.version.OcflVersion;
 
 // 1. Instantiate factory for OCFL 1.1
 FactoryObject factory = OcflFactory.createObjectFactory(OcflVersion.V1_1);
@@ -149,11 +149,11 @@ var user = factory.newUser("Alice", "mailto:alice@example.org");
 ### 3.2 Configuring Storage Roots via Unified Factory
 
 ```java
-import org.gocfl.ocfl.factory.OcflFactory;
-import org.gocfl.ocfl.factory.FactoryStorageRoot;
-import org.gocfl.ocfl.logger.OcflLogger;
-import org.gocfl.ocfl.storageroot.StorageRoot;
-import org.gocfl.ocfl.version.OcflVersion;
+import org.objectspace.gocfl.ocfl.factory.OcflFactory;
+import org.objectspace.gocfl.ocfl.factory.FactoryStorageRoot;
+import org.objectspace.gocfl.ocfl.logger.OcflLogger;
+import org.objectspace.gocfl.ocfl.storageroot.StorageRoot;
+import org.objectspace.gocfl.ocfl.version.OcflVersion;
 
 FactoryStorageRoot rootFactory = OcflFactory.createStorageRootFactory(OcflVersion.V1_1)
     .withConfig("storage.layout", "pairtree")
@@ -180,7 +180,7 @@ StorageRoot storageRoot = OcflFactory.createStorageRoot();
 ## 4. Package Structure
 
 ```text
-org.gocfl.ocfl.factory
+org.objectspace.gocfl.ocfl.factory
  ├── FactoryObject.java             (Unified object & inventory factory interface)
  ├── FactoryStorageRoot.java        (Unified storage root factory interface)
  ├── OcflFactory.java               (Central entry point and facade)

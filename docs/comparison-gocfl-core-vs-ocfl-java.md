@@ -11,13 +11,13 @@ Both libraries implement the [Oxford Common File Layout (OCFL)](https://ocfl.io)
 | Feature / Dimension | `gocfl-core` (`gocfl-java`) | `OCFL/ocfl-java` |
 |---|---|---|
 | **Origin & Heritage** | Java 21+ port of the Go [`gocfl`](https://github.com/ocfl-archive/gocfl) reference tool. | Official Java OCFL implementation by OCFL community (UW–Madison). |
-| **Primary Architectural Pattern** | Specification Primitives & Domain Engine (`OcflObject`, `StorageRoot`), complemented by an **optional High-Level Repository Facade** (`org.gocfl.ocfl.repository.OcflRepository`) modeled after `ocfl-java`. | High-Level Repository Pattern (`OcflRepository`, `MutableOcflRepository`). |
+| **Primary Architectural Pattern** | Specification Primitives & Domain Engine (`OcflObject`, `StorageRoot`), complemented by an **optional High-Level Repository Facade** (`org.objectspace.gocfl.ocfl.repository.OcflRepository`) modeled after `ocfl-java`. | High-Level Repository Pattern (`OcflRepository`, `MutableOcflRepository`). |
 | **Java Baseline** | **Java 21+** (compatible with Java 25). | **Java 11+** (LTS baseline). |
 | **Modern Concurrency** | Java 21 Virtual Threads, non-blocking circular pipes (`gocfl-utils`). | `CompletableFuture`, classical thread pools (`ExecutorService`). |
 | **Storage Backends** | Generic NIO.2 `FileSystem` / `ExtensionFileSystem`, local disk, Jimfs, Amazon S3 (`software.amazon.nio.s3:aws-java-nio-spi-for-s3`). | Local FileSystem, native Amazon S3 (`ocfl-java-aws` via AWS SDK v2 & CRT). |
 | **Ingest / Write Strategy** | **Direct-Write Streaming**: Multi-hash computation in a single pass without mandatory scratch staging. | **Staging in Work Directory**: Version assembled in `workDir` and moved atomically (`ATOMIC_MOVE`). |
-| **Distributed Locking** | **Built-in Modern Locking** (`org.gocfl.ocfl.lock`): Virtual Thread `InMemoryObjectLock`, SQL Lease `DbObjectLock` (Postgres, MariaDB/MySQL, H2, SQLite, Oracle), and `RedisObjectLock`. | Built-in Database Locks (`DbObjectLock` for PostgreSQL, MariaDB, H2). |
-| **Caching & Metadata Layer** | **Pluggable Caching & Metadata Store** (`org.gocfl.ocfl.cache`, `org.gocfl.ocfl.metadata`): Virtual-Thread-safe LRU/TTL `InMemoryInventoryCache`, cluster-wide `RedisInventoryCache`, and DB-backed metadata store `DbObjectMetadataStore` (SQL); with OAIS guidance for Archivsystem integration. | In-memory Caffeine cache (`inventoryCache`) + Cloud DB metadata cache (`ObjectDetailsDatabase`). |
+| **Distributed Locking** | **Built-in Modern Locking** (`org.objectspace.gocfl.ocfl.lock`): Virtual Thread `InMemoryObjectLock`, SQL Lease `DbObjectLock` (Postgres, MariaDB/MySQL, H2, SQLite, Oracle), and `RedisObjectLock`. | Built-in Database Locks (`DbObjectLock` for PostgreSQL, MariaDB, H2). |
+| **Caching & Metadata Layer** | **Pluggable Caching & Metadata Store** (`org.objectspace.gocfl.ocfl.cache`, `org.objectspace.gocfl.ocfl.metadata`): Virtual-Thread-safe LRU/TTL `InMemoryInventoryCache`, cluster-wide `RedisInventoryCache`, and DB-backed metadata store `DbObjectMetadataStore` (SQL); with OAIS guidance for Archivsystem integration. | In-memory Caffeine cache (`inventoryCache`) + Cloud DB metadata cache (`ObjectDetailsDatabase`). |
 | **Extension Framework** | **Decoupled 11-Hook SPI** (`ExtensionStorageRootPath`, `ExtensionFixityDigest`, `ExtensionStream`, etc.). | Minimal marker interface (`OcflExtension`), primarily focused on storage layouts. |
 | **Supported OCFL Specs** | OCFL **1.0**, **1.1** (with transparent upgrade on write), and draft stubs for **2.0**. | OCFL **1.0** and **1.1** (with upgrade on write). |
 | **Mutable HEAD (Ext 0005)**| Not implemented (strictly immutable version commits). | **Fully supported** (`MutableOcflRepository`). |
@@ -29,7 +29,7 @@ Both libraries implement the [Oxford Common File Layout (OCFL)](https://ocfl.io)
 ## 2. High-Level Architecture Comparison
 
 ### 2.1. `gocfl-core` Modular Architecture
-`gocfl-core` is structured around domain entities representing the OCFL specification itself (`OcflObject`, `StorageRoot`, `Inventory`, `Version`), complemented by an optional high-level repository facade (`org.gocfl.ocfl.repository`) and supported by companion modules for high-throughput streaming and layout extensions.
+`gocfl-core` is structured around domain entities representing the OCFL specification itself (`OcflObject`, `StorageRoot`, `Inventory`, `Version`), complemented by an optional high-level repository facade (`org.objectspace.gocfl.ocfl.repository`) and supported by companion modules for high-throughput streaming and layout extensions.
 
 ```mermaid
 graph TB
@@ -38,10 +38,10 @@ graph TB
         Examples["gocfl-examples<br/><i>(Lifecycle & API Examples)</i>"]
         
         subgraph GocflCore ["gocfl-core (Core Engine)"]
-            Repo["Repository Facade (Optional)<br/><code>org.gocfl.ocfl.repository</code>"]
-            Lock["Distributed Locking<br/><code>org.gocfl.ocfl.lock</code>"]
-            Cache["Caching & Metadata<br/><code>org.gocfl.ocfl.cache</code> & <code>metadata</code>"]
-            Facade["Ocfl Facade<br/><code>org.gocfl.ocfl.Ocfl</code>"]
+            Repo["Repository Facade (Optional)<br/><code>org.objectspace.gocfl.ocfl.repository</code>"]
+            Lock["Distributed Locking<br/><code>org.objectspace.gocfl.ocfl.lock</code>"]
+            Cache["Caching & Metadata<br/><code>org.objectspace.gocfl.ocfl.cache</code> & <code>metadata</code>"]
+            Facade["Ocfl Facade<br/><code>org.objectspace.gocfl.ocfl.Ocfl</code>"]
             Factory["Unified Factories<br/><code>FactoryObject</code> / <code>FactoryStorageRoot</code>"]
             Domain["Domain Models<br/><code>OcflObject</code> & <code>StorageRoot</code>"]
             Inv["Inventory & Validation<br/><code>Inventory</code>, <code>ValidationStatus</code>"]
@@ -261,7 +261,7 @@ classDiagram
 ### 6.2. Validation Engine Comparison
 Both libraries validate OCFL objects against the official validation codes, but their design diverges:
 
-- **`gocfl-core` (`org.gocfl.ocfl.validation`)**:
+- **`gocfl-core` (`org.objectspace.gocfl.ocfl.validation`)**:
   - Complete catalogue of official error codes (`E000`–`E112`) and warnings (`W000`–`W016`).
   - Dynamic specification catalogs loaded from JSON (`validation_errors_1.0.json`, `validation_errors_1.1.json`), containing official descriptions and documentation hyperlinks (`https://ocfl.io/1.1/spec/validation-codes.html#E...`).
   - Automatic error code remapping between versions (e.g. `E104` introduced in OCFL 1.1 is automatically mapped back to `E001` when validating in OCFL 1.0 mode).
@@ -306,10 +306,10 @@ graph LR
 
 #### Advantages (Pros)
 - **Modern Java 21+ Architecture**: Leverages Virtual Threads, records, pattern matching, sequenced collections, and modern stream APIs for maximum throughput and minimal overhead.
-- **Optional High-Level Repository Facade (Inspired by `ocfl-java`)**: Provides `org.gocfl.ocfl.repository.OcflRepository` for developers seeking the high-level DX of `ocfl-java` (`putObject`, `updateObject`, `readFile`, `streamObjectIds`, `validateRepository`) while maintaining direct-write streaming and zero scratch-disk requirements.
+- **Optional High-Level Repository Facade (Inspired by `ocfl-java`)**: Provides `org.objectspace.gocfl.ocfl.repository.OcflRepository` for developers seeking the high-level DX of `ocfl-java` (`putObject`, `updateObject`, `readFile`, `streamObjectIds`, `validateRepository`) while maintaining direct-write streaming and zero scratch-disk requirements.
 - **Transparent Specification Upgrades ("Upgrade on Write")**: Seamlessly upgrades legacy OCFL 1.0 objects to OCFL 1.1 on write (`withUpgradeObjectsOnWrite(true)`) while preserving historical versions.
-- **Enterprise Distributed Locking (`org.gocfl.ocfl.lock`)**: Out-of-the-box support for database-backed lease locking (`DbObjectLock` for PostgreSQL, MariaDB/MySQL, H2, SQLite, Oracle) and Redis distributed locking (`RedisObjectLock`).
-- **High-Performance Caching & Cloud Consistency (`org.gocfl.ocfl.cache` & `org.gocfl.ocfl.metadata`)**: Built-in Virtual-Thread-safe LRU/TTL inventory caching (`InMemoryInventoryCache`), cluster-wide Redis caching (`RedisInventoryCache`), and database-backed metadata stores (`DbObjectMetadataStore`) for $O(1)$ object existence checks and scalable ID streaming.
+- **Enterprise Distributed Locking (`org.objectspace.gocfl.ocfl.lock`)**: Out-of-the-box support for database-backed lease locking (`DbObjectLock` for PostgreSQL, MariaDB/MySQL, H2, SQLite, Oracle) and Redis distributed locking (`RedisObjectLock`).
+- **High-Performance Caching & Cloud Consistency (`org.objectspace.gocfl.ocfl.cache` & `org.objectspace.gocfl.ocfl.metadata`)**: Built-in Virtual-Thread-safe LRU/TTL inventory caching (`InMemoryInventoryCache`), cluster-wide Redis caching (`RedisInventoryCache`), and database-backed metadata stores (`DbObjectMetadataStore`) for $O(1)$ object existence checks and scalable ID streaming.
 - **High-Throughput Streaming (`gocfl-utils`)**: `ConcurrentWriter` fans out incoming streams to multiple checksum algorithms and storage targets concurrently via non-blocking circular pipes without intermediate disk buffering.
 - **No Mandatory Scratch / Work Directory**: Writes directly to target storage or virtual filesystems, eliminating filesystem boundary limitations and `ATOMIC_MOVE` mount restrictions.
 - **Comprehensive Extension SPI**: 11 lifecycle hooks allow fine-grained customization (stream filtering, metadata injection, path transformation, fixity computation).

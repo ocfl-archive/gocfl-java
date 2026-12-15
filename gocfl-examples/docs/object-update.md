@@ -71,12 +71,12 @@ sequenceDiagram
 ## Java Code Walkthrough
 
 ```java
-package org.gocfl.examples.object;
+package org.objectspace.gocfl.examples.object;
 
-import org.gocfl.ocfl.Ocfl;
-import org.gocfl.ocfl.object.OcflObject;
-import org.gocfl.ocfl.object.VersionWriter;
-import org.gocfl.ocfl.storageroot.StorageRoot;
+import org.objectspace.gocfl.ocfl.Ocfl;
+import org.objectspace.gocfl.ocfl.object.OcflObject;
+import org.objectspace.gocfl.ocfl.object.VersionWriter;
+import org.objectspace.gocfl.ocfl.storageroot.StorageRoot;
 
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
@@ -126,7 +126,7 @@ public class ObjectUpdateExample {
 
 ```powershell
 .\mvnw.cmd -pl :gocfl-examples compile exec:java `
-    -Dexec.mainClass="org.gocfl.examples.object.ObjectUpdateExample" `
+    -Dexec.mainClass="org.objectspace.gocfl.examples.object.ObjectUpdateExample" `
     -Dexec.args="-path ./my-storage-root -id my-object-1"
 ```
 
