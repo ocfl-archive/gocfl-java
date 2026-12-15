@@ -23,6 +23,8 @@ open module org.objectspace.gocfl.extensions {
     requires com.fasterxml.jackson.databind;
     requires com.fasterxml.jackson.core;
     requires org.slf4j;
+    requires java.desktop;
+    requires java.net.http;
 
     exports org.objectspace.gocfl.extensions;
     exports org.objectspace.gocfl.extensions.digest0001;
@@ -35,4 +37,10 @@ open module org.objectspace.gocfl.extensions {
     exports org.objectspace.gocfl.extensions.layout0010;
     exports org.objectspace.gocfl.extensions.layout0011;
     exports org.objectspace.gocfl.extensions.layout0012;
+    exports org.objectspace.gocfl.extensions.contentsubpath;
+    exports org.objectspace.gocfl.extensions.filesystem;
+    exports org.objectspace.gocfl.extensions.metafile;
+    exports org.objectspace.gocfl.extensions.thumbnail;
+    exports org.objectspace.gocfl.extensions.timestamp;
+    exports org.objectspace.gocfl.extensions.mets;
 }

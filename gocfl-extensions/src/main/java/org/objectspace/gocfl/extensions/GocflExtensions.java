@@ -15,8 +15,10 @@
  */
 package org.objectspace.gocfl.extensions;
 
+import org.objectspace.gocfl.extensions.contentsubpath.ContentSubpathExtension;
 import org.objectspace.gocfl.extensions.digest0001.DigestAlgorithms0001Extension;
 import org.objectspace.gocfl.extensions.digest0009.DigestAlgorithms0009Extension;
+import org.objectspace.gocfl.extensions.filesystem.FilesystemExtension;
 import org.objectspace.gocfl.extensions.layout0002.FlatDirectStorageLayout0002Extension;
 import org.objectspace.gocfl.extensions.layout0003.HashAndIdNTupleStorageLayout0003Extension;
 import org.objectspace.gocfl.extensions.layout0004.HashedNTupleStorageLayout0004Extension;
@@ -25,6 +27,10 @@ import org.objectspace.gocfl.extensions.layout0007.NTupleOmitPrefixStorageLayout
 import org.objectspace.gocfl.extensions.layout0010.DifferentialNTupleOmitPrefixStorageLayout0010Extension;
 import org.objectspace.gocfl.extensions.layout0011.DirectCleanPathLayout0011Extension;
 import org.objectspace.gocfl.extensions.layout0012.HashAndNoPrefixIdNTupleStorageLayout0012Extension;
+import org.objectspace.gocfl.extensions.metafile.MetafileExtension;
+import org.objectspace.gocfl.extensions.mets.MetsExtension;
+import org.objectspace.gocfl.extensions.thumbnail.ThumbnailExtension;
+import org.objectspace.gocfl.extensions.timestamp.TimestampExtension;
 import org.objectspace.gocfl.ocfl.extension.ExtensionFactory;
 import org.objectspace.gocfl.ocfl.logger.OcflLogger;
 
@@ -60,6 +66,12 @@ public final class GocflExtensions {
         factory.registerExtension(DifferentialNTupleOmitPrefixStorageLayout0010Extension.NAME, DifferentialNTupleOmitPrefixStorageLayout0010Extension::new, DifferentialNTupleOmitPrefixStorageLayout0010Extension.SPECIFICATION_DOC);
         factory.registerExtension(DirectCleanPathLayout0011Extension.NAME, DirectCleanPathLayout0011Extension::new, DirectCleanPathLayout0011Extension.SPECIFICATION_DOC);
         factory.registerExtension(HashAndNoPrefixIdNTupleStorageLayout0012Extension.NAME, HashAndNoPrefixIdNTupleStorageLayout0012Extension::new, HashAndNoPrefixIdNTupleStorageLayout0012Extension.SPECIFICATION_DOC);
+        factory.registerExtension(ContentSubpathExtension.NAME, ContentSubpathExtension::new, ContentSubpathExtension.SPECIFICATION_DOC);
+        factory.registerExtension(FilesystemExtension.NAME, FilesystemExtension::new, FilesystemExtension.SPECIFICATION_DOC);
+        factory.registerExtension(MetafileExtension.NAME, MetafileExtension::new, MetafileExtension.SPECIFICATION_DOC);
+        factory.registerExtension(ThumbnailExtension.NAME, ThumbnailExtension::new, ThumbnailExtension.SPECIFICATION_DOC);
+        factory.registerExtension(TimestampExtension.NAME, TimestampExtension::new, TimestampExtension.SPECIFICATION_DOC);
+        factory.registerExtension(MetsExtension.NAME, MetsExtension::new, MetsExtension.SPECIFICATION_DOC);
 
         return factory;
     }

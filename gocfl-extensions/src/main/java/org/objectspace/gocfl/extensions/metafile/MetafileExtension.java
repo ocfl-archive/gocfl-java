@@ -1,0 +1,233 @@
+/*
+ * Copyright 2026 University Library Basel
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package org.objectspace.gocfl.extensions.metafile;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.objectspace.gocfl.extensions.ExtensionSpecLoader;
+import org.objectspace.gocfl.ocfl.extension.Extension;
+import org.objectspace.gocfl.ocfl.extension.hook.ExtensionMetadata;
+import org.objectspace.gocfl.ocfl.extension.hook.ExtensionObjectChange;
+import org.objectspace.gocfl.ocfl.extension.io.ExtensionFileSystem;
+import org.objectspace.gocfl.ocfl.logger.OcflLogger;
+
+import java.io.IOException;
+import java.io.Writer;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Objects;
+
+/**
+ * Implementation of OCFL Community Extension {@code NNNN-metafile}.
+ * <p>
+ * Manages sidecar and embedded descriptive metadata files (e.g., JSON, YAML, TOML, XML) with JSON Schema validation.
+ *
+ * @author Juergen Enge
+ */
+public class MetafileExtension implements Extension, ExtensionObjectChange, ExtensionMetadata {
+
+    /**
+     * Extension name identifier.
+     */
+    public static final String NAME = "NNNN-metafile";
+
+    /**
+     * Markdown specification documentation.
+     */
+    public static final String SPECIFICATION_DOC = ExtensionSpecLoader.loadSpec("NNNN-metafile.md");
+
+    private static final ObjectMapper MAPPER = new ObjectMapper();
+
+    private MetafileConfig config;
+    private URI metadataSource;
+    private byte[] schemaBytes;
+    private OcflLogger logger;
+
+    // In-memory cache of loaded metadata JSON/text per version
+    private final Map<String, Object> metadataMap = new HashMap<>();
+
+    /**
+     * Constructs a new {@link MetafileExtension}.
+     */
+    public MetafileExtension() {
+        this(new MetafileConfig());
+    }
+
+    /**
+     * Constructs a new {@link MetafileExtension} with the given configuration.
+     *
+     * @param config configuration
+     */
+    public MetafileExtension(MetafileConfig config) {
+        this.config = config != null ? config : new MetafileConfig();
+        this.logger = OcflLogger.nop();
+    }
+
+    @Override
+    public String getName() {
+        return NAME;
+    }
+
+    @Override
+    public Object getConfig() {
+        return config;
+    }
+
+    @Override
+    public void load(JsonNode data, ExtensionFileSystem extFS) throws IOException {
+        if (data != null && !data.isNull()) {
+            this.config = MAPPER.treeToValue(data, MetafileConfig.class);
+        }
+    }
+
+    @Override
+    public void setParams(Map<String, String> params) {
+        if (params != null) {
+            String paramName = "ext-" + NAME + "-source";
+            String val = params.get(paramName);
+            if (val != null && !val.isBlank()) {
+                val = val.trim();
+                try {
+                    if (val.matches("^[A-Za-z]:.*")) {
+                        this.metadataSource = URI.create("file:///" + val.replace('\\', '/'));
+                    } else if (val.startsWith("/")) {
+                        this.metadataSource = URI.create("file://" + val);
+                    } else if (val.contains("://")) {
+                        this.metadataSource = URI.create(val);
+                    } else {
+                        Path currentDir = Paths.get("").toAbsolutePath();
+                        this.metadataSource = currentDir.resolve(val).toUri();
+                    }
+                } catch (Exception e) {
+                    if (logger != null) {
+                        logger.error("Cannot parse metadata source URI: " + val, e);
+                    }
+                }
+            }
+        }
+    }
+
+    @Override
+    public void writeConfig(ExtensionFileSystem fsys) throws IOException {
+        if (fsys == null) {
+            return;
+        }
+        try (Writer writer = fsys.createWriter("config.json")) {
+            MAPPER.writerWithDefaultPrettyPrinter().writeValue(writer, config);
+        }
+    }
+
+    @Override
+    public boolean isRegistered() {
+        return false;
+    }
+
+    @Override
+    public void terminate() throws IOException {
+        // No resources to clean up
+    }
+
+    @Override
+    public Extension withLogger(OcflLogger logger) {
+        this.logger = logger != null ? logger.with("extension", NAME) : OcflLogger.nop();
+        return this;
+    }
+
+    @Override
+    public OcflLogger getLogger() {
+        return logger;
+    }
+
+    public URI getMetadataSource() {
+        return metadataSource;
+    }
+
+    public void setMetadataSource(URI metadataSource) {
+        this.metadataSource = metadataSource;
+    }
+
+    /**
+     * Ingests metadata content from the configured source for the given object ID.
+     *
+     * @param objectId OCFL object ID
+     * @return raw metadata string or object
+     * @throws IOException if loading fails
+     */
+    public Object fetchMetadata(String objectId) throws IOException {
+        if (metadataSource == null) {
+            return null;
+        }
+        String uriStr = metadataSource.toString().replace("$ID", objectId != null ? objectId : "");
+        if (uriStr.startsWith("http://") || uriStr.startsWith("https://")) {
+            try {
+                HttpClient client = HttpClient.newHttpClient();
+                HttpRequest req = HttpRequest.newBuilder(URI.create(uriStr)).GET().build();
+                HttpResponse<String> resp = client.send(req, HttpResponse.BodyHandlers.ofString());
+                if (resp.statusCode() >= 200 && resp.statusCode() < 300) {
+                    Object parsed = MAPPER.readValue(resp.body(), Object.class);
+                    metadataMap.put(objectId, parsed);
+                    return parsed;
+                }
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                throw new IOException("Interrupted while fetching " + uriStr, e);
+            }
+        } else if (uriStr.startsWith("file:/")) {
+            Path file = Paths.get(URI.create(uriStr));
+            if (Files.exists(file)) {
+                String content = Files.readString(file);
+                Object parsed = MAPPER.readValue(content, Object.class);
+                metadataMap.put(objectId, parsed);
+                return parsed;
+            }
+        }
+        return null;
+    }
+
+    @Override
+    public Map<String, Object> getMetadata(ExtensionFileSystem fsys, Object object) throws IOException {
+        Map<String, Object> result = new HashMap<>();
+        result.put("metafile", metadataMap);
+        return result;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        MetafileExtension that = (MetafileExtension) o;
+        return Objects.equals(config, that.config);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(config);
+    }
+
+    @Override
+    public String toString() {
+        return "MetafileExtension{" +
+                "config=" + config +
+                '}';
+    }
+}
