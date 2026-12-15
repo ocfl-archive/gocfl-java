@@ -1122,11 +1122,33 @@ public final class Ocfl {
                                boolean withManifest,
                                String area,
                                OcflLogger logger) throws IOException {
+        extract(objectPath, destPath, version, withManifest, area, null, logger);
+    }
+
+    /**
+     * Extracts files from an OCFL object directory into a destination directory using a custom extension factory.
+     *
+     * @param objectPath   path to the OCFL object directory
+     * @param destPath     path to destination directory
+     * @param version      target version (or null / {@link VersionNumber#LATEST} for head)
+     * @param withManifest whether to write manifest metadata
+     * @param area         target content area (or null for default "content")
+     * @param extFactory   custom extension factory
+     * @param logger       target logger
+     * @throws IOException if extraction fails
+     */
+    public static void extract(Path objectPath,
+                               Path destPath,
+                               VersionNumber version,
+                               boolean withManifest,
+                               String area,
+                               ExtensionFactory extFactory,
+                               OcflLogger logger) throws IOException {
         Objects.requireNonNull(objectPath, "objectPath must not be null");
         Objects.requireNonNull(destPath, "destPath must not be null");
         try (ExtensionFileSystem objectFS = ExtensionFileSystem.of(objectPath);
              ExtensionFileSystem destFS = ExtensionFileSystem.of(destPath)) {
-            extract(objectFS, destFS, version, withManifest, area, logger);
+            extract(objectFS, destFS, version, withManifest, area, extFactory, logger);
         }
     }
 
@@ -1186,6 +1208,28 @@ public final class Ocfl {
                                boolean withManifest,
                                String area,
                                OcflLogger logger) throws IOException {
+        extract(objectFS, destFS, version, withManifest, area, null, logger);
+    }
+
+    /**
+     * Extracts files from an OCFL object virtual filesystem into a destination virtual filesystem with a custom extension factory.
+     *
+     * @param objectFS     virtual filesystem scoped to the OCFL object root
+     * @param destFS       destination virtual filesystem
+     * @param version      target version (or null / {@link VersionNumber#LATEST} for head)
+     * @param withManifest whether to write manifest metadata
+     * @param area         target content area (or null for default "content")
+     * @param extFactory   custom extension factory
+     * @param logger       target logger
+     * @throws IOException if extraction fails
+     */
+    public static void extract(ExtensionFileSystem objectFS,
+                               ExtensionFileSystem destFS,
+                               VersionNumber version,
+                               boolean withManifest,
+                               String area,
+                               ExtensionFactory extFactory,
+                               OcflLogger logger) throws IOException {
         Objects.requireNonNull(objectFS, "objectFS must not be null");
         Objects.requireNonNull(destFS, "destFS must not be null");
         if (logger == null) {
@@ -1196,7 +1240,7 @@ public final class Ocfl {
         }
 
         logger.debug("Extracting object with version: %s", version);
-        OcflObject obj = loadObject(objectFS, logger);
+        OcflObject obj = loadObject(objectFS, extFactory, logger);
 
         try (Extractor extractor = obj.getExtractor().withDestFS(destFS)) {
             extractor.extract(version, withManifest, area);

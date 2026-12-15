@@ -206,7 +206,7 @@ public class DirectCleanPathLayout0011Extension implements Extension, ExtensionS
 
     @Override
     public String buildObjectExtractPath(String originalPath, String area) {
-        return build(originalPath);
+        return originalPath;
     }
 
     /**

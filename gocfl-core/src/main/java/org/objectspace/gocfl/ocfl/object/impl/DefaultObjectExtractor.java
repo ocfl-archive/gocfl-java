@@ -92,6 +92,7 @@ public class DefaultObjectExtractor implements Extractor {
         State state = version.getState();
         Manifest manifest = inventory.getManifest();
         ExtensionFileSystem readFS = object.getReadFS();
+        org.objectspace.gocfl.ocfl.extension.ExtensionManager extManager = object.getExtensionManager();
 
         if (state != null && manifest != null) {
             for (Map.Entry<String, List<String>> entry : state.getMap().entrySet()) {
@@ -105,8 +106,15 @@ public class DefaultObjectExtractor implements Extractor {
 
                 String sourcePhysicalPath = physicalPaths.get(0);
                 for (String logicalPath : logicalPaths) {
+                    String destPath = logicalPath;
+                    if (extManager != null) {
+                        destPath = extManager.buildObjectExtractPath(object, targetVersion, logicalPath, area);
+                    }
+                    if (destPath == null || destPath.isBlank()) {
+                        continue;
+                    }
                     try (InputStream in = readFS.openInputStream(sourcePhysicalPath);
-                         OutputStream out = destFS.openOutputStream(logicalPath)) {
+                         OutputStream out = destFS.openOutputStream(destPath)) {
                         in.transferTo(out);
                     }
                 }

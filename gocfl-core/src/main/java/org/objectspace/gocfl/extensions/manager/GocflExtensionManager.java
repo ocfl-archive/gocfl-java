@@ -383,6 +383,7 @@ public class GocflExtensionManager implements ExtensionManager {
     // Delegating Hook Helper Methods
     // =========================================================================
 
+    @Override
     public String buildStorageRootPath(Object storageRoot, String objectId) throws IOException {
         String currentPath = objectId;
         for (ExtensionStorageRootPath srp : storageRootPath) {
@@ -405,6 +406,13 @@ public class GocflExtensionManager implements ExtensionManager {
         return current;
     }
 
+    @Override
+    public String buildObjectContentPath(Object ocflObject, org.objectspace.gocfl.ocfl.inventory.VersionNumber version, String path, String area) throws IOException {
+        String manifestSubPath = buildObjectManifestPath(path, area);
+        String v = version != null ? version.toString() : "v1";
+        return v + "/content/" + manifestSubPath;
+    }
+
     public String buildObjectStatePath(String originalPath, String area) throws IOException {
         String current = originalPath;
         for (ExtensionObjectStatePath osp : objectStatePath) {
@@ -414,6 +422,11 @@ public class GocflExtensionManager implements ExtensionManager {
             }
         }
         return current;
+    }
+
+    @Override
+    public String buildObjectStatePath(Object ocflObject, org.objectspace.gocfl.ocfl.inventory.VersionNumber version, String path, String area) throws IOException {
+        return buildObjectStatePath(path, area);
     }
 
     public String buildObjectExtractPath(String originalPath, String area) throws IOException {
@@ -427,6 +440,77 @@ public class GocflExtensionManager implements ExtensionManager {
         return current;
     }
 
+    @Override
+    public String buildObjectExtractPath(Object ocflObject, org.objectspace.gocfl.ocfl.inventory.VersionNumber version, String path, String area) throws IOException {
+        return buildObjectExtractPath(path, area);
+    }
+
+    @Override
+    public void newVersion(org.objectspace.gocfl.ocfl.inventory.VersionNumber version) throws IOException {
+        for (ExtensionNewVersion nv : newVersion) {
+            if (nv.needNewVersion()) {
+                nv.doNewVersion();
+            }
+        }
+    }
+
+    @Override
+    public void addFileBefore(String path, String area) throws IOException {
+        for (ExtensionContentChange cc : contentChange) {
+            cc.addFileBefore(path, area);
+        }
+    }
+
+    @Override
+    public void addFileAfter(String path, String area) throws IOException {
+        for (ExtensionContentChange cc : contentChange) {
+            cc.addFileAfter(path, area);
+        }
+    }
+
+    @Override
+    public void updateFileBefore(String path, String area) throws IOException {
+        for (ExtensionContentChange cc : contentChange) {
+            cc.updateFileBefore(path, area);
+        }
+    }
+
+    @Override
+    public void updateFileAfter(String path, String area) throws IOException {
+        for (ExtensionContentChange cc : contentChange) {
+            cc.updateFileAfter(path, area);
+        }
+    }
+
+    @Override
+    public void deleteFileBefore(String path, String area) throws IOException {
+        for (ExtensionContentChange cc : contentChange) {
+            cc.deleteFileBefore(path, area);
+        }
+    }
+
+    @Override
+    public void deleteFileAfter(String path, String area) throws IOException {
+        for (ExtensionContentChange cc : contentChange) {
+            cc.deleteFileAfter(path, area);
+        }
+    }
+
+    @Override
+    public void updateObjectBefore() throws IOException {
+        for (ExtensionObjectChange oc : objectChange) {
+            oc.updateObjectBefore();
+        }
+    }
+
+    @Override
+    public void updateObjectAfter() throws IOException {
+        for (ExtensionObjectChange oc : objectChange) {
+            oc.updateObjectAfter();
+        }
+    }
+
+    @Override
     public List<DigestAlgorithm> getFixityDigests() {
         Set<DigestAlgorithm> set = new HashSet<>();
         for (ExtensionFixityDigest fd : fixityDigest) {

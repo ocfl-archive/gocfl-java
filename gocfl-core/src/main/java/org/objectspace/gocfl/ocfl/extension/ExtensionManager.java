@@ -135,6 +135,20 @@ public interface ExtensionManager extends Extension {
     }
 
     /**
+     * Builds the extract path for a file in an object version.
+     *
+     * @param ocflObject OCFL object instance
+     * @param version    version number
+     * @param path       file path
+     * @param area       area name
+     * @return logical or transformed extract path
+     * @throws IOException if calculation fails
+     */
+    default String buildObjectExtractPath(Object ocflObject, org.objectspace.gocfl.ocfl.inventory.VersionNumber version, String path, String area) throws IOException {
+        return path;
+    }
+
+    /**
      * Notifies extensions that a new version has been initialized.
      *
      * @param version new version number
@@ -142,6 +156,15 @@ public interface ExtensionManager extends Extension {
      */
     default void newVersion(org.objectspace.gocfl.ocfl.inventory.VersionNumber version) throws IOException {
     }
+
+    default void addFileBefore(String path, String area) throws IOException {}
+    default void addFileAfter(String path, String area) throws IOException {}
+    default void updateFileBefore(String path, String area) throws IOException {}
+    default void updateFileAfter(String path, String area) throws IOException {}
+    default void deleteFileBefore(String path, String area) throws IOException {}
+    default void deleteFileAfter(String path, String area) throws IOException {}
+    default void updateObjectBefore() throws IOException {}
+    default void updateObjectAfter() throws IOException {}
 
     /**
      * Returns fixity digest algorithms required by active extensions.

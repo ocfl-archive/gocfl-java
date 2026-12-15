@@ -180,4 +180,67 @@ public class MultiExtensionStorageRootIntegrationTest {
         List<String> discovered = sr.getObjectFolders();
         assertThat(discovered).containsExactly(relFolder);
     }
+
+    @Test
+    @DisplayName("Should apply 0011-direct-clean-path-layout and NNNN-content-subpath to object content paths and extraction")
+    public void testContentSubpathAnd0011DirectCleanPathLayoutE2E(@TempDir Path tempDir) throws Exception {
+        Path rootPath = tempDir.resolve("ocfl-subpath-0011-repo");
+
+        ExtensionFactory extFactory = GocflExtensions.createFactory();
+
+        // 1. Content subpath extension: content -> "data"
+        org.objectspace.gocfl.extensions.contentsubpath.ContentSubpathConfig subpathConfig =
+                new org.objectspace.gocfl.extensions.contentsubpath.ContentSubpathConfig();
+        subpathConfig.getSubPath().put("content", new org.objectspace.gocfl.extensions.contentsubpath.ContentSubpathEntry("data", "data content"));
+        extFactory.addObjectDefaultExtension(new org.objectspace.gocfl.extensions.contentsubpath.ContentSubpathExtension(subpathConfig));
+
+        // 2. 0011 direct clean path layout with utfEncode = true
+        DirectCleanPathLayout0011Config config0011 = new DirectCleanPathLayout0011Config();
+        config0011.setUtfEncode(true);
+        extFactory.addObjectDefaultExtension(new DirectCleanPathLayout0011Extension(config0011));
+
+        var srFactory = OcflFactory.createStorageRootFactory(OcflVersion.V1_1, extFactory, OcflLogger.nop());
+        var objFactory = OcflFactory.createObjectFactory(OcflVersion.V1_1, extFactory, OcflLogger.nop());
+
+        StorageRoot sr = srFactory.newStorageRoot();
+        sr.withWritePath(rootPath).withReadPath(rootPath);
+        sr.getInitializer().init();
+
+        String id = "uid:testing123";
+        Path objectPath = rootPath.resolve("testing123");
+        Files.createDirectories(objectPath);
+
+        OcflObject obj = objFactory.newObject();
+        obj.withWritePath(objectPath).withReadPath(objectPath);
+        obj.getInitializer().init(id, DigestAlgorithm.SHA512, List.of());
+
+        try (VersionWriter writer = obj.startUpdate("v1", "User", "mailto:user@example.org")) {
+            // Add files with spaces and special characters
+            writer.addData("Audio payload", "#1    audio/track [01].mp3");
+            writer.addData("Document payload", "Together Elsewhere 01.docx");
+        }
+
+        // Check physical paths in v1/content/
+        // Content subpath prepends 'data/' and 0011 encodes '#', spaces, '[', ']'
+        // '#1    audio/track [01].mp3' -> 'data/=u00231=u0020=u0020=u0020=u0020audio/track=u0020=u005B01=u005D.mp3'
+        // 'Together Elsewhere 01.docx' -> 'data/Together=u0020Elsewhere=u002001.docx'
+        Path audioFile = objectPath.resolve("v1/content/data/=u00231=u0020=u0020=u0020=u0020audio/track=u0020=u005B01=u005D.mp3");
+        Path docxFile = objectPath.resolve("v1/content/data/Together=u0020Elsewhere=u002001.docx");
+
+        assertThat(Files.exists(audioFile)).as("Audio file should be placed in data/ with UTF-encoded characters").isTrue();
+        assertThat(Files.exists(docxFile)).as("Docx file should be placed in data/ with UTF-encoded spaces").isTrue();
+
+        // Validate object
+        ValidationStatus status = Ocfl.validateObject(objectPath);
+        assertThat(status.isValid()).isTrue();
+
+        // Extract and verify that files are extracted to clean original logical paths
+        Path exportDir = tempDir.resolve("export");
+        Files.createDirectories(exportDir);
+        Ocfl.extract(objectPath, exportDir, VersionNumber.of(1), false, "content", extFactory, OcflLogger.nop());
+
+        assertThat(Files.exists(exportDir.resolve("#1    audio/track [01].mp3"))).isTrue();
+        assertThat(Files.exists(exportDir.resolve("Together Elsewhere 01.docx"))).isTrue();
+        assertThat(Files.readString(exportDir.resolve("Together Elsewhere 01.docx"))).isEqualTo("Document payload");
+    }
 }

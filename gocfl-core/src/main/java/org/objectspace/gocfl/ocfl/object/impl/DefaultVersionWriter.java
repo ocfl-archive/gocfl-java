@@ -187,6 +187,10 @@ public class DefaultVersionWriter implements VersionWriter {
         String internalPath = names.getInternalPath();
         String manifestPath = names.getManifestPath();
 
+        if (!noExtensionHook && object.getExtensionManager() != null) {
+            object.getExtensionManager().addFileBefore(internalPath, area);
+        }
+
         ExtensionFileSystem writeFS = object.getWriteFS();
 
         // Configure multi-digest calculation via ChecksumOutputStream
@@ -259,6 +263,9 @@ public class DefaultVersionWriter implements VersionWriter {
         }
 
         updateFiles.add(internalPath);
+        if (!noExtensionHook && object.getExtensionManager() != null) {
+            object.getExtensionManager().addFileAfter(internalPath, area);
+        }
         return primaryDigest;
     }
 
@@ -346,6 +353,10 @@ public class DefaultVersionWriter implements VersionWriter {
             return;
         }
 
+        if (object.getExtensionManager() != null) {
+            object.getExtensionManager().updateObjectBefore();
+        }
+
         ExtensionFileSystem writeFS = object.getWriteFS();
 
         // 0. Handle Transparent Version Upgrade ("Upgrade on Write")
@@ -395,6 +406,10 @@ public class DefaultVersionWriter implements VersionWriter {
         // 2. Write inventory in root folder (inventory.json and inventory.json.sha512)
         writeFS.writeString("inventory.json", json);
         writeFS.writeString("inventory.json" + sidecarExtension, sidecarDigest + " inventory.json\n");
+
+        if (object.getExtensionManager() != null) {
+            object.getExtensionManager().updateObjectAfter();
+        }
 
         inv.setModified(true);
     }
