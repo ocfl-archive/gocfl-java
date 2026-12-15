@@ -63,10 +63,24 @@
         <h2.version>2.3.232</h2.version>
         <jte.version>3.1.16</jte.version>
         <git-commit-id-plugin.version>9.0.1</git-commit-id-plugin.version>
+        <ocfl-java.version>2.2.2</ocfl-java.version>
     </properties>
 
     <dependencyManagement>
         <dependencies>
+            <!-- OCFL Reference Library (ocfl-java) for Interoperability Testing -->
+            <dependency>
+                <groupId>io.ocfl</groupId>
+                <artifactId>ocfl-java-core</artifactId>
+                <version>${ocfl-java.version}</version>
+                <scope>test</scope>
+            </dependency>
+            <dependency>
+                <groupId>io.ocfl</groupId>
+                <artifactId>ocfl-java-api</artifactId>
+                <version>${ocfl-java.version}</version>
+                <scope>test</scope>
+            </dependency>
             <!-- In-Memory / Test Database -->
             <dependency>
                 <groupId>com.h2database</groupId>

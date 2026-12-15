@@ -17,6 +17,7 @@ package org.objectspace.gocfl.ocfl.extension.impl;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.objectspace.gocfl.extensions.initial.InitialExtensionImpl;
 import org.objectspace.gocfl.extensions.manager.GocflExtensionManager;
 import org.objectspace.gocfl.ocfl.extension.Extension;
@@ -333,7 +334,12 @@ public class DefaultExtensionFactory implements ExtensionFactory {
 
             Extension ext;
             try {
-                ext = loadExtensionFile(sub);
+                String content = sub.readString("config.json");
+                JsonNode root = MAPPER.readTree(content);
+                if (root.isObject() && (!root.has("extensionName") || root.get("extensionName").isNull())) {
+                    ((ObjectNode) root).put("extensionName", entryName);
+                }
+                ext = loadExtensionData(root, sub);
             } catch (IOException e) {
                 if (strictExtensionConfig) {
                     throw e;

@@ -94,6 +94,9 @@ public class AipRunCliIntegrationTest {
     public record ProcessResult(int exitCode, String stdout, String stderr) {}
 
     public static ProcessResult executeRunCli(String... args) throws Exception {
+        if (repoRoot == null) {
+            repoRoot = findRepoRoot();
+        }
         boolean isWindows = System.getProperty("os.name").toLowerCase().contains("win");
         List<String> command = new ArrayList<>();
         if (isWindows) {
