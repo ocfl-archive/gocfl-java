@@ -1,0 +1,368 @@
+<mets xmlns="http://www.loc.gov/METS/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.loc.gov/METS/&#xA;https://www.loc.gov/standards/mets/mets.xsd&#xA;http://www.w3.org/1999/xlink&#xA;https://www.w3.org/XML/2008/06/xlink.xsd" xmlns:xlink="http://www.w3.org/1999/xlink" OBJID="test:XXX" LABEL="METS Container for Object test:XXX version v2 - automated version" TYPE="AIP" PROFILE="http://www.ra.ee/METS/v01/IP.xml">
+  <metsHdr CREATEDATE="2023-10-18T10:50:03" RECORDSTATUS="NEW">
+    <agent ROLE="CREATOR" TYPE="OTHER" OTHERTYPE="SOFTWARE">
+      <name>gocfl</name>
+      <note>Version v2.0-beta.2</note>
+    </agent>
+    <agent ROLE="ARCHIVIST">
+      <name>gocfl</name>
+      <note>https://github.com/je4/gocfl</note>
+    </agent>
+    <metsDocumentID>mets.xml</metsDocumentID>
+  </metsHdr>
+  <dmdSec ID="dmdSec-test:XXX-v2">
+    <mdRef xlink:type="simple" xlink:href="v2/content/v1/content/metadata/info.json" LOCTYPE="other" OTHERLOCTYPE="URL:internal" MDTYPE="" MIMETYPE="text/json" CHECKSUM="a897b7498c2e945a587d968e82ea696f321f9e4ad9a101da085c24ee07c2ceddf2241ca3acdf2eccec893219f384c34be847afc0c14b4bfa2cd4894d87b7aeff" CHECKSUMTYPE="sha512"></mdRef>
+  </dmdSec>
+  <dmdSec ID="dmdSec-test:XXX-v2">
+    <mdRef xlink:type="simple" xlink:href="metadata/info.json" LOCTYPE="other" OTHERLOCTYPE="URL:external" MDTYPE="" CHECKSUMTYPE="sha512"></mdRef>
+  </dmdSec>
+  <amdSec ID="uuid-4f6766f7-07eb-49f7-9dc4-101076a25afa">
+    <digiprovMD ID="uuid-7316dd0a-879e-4976-957b-5b1f5f177cb4">
+      <mdRef xlink:href="premis.xml" LOCTYPE="other" OTHERLOCTYPE="URL:internal" MDTYPE="PREMIS" MIMETYPE="application/xml" SIZE="191346" CREATED="2023-10-18T10:50:56" CHECKSUM="862886f970afadd81120c542297bd3dc86840fe3016eb1983613953b77449e62cb39d256c660abcb360ddf2bcf4f5bf5ad9fc90d050f545a30a45d78280b5734" CHECKSUMTYPE="SHA-512"></mdRef>
+    </digiprovMD>
+  </amdSec>
+  <fileSec>
+    <fileGrp ID="uuid-73c2af07-6d93-11ee-ad5a-f4a80dfca8e9" USE="Version v2">
+      <file MIMETYPE="text/csv" CHECKSUM="7b97552ee0de278b5d5b9b85a060e1443cfaa195ba910303ce861a804110f73d68464084b2bf3cb1794f39f09075d8f3cae264eb27a325aeaa019c8ca2a565ba" CHECKSUMTYPE="SHA-512" ID="uuid-fced1c10-e968-4331-9210-d9f8f09bd97b" USE="Datafile">
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:internal" xlink:type="simple" xlink:href="v1/content/data/=u007Eblä=u0020blubb=u005Bin=u005D/bangbang26_3V2.csv"></FLocat>
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:external" xlink:type="simple" xlink:href="data/~blä blubb[in]/bangbang26_3V2.csv"></FLocat>
+      </file>
+      <file MIMETYPE="image/png" CHECKSUM="cc26654e1f9dfc0bd87fcfa1d091239e0c2c3ebe26f5edceb491cfd1f57a698649517b1a32b5ec5fee4cf6947c583bfdc20b3ac695eeb186349c2a6b9b058dfe" CHECKSUMTYPE="SHA-512" ID="uuid-a3831d29-c60d-4a7d-af70-168489255b7b" USE="Datafile">
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:internal" xlink:type="simple" xlink:href="v2/content/data/images/sample1.nef/v2.sample1.nef.png"></FLocat>
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:external" xlink:type="simple" xlink:href="data/images/sample1.nef/v2.sample1.nef.png"></FLocat>
+      </file>
+      <file MIMETYPE="text/markdown" CHECKSUM="6f6a6418e72610c0021412627ac89a5d1acb3c90a6fdef7d8c408c96bdbaa2f528b307f99fb72dd83458d796a10601ce012d7749d4b4493c163cd09ec5ce9b89" CHECKSUMTYPE="SHA-512" ID="uuid-dba00bfe-333b-41fd-86db-5ae6bfabbe40" USE="Datafile">
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:internal" xlink:type="simple" xlink:href="v1/content/README.md"></FLocat>
+      </file>
+      <file MIMETYPE="application/vnd.oasis.opendocument.text" CHECKSUM="8d3bcd70f291caa723de68c8fe7d6301e2f1f0a4395e558d977f14eb98cc8d6e486c6cbb3d3614f04894d0fc9f164aead167a552c7c1405452942717f24b6356" CHECKSUMTYPE="SHA-512" ID="uuid-a6383a13-6261-4027-9086-89c5e7db4dff" USE="Datafile">
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:internal" xlink:type="simple" xlink:href="v1/content/data/test.odt"></FLocat>
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:external" xlink:type="simple" xlink:href="data/test.odt"></FLocat>
+      </file>
+      <file CHECKSUM="34eccf6f70329caeb9aff36aa09aa1e2c06659eaf3db299677ddfa5698d003d5b57cc125d8709f6f9f1506fc2b0c851dc27caa430a2ef0acb705c4963c7e5ce5" CHECKSUMTYPE="SHA-512" ID="uuid-48ca27cb-a147-4e74-b038-c2f0ed2fc953" USE="Datafile">
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:internal" xlink:type="simple" xlink:href="v1/content/data/images/sample_640×426.tga"></FLocat>
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:external" xlink:type="simple" xlink:href="data/images/sample_640×426.tga/sample_640×426.tga"></FLocat>
+      </file>
+      <file MIMETYPE="image/png" CHECKSUM="71972618c4d915c211c4948c9eec52164a4fd53ecbd2f1eb42dc8c80d47c29b606d1eae687643df3b468007ca076ca932ef0bd34367a953418c1d52f6d95cb34" CHECKSUMTYPE="SHA-512" ID="uuid-1613cc85-fd4b-40f9-9288-95c9fde543d4" USE="Datafile">
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:internal" xlink:type="simple" xlink:href="v2/content/data/images/sample_640×426.tga/v2.sample_640×426.tga.png"></FLocat>
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:external" xlink:type="simple" xlink:href="data/images/sample_640×426.tga/v2.sample_640×426.tga.png"></FLocat>
+      </file>
+      <file CHECKSUM="3b6e82c482413037ce41b01faaa82c6b095c4ecca1927cb2a45b3608954a0a2b4295bc4353aa2384ce9b24e87507d643c504cedc96cfa9662461e24f02693932" CHECKSUMTYPE="SHA-512" ID="uuid-4c358ea8-96ec-4a2b-b412-58cc78686e03" USE="Datafile">
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:internal" xlink:type="simple" xlink:href="v1/content/metadata/mets.xml"></FLocat>
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:external" xlink:type="simple" xlink:href="metadata/mets.xml"></FLocat>
+      </file>
+      <file MIMETYPE="image/x-nikon-nef" CHECKSUM="3b37fea70959f28af1d8a52cc3cc5a2e5d0aee93f46e0b01a356c07d9591f1cdcd314c9666443efbae3fb1c43d401c5368fe4e594d79aff14b80f399184cb43c" CHECKSUMTYPE="SHA-512" ID="uuid-ca403ce6-c8e5-49b6-90d2-575c75699893" USE="Datafile">
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:internal" xlink:type="simple" xlink:href="v1/content/data/images/sample1.nef"></FLocat>
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:external" xlink:type="simple" xlink:href="data/images/sample1.nef/sample1.nef"></FLocat>
+      </file>
+      <file MIMETYPE="application/json" CHECKSUM="ba9b8346dd0a642411fd8671d8eb64c4e31851f4846e35a5177096a6a6d3e1a30392e6c6353e8aff1f5d2a28f1a5ed660fc5071b17042bc9d109cc55b976cba9" CHECKSUMTYPE="SHA-512" ID="uuid-790aec18-861f-4cb5-beed-178d994b5bb2" USE="Datafile">
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:internal" xlink:type="simple" xlink:href="v1/content/data/salon.json"></FLocat>
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:internal" xlink:type="simple" xlink:href="v1/content/data/=u007Eblä=u0020blubb=u005Bin=u005D/salon.json"></FLocat>
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:external" xlink:type="simple" xlink:href="data/salon.json"></FLocat>
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:external" xlink:type="simple" xlink:href="data/~blä blubb[in]/salon.json"></FLocat>
+      </file>
+      <file MIMETYPE="image/gif" CHECKSUM="a7bf70ef8e3369766f5a1371a471243f4ec4ed33c400cfaee774057863f76c1bfc2360824c2d57b0dcd6fba7057212c7eb4fc1c4997779cbf210b608725f753b" CHECKSUMTYPE="SHA-512" ID="uuid-fb384d74-b72d-4a57-a75a-375fa9bc0e32" USE="Datafile">
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:internal" xlink:type="simple" xlink:href="v1/content/data/images/sample_640×426.gif"></FLocat>
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:external" xlink:type="simple" xlink:href="data/images/sample_640×426.gif"></FLocat>
+      </file>
+      <file MIMETYPE="image/x-xbitmap" CHECKSUM="24b8897794695e81c595b7cc8fdbd71827a605eead6144446857896045d8c068cba620d9c1bb53b6740673eae6081e2ac6a61055fdf7444a07db7f0833529cea" CHECKSUMTYPE="SHA-512" ID="uuid-79ee670d-3dc3-43d3-899d-0d353b0ff36f" USE="Datafile">
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:internal" xlink:type="simple" xlink:href="v1/content/data/images/sample_640×426.xbm"></FLocat>
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:external" xlink:type="simple" xlink:href="data/images/sample_640×426.xbm"></FLocat>
+      </file>
+      <file MIMETYPE="application/pdf" CHECKSUM="6c9fec902ab8ab76c4e8a7c1943d9b235f6d7f1232bb3ae5dfbf2e6c68e93054315647f1c257d401486b421c3eb7eeaecf27e0c4ec675cfe3f35a30bf82374e2" CHECKSUMTYPE="SHA-512" ID="uuid-e432a581-9dd2-4460-9916-8d49727b4e77" USE="Datafile">
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:internal" xlink:type="simple" xlink:href="v1/content/data/=u007Eblä=u0020blubb=u005Bin=u005D/Modulhandbuch_MA_Gestaltung.pdf"></FLocat>
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:internal" xlink:type="simple" xlink:href="v1/content/data/=u007Eblä=u0020blubb=u005Bin=u005D/second/Modulhandbuch_MA_Gestaltung.pdf"></FLocat>
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:external" xlink:type="simple" xlink:href="data/~blä blubb[in]/Modulhandbuch_MA_Gestaltung.pdf/Modulhandbuch_MA_Gestaltung.pdf"></FLocat>
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:external" xlink:type="simple" xlink:href="data/~blä blubb[in]/second/Modulhandbuch_MA_Gestaltung.pdf/Modulhandbuch_MA_Gestaltung.pdf"></FLocat>
+      </file>
+      <file MIMETYPE="image/png" CHECKSUM="c92a168ce12b9dae9c112a2c1fcebc363bb62c53aad96d28d29d70952af635ddde4968137d724e4f0f69727386de14b9363dad59e14bd77ecde406ce5d4cf0c8" CHECKSUMTYPE="SHA-512" ID="uuid-6e208638-1181-49f9-bd49-7a0f778185dc" USE="Datafile">
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:internal" xlink:type="simple" xlink:href="v2/content/data/images/sample1.cr2/v2.sample1.cr2.png"></FLocat>
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:external" xlink:type="simple" xlink:href="data/images/sample1.cr2/v2.sample1.cr2.png"></FLocat>
+      </file>
+      <file MIMETYPE="image/png" CHECKSUM="c93f15b7ceca4b6a993476dfca85fb74160189a9fdf1f9146e3b1c8e896c7da03fa9e94ee8a7f3c5ac6a887fd03fba9aeb3480695fdebf555fe1e4f65fb3e38a" CHECKSUMTYPE="SHA-512" ID="uuid-2e741be2-91cb-45d1-9bc3-4cf99a8ebdbb" USE="Datafile">
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:internal" xlink:type="simple" xlink:href="v2/content/data/images/sample1.nrw/v2.sample1.nrw.png"></FLocat>
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:external" xlink:type="simple" xlink:href="data/images/sample1.nrw/v2.sample1.nrw.png"></FLocat>
+      </file>
+      <file MIMETYPE="image/jpeg" CHECKSUM="77b918ce6a21852e49c47ed01409b3ff53362f4a06f2e771583a86111faa2403ba694945697a9625cbc03fc2fde41e7758003d7677d591b566e4bf95cae7918c" CHECKSUMTYPE="SHA-512" ID="uuid-5800eddf-c117-4bf3-ba33-5f2cda576330" USE="Datafile">
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:internal" xlink:type="simple" xlink:href="v1/content/data/DSC_0111.JPG"></FLocat>
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:external" xlink:type="simple" xlink:href="data/DSC_0111.JPG"></FLocat>
+      </file>
+      <file MIMETYPE="image/x-raw-panasonic" CHECKSUM="fcfb410085a21a7330ec9d028e1a7e101e56dbd9ec276a3b87216f2588282f8305536d8d8a5d2877a0f104b95adcab692a45edfd9e34242e7090dbf682d56b52" CHECKSUMTYPE="SHA-512" ID="uuid-1f3bc8dd-70f6-4ce9-88ba-5ecb0e6b91cf" USE="Datafile">
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:internal" xlink:type="simple" xlink:href="v1/content/data/images/sample1.rw2"></FLocat>
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:external" xlink:type="simple" xlink:href="data/images/sample1.rw2/sample1.rw2"></FLocat>
+      </file>
+      <file MIMETYPE="audio/ogg" CHECKSUM="1b6d57a817ddfd9ae85941d4f3770f75b1da8ab204677c05bf0661b43738217128b7d72621082dd78331cf111df773fd2fba25d4d1fbc02caa80058a493980fa" CHECKSUMTYPE="SHA-512" ID="uuid-e7317b81-d75c-4dc4-a25d-c7957b25db33" USE="Datafile">
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:internal" xlink:type="simple" xlink:href="v1/content/data/=u007Eblä=u0020blubb=u005Bin=u005D/Dragan_Espenschied_-_09_-_Procrastination_Polka.ogg"></FLocat>
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:external" xlink:type="simple" xlink:href="data/~blä blubb[in]/Dragan_Espenschied_-_09_-_Procrastination_Polka.ogg"></FLocat>
+      </file>
+      <file MIMETYPE="application/vnd.openxmlformats-officedocument.presentationml.presentation" CHECKSUM="a4538e32f44a602ad217dc1bff40859ebb90f527b70ac991fb35dfb4f40784699dae003c330b47db813dd55254fdc9801f6ca91f8f92d528638fcc2fdd02d66a" CHECKSUMTYPE="SHA-512" ID="uuid-3430f4eb-d682-467b-be9b-9fb7fa1e314e" USE="Datafile">
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:internal" xlink:type="simple" xlink:href="v1/content/data/=u007Eblä=u0020blubb=u005Bin=u005D/bla.pptx"></FLocat>
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:external" xlink:type="simple" xlink:href="data/~blä blubb[in]/bla.pptx"></FLocat>
+      </file>
+      <file CHECKSUM="1d497009f3aabd230bcd055ef09fd180e63e330c47f4c1afdfc36172e5421a220b78e3e3ce30c9ae533c516accfa8976fd3f1198bd15ff79373d5fe87fc64cd2" CHECKSUMTYPE="SHA-512" ID="uuid-fd050aef-c3c5-4415-80cb-6b967560af6a" USE="Datafile">
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:internal" xlink:type="simple" xlink:href="v2/content/metadata/filesystem_v2.jsonl.gz"></FLocat>
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:external" xlink:type="simple" xlink:href="metadata/filesystem_v2.jsonl.gz"></FLocat>
+      </file>
+      <file MIMETYPE="image/x-photo-cd" CHECKSUM="e2d339a6e8e2933f359eed86f127ec2c6899c7dfffd57d28aae2c493f2f57ad6c09ff03ecc1c069a1d0fc6f1d5968ee89b152ec2d51ac8eb9e3618e076b611ee" CHECKSUMTYPE="SHA-512" ID="uuid-0416dfad-f0f9-4993-b1f6-2b70fd7e2667" USE="Datafile">
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:internal" xlink:type="simple" xlink:href="v1/content/data/images/sample_640×426.pcd"></FLocat>
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:external" xlink:type="simple" xlink:href="data/images/sample_640×426.pcd"></FLocat>
+      </file>
+      <file MIMETYPE="image/png" CHECKSUM="2b182566cf786b9ded908a6c0e3857db3ab3fc7c5c0b6ab9524c98d5322e1a38c680659a0127136910265f6d3504f0d49164ec782c4fa999be9e23f2b8626fc2" CHECKSUMTYPE="SHA-512" ID="uuid-53edadeb-8f50-4808-be8f-2e1b5dc16ce0" USE="Datafile">
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:internal" xlink:type="simple" xlink:href="v2/content/data/images/sample1.rw2/v2.sample1.rw2.png"></FLocat>
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:external" xlink:type="simple" xlink:href="data/images/sample1.rw2/v2.sample1.rw2.png"></FLocat>
+      </file>
+      <file CHECKSUM="d39222bd14e60b6d4c53a9d83620a1f7a9850b21ef0c0420ffa267ecb9b9125163addad14e4a18dfd863038baee23d8e4889876c242692a1e93a471c0a96092d" CHECKSUMTYPE="SHA-512" ID="uuid-80fe405c-26e8-4848-904a-fa3e76f5c938" USE="Datafile">
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:internal" xlink:type="simple" xlink:href="v1/content/metadata/filesystem_v1.jsonl.gz"></FLocat>
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:external" xlink:type="simple" xlink:href="metadata/filesystem_v1.jsonl.gz"></FLocat>
+      </file>
+      <file MIMETYPE="text/csv" CHECKSUM="d57a8d5b8714fe9d7e7991e76541bac525b3eae412ed0f1753522620e03a56c50ed51d0e422202f66fb6925b57363ba6f7ba3f14edf5d1a85f351c5c48e38a50" CHECKSUMTYPE="SHA-512" ID="uuid-b4e842fb-00c1-4f18-a6fe-b8412e4c53c6" USE="Datafile">
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:internal" xlink:type="simple" xlink:href="v1/content/data/=u007Eblä=u0020blubb=u005Bin=u005D/bangbang_names.csv"></FLocat>
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:external" xlink:type="simple" xlink:href="data/~blä blubb[in]/bangbang_names.csv"></FLocat>
+      </file>
+      <file CHECKSUM="1fd209ee15ec216d4c46820700d5b70aad7ca754614aeec2c4062c00e6dbb8c51f5faa8a790e897b6f125831cea377ff78232cf0128f25b4a7b6310fb0bff238" CHECKSUMTYPE="SHA-512" ID="uuid-de94f7b5-d10f-47b7-86d0-9d61023cde65" USE="Datafile">
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:internal" xlink:type="simple" xlink:href="v1/content/data/images/mets.xml"></FLocat>
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:external" xlink:type="simple" xlink:href="data/images/mets.xml"></FLocat>
+      </file>
+      <file MIMETYPE="image/svg+xml" CHECKSUM="c18986b2c9afc5d6c16fd114276ec51fa5a1bebf19c3b7a16410b98fcc005807999283f3c2932f33ca148700b3eeb80f68c4cfba226b9efef4d1ee52c653451f" CHECKSUMTYPE="SHA-512" ID="uuid-9396bbf9-3361-443e-bd82-ea8850d3738d" USE="Datafile">
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:internal" xlink:type="simple" xlink:href="v1/content/data/images/sample_640×426.svg"></FLocat>
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:external" xlink:type="simple" xlink:href="data/images/sample_640×426.svg"></FLocat>
+      </file>
+      <file MIMETYPE="image/x-olympus-orf" CHECKSUM="2ffed8431937208b452424489ee13979fa8d7de09d711d945d8872194be282efbb3b24e5996b7024b4b2dde75e97f5590650dd38d8e4221d44f0f37716652140" CHECKSUMTYPE="SHA-512" ID="uuid-3da7e130-763b-4c2a-a105-47dd00c3b7bb" USE="Datafile">
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:internal" xlink:type="simple" xlink:href="v1/content/data/images/sample1.orf"></FLocat>
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:external" xlink:type="simple" xlink:href="data/images/sample1.orf"></FLocat>
+      </file>
+      <file MIMETYPE="image/x-pentax-pef" CHECKSUM="0414c58c82fa6b5110e576070a30da75dca436738f4762da8a8e2e44c05bb6c88c43cbd1c30542a859789df9c794983aaecab6fb11c515d7a52ea070fccf85b2" CHECKSUMTYPE="SHA-512" ID="uuid-586657cc-4d41-49cc-a342-b7b3dfbc1bd3" USE="Datafile">
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:internal" xlink:type="simple" xlink:href="v1/content/data/images/sample1.pef"></FLocat>
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:external" xlink:type="simple" xlink:href="data/images/sample1.pef"></FLocat>
+      </file>
+      <file CHECKSUM="57f4f9d14c274b6c1c53eec12c3aadac1bdf9051d834a39e728c9afd4d16c7ac5b1a768cc8a5849c761afd359ff03c3655d6f82d04e3eb882826557e221a65ac" CHECKSUMTYPE="SHA-512" ID="uuid-e6a2aad9-3f6a-4287-9347-e7e7c3e8bc67" USE="Datafile">
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:internal" xlink:type="simple" xlink:href="v1/content/metadata/indexer_v1.jsonl.gz"></FLocat>
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:external" xlink:type="simple" xlink:href="metadata/indexer_v1.jsonl.gz"></FLocat>
+      </file>
+      <file MIMETYPE="image/x-pict" CHECKSUM="8ba99a61d32f9e6089954721480c6e112fed392dab0b47c84d28bb83456821fb3e4aa8e789059696ba173de67901efbe4806ee65976eef500503ffe4d7fb9577" CHECKSUMTYPE="SHA-512" ID="uuid-764c8dc9-3231-4b40-b095-406dce4c41fa" USE="Datafile">
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:internal" xlink:type="simple" xlink:href="v1/content/data/images/sample_640×426.pict"></FLocat>
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:external" xlink:type="simple" xlink:href="data/images/sample_640×426.pict"></FLocat>
+      </file>
+      <file MIMETYPE="image/heif" CHECKSUM="d3fc2fb932b3f4332d30a3f17082a246af99c3697694463a00ee62721fe4d7e1068c222a74bfe3c14ab1472eec97d55ee653120060525acb3aaf15d1db86f021" CHECKSUMTYPE="SHA-512" ID="uuid-2e325a4f-31c4-4713-be13-d6a83bad9493" USE="Datafile">
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:internal" xlink:type="simple" xlink:href="v1/content/data/images/sample1.heif"></FLocat>
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:external" xlink:type="simple" xlink:href="data/images/sample1.heif"></FLocat>
+      </file>
+      <file MIMETYPE="image/x-portable-graymap" CHECKSUM="9546bbfa8839aa84b6eda9dfacf29f4d5e8e87d4cb81c75116caaaa4cc059509bcdfd26d7f3bfde097c18d7c06cab50ec7439c33742cef10e7183398dce3bb7b" CHECKSUMTYPE="SHA-512" ID="uuid-66fc3ff6-dd52-4e91-ac6e-f7a181348f3e" USE="Datafile">
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:internal" xlink:type="simple" xlink:href="v1/content/data/images/sample_640×426.pgm"></FLocat>
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:external" xlink:type="simple" xlink:href="data/images/sample_640×426.pgm"></FLocat>
+      </file>
+      <file MIMETYPE="application/mp4" CHECKSUM="22c45b78f78f193a837a9245e3f440d3043af325e91595e28476a02ec396bfd2f08822d0fb49ed372083c2fb764dcae800229976b11c08b93c23ba7f2ec7ffd1" CHECKSUMTYPE="SHA-512" ID="uuid-2dd7deea-a82f-4821-9027-56f3ca5add5c" USE="Datafile">
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:internal" xlink:type="simple" xlink:href="v1/content/data/bangbang_0044_00244_2021-0701_kakophonie-bild-def.mp4--web_master.mp4"></FLocat>
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:external" xlink:type="simple" xlink:href="data/bangbang_0044_00244_2021-0701_kakophonie-bild-def.mp4--web_master.mp4"></FLocat>
+      </file>
+      <file MIMETYPE="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" CHECKSUM="ef9360a4df757648fbe392f81a2cde82d00a379a0b9c992d6b93b165f105e6347c40c889db0be9a672b79254e918386add3f01ed6a030ffe1816f1dd85f446fb" CHECKSUMTYPE="SHA-512" ID="uuid-ba253ed6-086e-4650-bf34-dd03503ec463" USE="Datafile">
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:internal" xlink:type="simple" xlink:href="v1/content/data/Kopie=u0020von=u0020bangbang=u002026_3_gemacht_V2.xlsx"></FLocat>
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:external" xlink:type="simple" xlink:href="data/Kopie von bangbang 26_3_gemacht_V2.xlsx"></FLocat>
+      </file>
+      <file MIMETYPE="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" CHECKSUM="b49156ca2b5b71758d04a44581f904d737ef707c9a21343b7d293b821c6439b4611740877edaa2b53552b184df0d5928eb109af05e8e517f2b953946f2f6c8f6" CHECKSUMTYPE="SHA-512" ID="uuid-7d9415f7-1ce0-41ad-8796-80d18899ec9a" USE="Datafile">
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:internal" xlink:type="simple" xlink:href="v1/content/data/=u007Eblä=u0020blubb=u005Bin=u005D/sizecalculation.xlsx"></FLocat>
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:external" xlink:type="simple" xlink:href="data/~blä blubb[in]/sizecalculation.xlsx"></FLocat>
+      </file>
+      <file MIMETYPE="image/x-sgi-bw" CHECKSUM="7bc26572f9ca59f4af92a5759ef3bfd6dc6a043d992776637980083e5054c90eb3b28b330230270ba062d4b04e3ac8dc5aeb84ce1eda422f304d8e10f1898dcc" CHECKSUMTYPE="SHA-512" ID="uuid-51353f0c-4ff4-49fd-9b1b-cc5db7cbaa52" USE="Datafile">
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:internal" xlink:type="simple" xlink:href="v1/content/data/images/sample_640×426.sgi"></FLocat>
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:external" xlink:type="simple" xlink:href="data/images/sample_640×426.sgi"></FLocat>
+      </file>
+      <file MIMETYPE="image/tiff" CHECKSUM="67a67a5d4face3a0f7f9d05a187138e1499f782b938d86fde282c88bd8891591d3735fe3ad3a732289ef57f53379e4debdcc89801c0be9d0764f9f2866ca3307" CHECKSUMTYPE="SHA-512" ID="uuid-df6e143d-7252-43fc-9104-f15ae5e7e8fd" USE="Datafile">
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:internal" xlink:type="simple" xlink:href="v1/content/data/images/sample_640×426.tiff"></FLocat>
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:external" xlink:type="simple" xlink:href="data/images/sample_640×426.tiff"></FLocat>
+      </file>
+      <file MIMETYPE="image/x-nikon-nef" CHECKSUM="7ec9cd8273bbb36bedb5019e21fcdd591a041b39492d1a524690601a60c8984c42106a421f5f9a815156327fcbaf8791398da1cead90e83ab28b307fbd2aa004" CHECKSUMTYPE="SHA-512" ID="uuid-52566dd8-7f26-46aa-81f4-1898bedc825d" USE="Datafile">
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:internal" xlink:type="simple" xlink:href="v1/content/data/images/sample1.nrw"></FLocat>
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:external" xlink:type="simple" xlink:href="data/images/sample1.nrw/sample1.nrw"></FLocat>
+      </file>
+      <file CHECKSUM="19085816b9e06919ae36363571f25437cc4989b6e7b4a59c0e2ca2f1f4362bded3cc5cc4c43b94c313cba8af848aa9d6b5bb490d385c410979280877757e7e4d" CHECKSUMTYPE="SHA-512" ID="uuid-1e8f964e-42f1-44f4-8753-e6332f1d8533" USE="Datafile">
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:internal" xlink:type="simple" xlink:href="v1/content/metadata/premis.xml"></FLocat>
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:external" xlink:type="simple" xlink:href="metadata/premis.xml"></FLocat>
+      </file>
+      <file MIMETYPE="image/jpeg" CHECKSUM="5cb8c60eb3c7641561df988493acdd0fbc6b6325ec396a6eaf6a9cbc329e1790b006d61b4465371c21a105b0fb5a77dff9a219ed57ead6cd074d6b8a6e2be896" CHECKSUMTYPE="SHA-512" ID="uuid-3c4fe404-ce55-4cd3-b184-58832bc531a4" USE="Datafile">
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:internal" xlink:type="simple" xlink:href="v1/content/data/2017-07-25_20-15-18_980.jpeg"></FLocat>
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:internal" xlink:type="simple" xlink:href="v1/content/data/=u007Eblä=u0020blubb=u005Bin=u005D/2017-07-25_20-15-18_980=u0020-=u0020Kopie.jpeg"></FLocat>
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:external" xlink:type="simple" xlink:href="data/2017-07-25_20-15-18_980.jpeg"></FLocat>
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:external" xlink:type="simple" xlink:href="data/~blä blubb[in]/2017-07-25_20-15-18_980 - Kopie.jpeg"></FLocat>
+      </file>
+      <file CHECKSUM="a897b7498c2e945a587d968e82ea696f321f9e4ad9a101da085c24ee07c2ceddf2241ca3acdf2eccec893219f384c34be847afc0c14b4bfa2cd4894d87b7aeff" CHECKSUMTYPE="SHA-512" ID="uuid-69f7bf85-6370-41ea-9ed8-b09893022178" USE="Datafile">
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:internal" xlink:type="simple" xlink:href="v1/content/metadata/info.json"></FLocat>
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:external" xlink:type="simple" xlink:href="metadata/info.json"></FLocat>
+      </file>
+      <file CHECKSUM="ec88e4c90e84702404cf45d2c36900023cc529097156caef8afa1f62f0851b0b58a84d4524014db873ea1d2ca52e63cff68f879d90e2f23267d878b4764fb422" CHECKSUMTYPE="SHA-512" ID="uuid-b5d8a9dd-4083-4968-9284-8c14449f6332" USE="Datafile">
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:internal" xlink:type="simple" xlink:href="v1/content/data/images/premis.xml"></FLocat>
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:external" xlink:type="simple" xlink:href="data/images/premis.xml"></FLocat>
+      </file>
+      <file MIMETYPE="text/markdown" CHECKSUM="be68dbb11debcf72d640be0d93ebf6507146676aac21cab29a545bc402a78ed50ef201364a19d4e10060e96384e7a70913c5141cc9727d15aa2230484a3dba86" CHECKSUMTYPE="SHA-512" ID="uuid-8b5d20e4-705a-4f25-bee1-bc2a723caa63" USE="Datafile">
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:internal" xlink:type="simple" xlink:href="v2/content/README.md"></FLocat>
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:external" xlink:type="simple" xlink:href="data/README.md"></FLocat>
+      </file>
+      <file MIMETYPE="video/x-mng" CHECKSUM="513a24ad462336ecde15ddd1c50594ea98bcfd0c4d76af522743fe2f0da7d2d8e5e3deb1a52e8215c5e072e420cfa0facc3a87a782cbd9c1eb31a5ea3a659aba" CHECKSUMTYPE="SHA-512" ID="uuid-ed134779-c36e-4d26-a26e-4b6f9ae66afd" USE="Datafile">
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:internal" xlink:type="simple" xlink:href="v1/content/data/images/sample_640×426.mng"></FLocat>
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:external" xlink:type="simple" xlink:href="data/images/sample_640×426.mng/sample_640×426.mng"></FLocat>
+      </file>
+      <file MIMETYPE="text/csv" CHECKSUM="c02e3ae78068bd5a02e425995337cf699e6c3e6146f74c76028cad4130154e8590e65cdc95e5950b7feaa4be275da4cf7948299711032c14b03098e7b26d3b9b" CHECKSUMTYPE="SHA-512" ID="uuid-63752eaf-065a-4088-ad2e-ddd2a2697396" USE="Datafile">
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:internal" xlink:type="simple" xlink:href="v1/content/data/=u007Eblä=u0020blubb=u005Bin=u005D/bangbang.csv"></FLocat>
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:external" xlink:type="simple" xlink:href="data/~blä blubb[in]/bangbang.csv"></FLocat>
+      </file>
+      <file MIMETYPE="image/x-canon-cr2" CHECKSUM="f2b2660694b24f17026721cc1fc9246277629666e68e54519630baee6c33bfe10be79ca88706a73e3d23584b37ecf6296894868e04f2f3a106d301def86734e4" CHECKSUMTYPE="SHA-512" ID="uuid-1b6dcd7c-b61b-4104-b884-7bbdb7812258" USE="Datafile">
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:internal" xlink:type="simple" xlink:href="v1/content/data/images/sample1.cr2"></FLocat>
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:external" xlink:type="simple" xlink:href="data/images/sample1.cr2/sample1.cr2"></FLocat>
+      </file>
+      <file MIMETYPE="image/bmp" CHECKSUM="fea0d267559959200c56344a0ce9d51ea15d32f420c431f8ef5a243409a052554f0202f29d50da9034659956aa44f89287a75ded761567c0ad9c5f2ce6c460da" CHECKSUMTYPE="SHA-512" ID="uuid-bccf6030-1278-435b-b416-3cab951c78dd" USE="Datafile">
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:internal" xlink:type="simple" xlink:href="v1/content/data/images/sample_640×426.bmp"></FLocat>
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:external" xlink:type="simple" xlink:href="data/images/sample_640×426.bmp"></FLocat>
+      </file>
+      <file CHECKSUM="25b40e30b27672f6c33f58a6ec91365e390304139851799c1a46fdeb75f020f62af533a3b69ccb34a7258659912fc6c6dcba0833ed1dd041489fbaf4b62ada61" CHECKSUMTYPE="SHA-512" ID="uuid-0f8e8b0c-78af-4426-93b6-85bcdb816f1a" USE="Datafile">
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:internal" xlink:type="simple" xlink:href="v2/content/metadata/indexer_v2.jsonl.gz"></FLocat>
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:external" xlink:type="simple" xlink:href="metadata/indexer_v2.jsonl.gz"></FLocat>
+      </file>
+      <file MIMETYPE="application/pdf" CHECKSUM="99625ab41d83a48fb8e8327a9116102f553bbe76f053b90aa2a08e1d8e146a1c3cff809ba7c1cde1e16eac15292dd0151ed0d0d91f58bf935cf9eb9b36c36b3c" CHECKSUMTYPE="SHA-512" ID="uuid-bbfdc79d-f7d0-4a9a-b18f-d71d297b612c" USE="Datafile">
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:internal" xlink:type="simple" xlink:href="v2/content/data/=u007Eblä=u0020blubb=u005Bin=u005D/Modulhandbuch_MA_Gestaltung.pdf/v2.Modulhandbuch_MA_Gestaltung.pdf"></FLocat>
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:internal" xlink:type="simple" xlink:href="v2/content/data/=u007Eblä=u0020blubb=u005Bin=u005D/Modulhandbuch_MA_Gestaltung.pdf/v2.Modulhandbuch_MA_Gestaltung.pdf"></FLocat>
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:external" xlink:type="simple" xlink:href="data/~blä blubb[in]/Modulhandbuch_MA_Gestaltung.pdf/v2.Modulhandbuch_MA_Gestaltung.pdf"></FLocat>
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:external" xlink:type="simple" xlink:href="data/~blä blubb[in]/second/Modulhandbuch_MA_Gestaltung.pdf/v2.Modulhandbuch_MA_Gestaltung.pdf"></FLocat>
+      </file>
+      <file MIMETYPE="image/png" CHECKSUM="0dc7a8414ffe8ff4c0189091207e839d337412545401959cd0aa640043112941af00b79bcfa6b98f2b5f0236862774b76644eb5e105483e3e1591e54382319ea" CHECKSUMTYPE="SHA-512" ID="uuid-fb1f3c9d-04a9-45fb-a93f-e26548f4aee5" USE="Datafile">
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:internal" xlink:type="simple" xlink:href="v1/content/data/together.png"></FLocat>
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:external" xlink:type="simple" xlink:href="data/together.png"></FLocat>
+      </file>
+      <file CHECKSUM="7bdc645f7375344eef7b2d3b8134bb86ca1a2d5329da852684ce265ffe02f034e8bcfb98152bd99f03874503d8551e8d7f4013cd5f4557871040cc4bae6742c0" CHECKSUMTYPE="SHA-512" ID="uuid-b5f41592-1824-409d-99ed-c6e0a4e7169f" USE="Datafile">
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:internal" xlink:type="simple" xlink:href="v2/content/metadata/migration_v2.jsonl.gz"></FLocat>
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:external" xlink:type="simple" xlink:href="metadata/migration_v2.jsonl.gz"></FLocat>
+      </file>
+      <file MIMETYPE="image/png" CHECKSUM="9ae8b7c9653ff65819326f5c37e6c78c81ec463d45af298da834bc3a007564ba6ca70feb5d0e0ff9bc6d1bd3ecd1c481db182071f3489818b25a3e80e6bfacaa" CHECKSUMTYPE="SHA-512" ID="uuid-8b719b4b-2a30-4295-a6cb-214b421f7cb4" USE="Datafile">
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:internal" xlink:type="simple" xlink:href="v2/content/data/images/sample_640×426.mng/v2.sample_640×426.mng.png"></FLocat>
+        <FLocat LOCTYPE="other" OTHERLOCTYPE="URL:external" xlink:type="simple" xlink:href="data/images/sample_640×426.mng/v2.sample_640×426.mng.png"></FLocat>
+      </file>
+    </fileGrp>
+  </fileSec>
+  <structMap TYPE="physical" LABEL="AIP structMap">
+    <div LABEL="urn:uuid:d714bb98-5b58-4157-8cb8-6afa09af5f77" ID="uuid-d714bb98-5b58-4157-8cb8-6afa09af5f77-structMap-div">
+      <div LABEL="content" ID="uuid-fc818c59-07d7-4ab8-9c57-3014755284eb-structMap-div">
+        <fptr FILEID="uuid-fced1c10-e968-4331-9210-d9f8f09bd97b"></fptr>
+        <fptr FILEID="uuid-a3831d29-c60d-4a7d-af70-168489255b7b"></fptr>
+        <fptr FILEID="uuid-dba00bfe-333b-41fd-86db-5ae6bfabbe40"></fptr>
+        <fptr FILEID="uuid-a6383a13-6261-4027-9086-89c5e7db4dff"></fptr>
+        <fptr FILEID="uuid-48ca27cb-a147-4e74-b038-c2f0ed2fc953"></fptr>
+        <fptr FILEID="uuid-1613cc85-fd4b-40f9-9288-95c9fde543d4"></fptr>
+        <fptr FILEID="uuid-ca403ce6-c8e5-49b6-90d2-575c75699893"></fptr>
+        <fptr FILEID="uuid-790aec18-861f-4cb5-beed-178d994b5bb2"></fptr>
+        <fptr FILEID="uuid-790aec18-861f-4cb5-beed-178d994b5bb2"></fptr>
+        <fptr FILEID="uuid-fb384d74-b72d-4a57-a75a-375fa9bc0e32"></fptr>
+        <fptr FILEID="uuid-79ee670d-3dc3-43d3-899d-0d353b0ff36f"></fptr>
+        <fptr FILEID="uuid-e432a581-9dd2-4460-9916-8d49727b4e77"></fptr>
+        <fptr FILEID="uuid-e432a581-9dd2-4460-9916-8d49727b4e77"></fptr>
+        <fptr FILEID="uuid-6e208638-1181-49f9-bd49-7a0f778185dc"></fptr>
+        <fptr FILEID="uuid-2e741be2-91cb-45d1-9bc3-4cf99a8ebdbb"></fptr>
+        <fptr FILEID="uuid-5800eddf-c117-4bf3-ba33-5f2cda576330"></fptr>
+        <fptr FILEID="uuid-1f3bc8dd-70f6-4ce9-88ba-5ecb0e6b91cf"></fptr>
+        <fptr FILEID="uuid-e7317b81-d75c-4dc4-a25d-c7957b25db33"></fptr>
+        <fptr FILEID="uuid-3430f4eb-d682-467b-be9b-9fb7fa1e314e"></fptr>
+        <fptr FILEID="uuid-0416dfad-f0f9-4993-b1f6-2b70fd7e2667"></fptr>
+        <fptr FILEID="uuid-53edadeb-8f50-4808-be8f-2e1b5dc16ce0"></fptr>
+        <fptr FILEID="uuid-b4e842fb-00c1-4f18-a6fe-b8412e4c53c6"></fptr>
+        <fptr FILEID="uuid-de94f7b5-d10f-47b7-86d0-9d61023cde65"></fptr>
+        <fptr FILEID="uuid-9396bbf9-3361-443e-bd82-ea8850d3738d"></fptr>
+        <fptr FILEID="uuid-3da7e130-763b-4c2a-a105-47dd00c3b7bb"></fptr>
+        <fptr FILEID="uuid-586657cc-4d41-49cc-a342-b7b3dfbc1bd3"></fptr>
+        <fptr FILEID="uuid-764c8dc9-3231-4b40-b095-406dce4c41fa"></fptr>
+        <fptr FILEID="uuid-2e325a4f-31c4-4713-be13-d6a83bad9493"></fptr>
+        <fptr FILEID="uuid-66fc3ff6-dd52-4e91-ac6e-f7a181348f3e"></fptr>
+        <fptr FILEID="uuid-2dd7deea-a82f-4821-9027-56f3ca5add5c"></fptr>
+        <fptr FILEID="uuid-ba253ed6-086e-4650-bf34-dd03503ec463"></fptr>
+        <fptr FILEID="uuid-7d9415f7-1ce0-41ad-8796-80d18899ec9a"></fptr>
+        <fptr FILEID="uuid-51353f0c-4ff4-49fd-9b1b-cc5db7cbaa52"></fptr>
+        <fptr FILEID="uuid-df6e143d-7252-43fc-9104-f15ae5e7e8fd"></fptr>
+        <fptr FILEID="uuid-52566dd8-7f26-46aa-81f4-1898bedc825d"></fptr>
+        <fptr FILEID="uuid-3c4fe404-ce55-4cd3-b184-58832bc531a4"></fptr>
+        <fptr FILEID="uuid-3c4fe404-ce55-4cd3-b184-58832bc531a4"></fptr>
+        <fptr FILEID="uuid-b5d8a9dd-4083-4968-9284-8c14449f6332"></fptr>
+        <fptr FILEID="uuid-8b5d20e4-705a-4f25-bee1-bc2a723caa63"></fptr>
+        <fptr FILEID="uuid-ed134779-c36e-4d26-a26e-4b6f9ae66afd"></fptr>
+        <fptr FILEID="uuid-63752eaf-065a-4088-ad2e-ddd2a2697396"></fptr>
+        <fptr FILEID="uuid-1b6dcd7c-b61b-4104-b884-7bbdb7812258"></fptr>
+        <fptr FILEID="uuid-bccf6030-1278-435b-b416-3cab951c78dd"></fptr>
+        <fptr FILEID="uuid-bbfdc79d-f7d0-4a9a-b18f-d71d297b612c"></fptr>
+        <fptr FILEID="uuid-bbfdc79d-f7d0-4a9a-b18f-d71d297b612c"></fptr>
+        <fptr FILEID="uuid-fb1f3c9d-04a9-45fb-a93f-e26548f4aee5"></fptr>
+        <fptr FILEID="uuid-8b719b4b-2a30-4295-a6cb-214b421f7cb4"></fptr>
+      </div>
+      <div LABEL="metadata" ID="uuid-0b44b640-f563-4db1-9e4c-eda78e5cb974-structMap-div">
+        <fptr FILEID="uuid-4c358ea8-96ec-4a2b-b412-58cc78686e03"></fptr>
+        <fptr FILEID="uuid-fd050aef-c3c5-4415-80cb-6b967560af6a"></fptr>
+        <fptr FILEID="uuid-80fe405c-26e8-4848-904a-fa3e76f5c938"></fptr>
+        <fptr FILEID="uuid-e6a2aad9-3f6a-4287-9347-e7e7c3e8bc67"></fptr>
+        <fptr FILEID="uuid-1e8f964e-42f1-44f4-8753-e6332f1d8533"></fptr>
+        <fptr FILEID="uuid-69f7bf85-6370-41ea-9ed8-b09893022178"></fptr>
+        <fptr FILEID="uuid-0f8e8b0c-78af-4426-93b6-85bcdb816f1a"></fptr>
+        <fptr FILEID="uuid-b5f41592-1824-409d-99ed-c6e0a4e7169f"></fptr>
+      </div>
+    </div>
+  </structMap>
+  <structMap TYPE="logical" LABEL="AIP Structure">
+    <div LABEL="Package Structure" ID="uuid-2d191795-79c5-48d7-a565-b342dc77aaad-structMap-div">
+      <div LABEL="Payload of archival object" ID="uuid-1213d080-7103-4b4a-9bdf-beefcf023824-structMap-div">
+        <fptr FILEID="uuid-fced1c10-e968-4331-9210-d9f8f09bd97b"></fptr>
+        <fptr FILEID="uuid-a3831d29-c60d-4a7d-af70-168489255b7b"></fptr>
+        <fptr FILEID="uuid-a6383a13-6261-4027-9086-89c5e7db4dff"></fptr>
+        <fptr FILEID="uuid-48ca27cb-a147-4e74-b038-c2f0ed2fc953"></fptr>
+        <fptr FILEID="uuid-1613cc85-fd4b-40f9-9288-95c9fde543d4"></fptr>
+        <fptr FILEID="uuid-ca403ce6-c8e5-49b6-90d2-575c75699893"></fptr>
+        <fptr FILEID="uuid-790aec18-861f-4cb5-beed-178d994b5bb2"></fptr>
+        <fptr FILEID="uuid-790aec18-861f-4cb5-beed-178d994b5bb2"></fptr>
+        <fptr FILEID="uuid-fb384d74-b72d-4a57-a75a-375fa9bc0e32"></fptr>
+        <fptr FILEID="uuid-79ee670d-3dc3-43d3-899d-0d353b0ff36f"></fptr>
+        <fptr FILEID="uuid-e432a581-9dd2-4460-9916-8d49727b4e77"></fptr>
+        <fptr FILEID="uuid-e432a581-9dd2-4460-9916-8d49727b4e77"></fptr>
+        <fptr FILEID="uuid-6e208638-1181-49f9-bd49-7a0f778185dc"></fptr>
+        <fptr FILEID="uuid-2e741be2-91cb-45d1-9bc3-4cf99a8ebdbb"></fptr>
+        <fptr FILEID="uuid-5800eddf-c117-4bf3-ba33-5f2cda576330"></fptr>
+        <fptr FILEID="uuid-1f3bc8dd-70f6-4ce9-88ba-5ecb0e6b91cf"></fptr>
+        <fptr FILEID="uuid-e7317b81-d75c-4dc4-a25d-c7957b25db33"></fptr>
+        <fptr FILEID="uuid-3430f4eb-d682-467b-be9b-9fb7fa1e314e"></fptr>
+        <fptr FILEID="uuid-0416dfad-f0f9-4993-b1f6-2b70fd7e2667"></fptr>
+        <fptr FILEID="uuid-53edadeb-8f50-4808-be8f-2e1b5dc16ce0"></fptr>
+        <fptr FILEID="uuid-b4e842fb-00c1-4f18-a6fe-b8412e4c53c6"></fptr>
+        <fptr FILEID="uuid-de94f7b5-d10f-47b7-86d0-9d61023cde65"></fptr>
+        <fptr FILEID="uuid-9396bbf9-3361-443e-bd82-ea8850d3738d"></fptr>
+        <fptr FILEID="uuid-3da7e130-763b-4c2a-a105-47dd00c3b7bb"></fptr>
+        <fptr FILEID="uuid-586657cc-4d41-49cc-a342-b7b3dfbc1bd3"></fptr>
+        <fptr FILEID="uuid-764c8dc9-3231-4b40-b095-406dce4c41fa"></fptr>
+        <fptr FILEID="uuid-2e325a4f-31c4-4713-be13-d6a83bad9493"></fptr>
+        <fptr FILEID="uuid-66fc3ff6-dd52-4e91-ac6e-f7a181348f3e"></fptr>
+        <fptr FILEID="uuid-2dd7deea-a82f-4821-9027-56f3ca5add5c"></fptr>
+        <fptr FILEID="uuid-ba253ed6-086e-4650-bf34-dd03503ec463"></fptr>
+        <fptr FILEID="uuid-7d9415f7-1ce0-41ad-8796-80d18899ec9a"></fptr>
+        <fptr FILEID="uuid-51353f0c-4ff4-49fd-9b1b-cc5db7cbaa52"></fptr>
+        <fptr FILEID="uuid-df6e143d-7252-43fc-9104-f15ae5e7e8fd"></fptr>
+        <fptr FILEID="uuid-52566dd8-7f26-46aa-81f4-1898bedc825d"></fptr>
+        <fptr FILEID="uuid-3c4fe404-ce55-4cd3-b184-58832bc531a4"></fptr>
+        <fptr FILEID="uuid-3c4fe404-ce55-4cd3-b184-58832bc531a4"></fptr>
+        <fptr FILEID="uuid-b5d8a9dd-4083-4968-9284-8c14449f6332"></fptr>
+        <fptr FILEID="uuid-ed134779-c36e-4d26-a26e-4b6f9ae66afd"></fptr>
+        <fptr FILEID="uuid-63752eaf-065a-4088-ad2e-ddd2a2697396"></fptr>
+        <fptr FILEID="uuid-1b6dcd7c-b61b-4104-b884-7bbdb7812258"></fptr>
+        <fptr FILEID="uuid-bccf6030-1278-435b-b416-3cab951c78dd"></fptr>
+        <fptr FILEID="uuid-bbfdc79d-f7d0-4a9a-b18f-d71d297b612c"></fptr>
+        <fptr FILEID="uuid-bbfdc79d-f7d0-4a9a-b18f-d71d297b612c"></fptr>
+        <fptr FILEID="uuid-fb1f3c9d-04a9-45fb-a93f-e26548f4aee5"></fptr>
+        <fptr FILEID="uuid-8b719b4b-2a30-4295-a6cb-214b421f7cb4"></fptr>
+      </div>
+      <div LABEL="additional semantic metadata" ID="uuid-6678dbdf-22f9-4af0-b09f-df0f3971968f-structMap-div">
+        <fptr FILEID="uuid-4c358ea8-96ec-4a2b-b412-58cc78686e03"></fptr>
+        <fptr FILEID="uuid-fd050aef-c3c5-4415-80cb-6b967560af6a"></fptr>
+        <fptr FILEID="uuid-80fe405c-26e8-4848-904a-fa3e76f5c938"></fptr>
+        <fptr FILEID="uuid-e6a2aad9-3f6a-4287-9347-e7e7c3e8bc67"></fptr>
+        <fptr FILEID="uuid-1e8f964e-42f1-44f4-8753-e6332f1d8533"></fptr>
+        <fptr FILEID="uuid-69f7bf85-6370-41ea-9ed8-b09893022178"></fptr>
+        <fptr FILEID="uuid-0f8e8b0c-78af-4426-93b6-85bcdb816f1a"></fptr>
+        <fptr FILEID="uuid-b5f41592-1824-409d-99ed-c6e0a4e7169f"></fptr>
+      </div>
+      <div LABEL="documentation of the archival object" ID="uuid-8cbb8445-72f8-4c5a-9ea9-e9ffba26fc8f-structMap-div"></div>
+      <div LABEL="Other Payload" ID="uuid-a0effe7b-0fa5-44d5-83b2-05f3aec23b80-structMap-div">
+        <fptr FILEID="uuid-dba00bfe-333b-41fd-86db-5ae6bfabbe40"></fptr>
+        <fptr FILEID="uuid-8b5d20e4-705a-4f25-bee1-bc2a723caa63"></fptr>
+      </div>
+    </div>
+  </structMap>
+</mets>

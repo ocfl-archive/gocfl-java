@@ -1,0 +1,3281 @@
+<premis version="">
+  <object xsi:type="premis:file" xmlID="uuid-fced1c10-e968-4331-9210-d9f8f09bd97b">
+    <objectIdentifier>
+      <objectIdentifierType>uuid</objectIdentifierType>
+      <objectIdentifierValue>uuid-fced1c10-e968-4331-9210-d9f8f09bd97b</objectIdentifierValue>
+    </objectIdentifier>
+    <objectCharacteristics>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha512">SHA-512</messageDigestAlgorithm>
+        <messageDigest>7b97552ee0de278b5d5b9b85a060e1443cfaa195ba910303ce861a804110f73d68464084b2bf3cb1794f39f09075d8f3cae264eb27a325aeaa019c8ca2a565ba</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/md5">MD5</messageDigestAlgorithm>
+        <messageDigest>7ac1e5ea8315ff5cad298b5d74e7cc21</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha256">SHA-256</messageDigestAlgorithm>
+        <messageDigest>9d9084119b27aaa7800e8d49178425b8c8965991f29a98376f5ccb55b1b65b58</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha1">SHA-1</messageDigestAlgorithm>
+        <messageDigest>60db1855ac29895593aae0f307ac5d4a8a7e1130</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <size>2093074</size>
+      <format>
+        <formatDesignation>
+          <formatName>text/csv</formatName>
+          <formatVersion></formatVersion>
+        </formatDesignation>
+        <formatNote>IANA MIME-type</formatNote>
+      </format>
+      <format>
+        <formatDesignation>
+          <formatName>Comma Separated Values</formatName>
+          <formatVersion></formatVersion>
+        </formatDesignation>
+        <formatRegistry>
+          <formatRegistryName>PRONOM</formatRegistryName>
+          <formatRegistryKey>x-fmt/18</formatRegistryKey>
+          <formatRegistryRole authority="http://id.loc.gov/vocabulary/preservation/formatRegistryRole" valueURI="http://id.loc.gov/vocabulary/preservation/formatRegistryRole/spe">specification</formatRegistryRole>
+        </formatRegistry>
+        <formatNote>siegfried</formatNote>
+        <formatNote>Basis: extension match csv</formatNote>
+      </format>
+    </objectCharacteristics>
+    <storage>
+      <contentLocation>
+        <contentLocationType>internal</contentLocationType>
+        <contentLocationValue>v1/content/data/=u007Eblä=u0020blubb=u005Bin=u005D/bangbang26_3V2.csv</contentLocationValue>
+      </contentLocation>
+      <storageMedium>OCFL Object Root</storageMedium>
+    </storage>
+    <storage>
+      <contentLocation>
+        <contentLocationType>external</contentLocationType>
+        <contentLocationValue>data/~blä blubb[in]/bangbang26_3V2.csv</contentLocationValue>
+      </contentLocation>
+      <storageMedium>extracted OCFL</storageMedium>
+    </storage>
+  </object>
+  <object xsi:type="premis:file" xmlID="uuid-a3831d29-c60d-4a7d-af70-168489255b7b">
+    <objectIdentifier>
+      <objectIdentifierType>uuid</objectIdentifierType>
+      <objectIdentifierValue>uuid-a3831d29-c60d-4a7d-af70-168489255b7b</objectIdentifierValue>
+    </objectIdentifier>
+    <significantProperties>
+      <significantPropertiesType>width</significantPropertiesType>
+      <significantPropertiesValue>4284</significantPropertiesValue>
+    </significantProperties>
+    <significantProperties>
+      <significantPropertiesType>height</significantPropertiesType>
+      <significantPropertiesValue>2844</significantPropertiesValue>
+    </significantProperties>
+    <objectCharacteristics>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha512">SHA-512</messageDigestAlgorithm>
+        <messageDigest>cc26654e1f9dfc0bd87fcfa1d091239e0c2c3ebe26f5edceb491cfd1f57a698649517b1a32b5ec5fee4cf6947c583bfdc20b3ac695eeb186349c2a6b9b058dfe</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha256">SHA-256</messageDigestAlgorithm>
+        <messageDigest>134cb1bd4e774c0f5f9405209212095eb443dc349d79166477de3fef563b4274</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha1">SHA-1</messageDigestAlgorithm>
+        <messageDigest>49e15e0d30551abc651de53032beaba81cd5eba5</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/md5">MD5</messageDigestAlgorithm>
+        <messageDigest>f312a8859508bd3e07834bd2e825269f</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <size>61301375</size>
+      <format>
+        <formatDesignation>
+          <formatName>image/png</formatName>
+          <formatVersion></formatVersion>
+        </formatDesignation>
+        <formatNote>IANA MIME-type</formatNote>
+      </format>
+      <format>
+        <formatDesignation>
+          <formatName>Portable Network Graphics</formatName>
+          <formatVersion></formatVersion>
+        </formatDesignation>
+        <formatRegistry>
+          <formatRegistryName>PRONOM</formatRegistryName>
+          <formatRegistryKey>fmt/12</formatRegistryKey>
+          <formatRegistryRole authority="http://id.loc.gov/vocabulary/preservation/formatRegistryRole" valueURI="http://id.loc.gov/vocabulary/preservation/formatRegistryRole/spe">specification</formatRegistryRole>
+        </formatRegistry>
+        <formatNote>siegfried</formatNote>
+        <formatNote>Basis: extension match png</formatNote>
+        <formatNote>Basis: byte match at [[0 16] [37 4] [61301363 12]] (signature 1/3)</formatNote>
+      </format>
+    </objectCharacteristics>
+    <storage>
+      <contentLocation>
+        <contentLocationType>internal</contentLocationType>
+        <contentLocationValue>v2/content/data/images/sample1.nef/v2.sample1.nef.png</contentLocationValue>
+      </contentLocation>
+      <storageMedium>OCFL Object Root</storageMedium>
+    </storage>
+    <storage>
+      <contentLocation>
+        <contentLocationType>external</contentLocationType>
+        <contentLocationValue>data/images/sample1.nef/v2.sample1.nef.png</contentLocationValue>
+      </contentLocation>
+      <storageMedium>extracted OCFL</storageMedium>
+    </storage>
+  </object>
+  <object xsi:type="premis:file" xmlID="uuid-dba00bfe-333b-41fd-86db-5ae6bfabbe40">
+    <objectIdentifier>
+      <objectIdentifierType>uuid</objectIdentifierType>
+      <objectIdentifierValue>uuid-dba00bfe-333b-41fd-86db-5ae6bfabbe40</objectIdentifierValue>
+    </objectIdentifier>
+    <objectCharacteristics>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha512">SHA-512</messageDigestAlgorithm>
+        <messageDigest>6f6a6418e72610c0021412627ac89a5d1acb3c90a6fdef7d8c408c96bdbaa2f528b307f99fb72dd83458d796a10601ce012d7749d4b4493c163cd09ec5ce9b89</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha256">SHA-256</messageDigestAlgorithm>
+        <messageDigest>936b8d593f88f09abb9f42ba6a1b9869e8fc076defbd5479ad558311c4872c0c</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha1">SHA-1</messageDigestAlgorithm>
+        <messageDigest>8254f2998b55824d6c614cf66fa854b11e4fd50c</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/md5">MD5</messageDigestAlgorithm>
+        <messageDigest>2ecbccede07a979200f155b9e1ceb1a5</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <size>171</size>
+      <format>
+        <formatDesignation>
+          <formatName>text/markdown</formatName>
+          <formatVersion></formatVersion>
+        </formatDesignation>
+        <formatNote>IANA MIME-type</formatNote>
+      </format>
+      <format>
+        <formatDesignation>
+          <formatName>Markdown</formatName>
+          <formatVersion></formatVersion>
+        </formatDesignation>
+        <formatRegistry>
+          <formatRegistryName>PRONOM</formatRegistryName>
+          <formatRegistryKey>fmt/1149</formatRegistryKey>
+          <formatRegistryRole authority="http://id.loc.gov/vocabulary/preservation/formatRegistryRole" valueURI="http://id.loc.gov/vocabulary/preservation/formatRegistryRole/spe">specification</formatRegistryRole>
+        </formatRegistry>
+        <formatNote>siegfried</formatNote>
+        <formatNote>Basis: extension match md</formatNote>
+      </format>
+    </objectCharacteristics>
+    <storage>
+      <contentLocation>
+        <contentLocationType>internal</contentLocationType>
+        <contentLocationValue>v1/content/README.md</contentLocationValue>
+      </contentLocation>
+      <storageMedium>OCFL Object Root</storageMedium>
+    </storage>
+  </object>
+  <object xsi:type="premis:file" xmlID="uuid-a6383a13-6261-4027-9086-89c5e7db4dff">
+    <objectIdentifier>
+      <objectIdentifierType>uuid</objectIdentifierType>
+      <objectIdentifierValue>uuid-a6383a13-6261-4027-9086-89c5e7db4dff</objectIdentifierValue>
+    </objectIdentifier>
+    <objectCharacteristics>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha512">SHA-512</messageDigestAlgorithm>
+        <messageDigest>8d3bcd70f291caa723de68c8fe7d6301e2f1f0a4395e558d977f14eb98cc8d6e486c6cbb3d3614f04894d0fc9f164aead167a552c7c1405452942717f24b6356</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha1">SHA-1</messageDigestAlgorithm>
+        <messageDigest>392f7fe93fb4ec62f6e1c2528f378c3fdbbc9fca</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/md5">MD5</messageDigestAlgorithm>
+        <messageDigest>bd674ea39d80718f4736b9bdb7db1a38</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha256">SHA-256</messageDigestAlgorithm>
+        <messageDigest>68db286ad33332ba002319b63abd43fa8ae94545f6f08cc70da727980809e77a</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <size>4456</size>
+      <format>
+        <formatDesignation>
+          <formatName>application/vnd.oasis.opendocument.text</formatName>
+          <formatVersion></formatVersion>
+        </formatDesignation>
+        <formatNote>IANA MIME-type</formatNote>
+      </format>
+      <format>
+        <formatDesignation>
+          <formatName>OpenDocument Text</formatName>
+          <formatVersion></formatVersion>
+        </formatDesignation>
+        <formatRegistry>
+          <formatRegistryName>PRONOM</formatRegistryName>
+          <formatRegistryKey>fmt/1756</formatRegistryKey>
+          <formatRegistryRole authority="http://id.loc.gov/vocabulary/preservation/formatRegistryRole" valueURI="http://id.loc.gov/vocabulary/preservation/formatRegistryRole/spe">specification</formatRegistryRole>
+        </formatRegistry>
+        <formatNote>siegfried</formatNote>
+        <formatNote>Basis: extension match odt</formatNote>
+        <formatNote>Basis: container name META-INF/manifest.xml with byte match at 188, 60; name content.xml with byte match at [[58 23] [1517 20]]</formatNote>
+      </format>
+    </objectCharacteristics>
+    <storage>
+      <contentLocation>
+        <contentLocationType>internal</contentLocationType>
+        <contentLocationValue>v1/content/data/test.odt</contentLocationValue>
+      </contentLocation>
+      <storageMedium>OCFL Object Root</storageMedium>
+    </storage>
+    <storage>
+      <contentLocation>
+        <contentLocationType>external</contentLocationType>
+        <contentLocationValue>data/test.odt</contentLocationValue>
+      </contentLocation>
+      <storageMedium>extracted OCFL</storageMedium>
+    </storage>
+  </object>
+  <object xsi:type="premis:file" xmlID="uuid-48ca27cb-a147-4e74-b038-c2f0ed2fc953">
+    <objectIdentifier>
+      <objectIdentifierType>uuid</objectIdentifierType>
+      <objectIdentifierValue>uuid-48ca27cb-a147-4e74-b038-c2f0ed2fc953</objectIdentifierValue>
+    </objectIdentifier>
+    <significantProperties>
+      <significantPropertiesType>width</significantPropertiesType>
+      <significantPropertiesValue>640</significantPropertiesValue>
+    </significantProperties>
+    <significantProperties>
+      <significantPropertiesType>height</significantPropertiesType>
+      <significantPropertiesValue>426</significantPropertiesValue>
+    </significantProperties>
+    <objectCharacteristics>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha512">SHA-512</messageDigestAlgorithm>
+        <messageDigest>34eccf6f70329caeb9aff36aa09aa1e2c06659eaf3db299677ddfa5698d003d5b57cc125d8709f6f9f1506fc2b0c851dc27caa430a2ef0acb705c4963c7e5ce5</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha256">SHA-256</messageDigestAlgorithm>
+        <messageDigest>2c9da2262b103f46af58432b9f0d467f9b5963ce2d269c7e518a8ec4a3687698</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha1">SHA-1</messageDigestAlgorithm>
+        <messageDigest>66f3167c5bf991a008e5a2217780d5a41bc500b3</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/md5">MD5</messageDigestAlgorithm>
+        <messageDigest>ef7b6cd99ca433f06d4c32d62a9d4320</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <size>817938</size>
+      <format>
+        <formatDesignation>
+          <formatName>Truevision TGA Bitmap</formatName>
+          <formatVersion></formatVersion>
+        </formatDesignation>
+        <formatRegistry>
+          <formatRegistryName>PRONOM</formatRegistryName>
+          <formatRegistryKey>x-fmt/367</formatRegistryKey>
+          <formatRegistryRole authority="http://id.loc.gov/vocabulary/preservation/formatRegistryRole" valueURI="http://id.loc.gov/vocabulary/preservation/formatRegistryRole/spe">specification</formatRegistryRole>
+        </formatRegistry>
+        <formatNote>siegfried</formatNote>
+        <formatNote>Basis: extension match tga</formatNote>
+        <formatNote>Basis: byte match at 1, 16 (signature 2/2)</formatNote>
+      </format>
+    </objectCharacteristics>
+    <storage>
+      <contentLocation>
+        <contentLocationType>internal</contentLocationType>
+        <contentLocationValue>v1/content/data/images/sample_640×426.tga</contentLocationValue>
+      </contentLocation>
+      <storageMedium>OCFL Object Root</storageMedium>
+    </storage>
+    <storage>
+      <contentLocation>
+        <contentLocationType>external</contentLocationType>
+        <contentLocationValue>data/images/sample_640×426.tga/sample_640×426.tga</contentLocationValue>
+      </contentLocation>
+      <storageMedium>extracted OCFL</storageMedium>
+    </storage>
+  </object>
+  <object xsi:type="premis:file" xmlID="uuid-1613cc85-fd4b-40f9-9288-95c9fde543d4">
+    <objectIdentifier>
+      <objectIdentifierType>uuid</objectIdentifierType>
+      <objectIdentifierValue>uuid-1613cc85-fd4b-40f9-9288-95c9fde543d4</objectIdentifierValue>
+    </objectIdentifier>
+    <significantProperties>
+      <significantPropertiesType>width</significantPropertiesType>
+      <significantPropertiesValue>640</significantPropertiesValue>
+    </significantProperties>
+    <significantProperties>
+      <significantPropertiesType>height</significantPropertiesType>
+      <significantPropertiesValue>426</significantPropertiesValue>
+    </significantProperties>
+    <objectCharacteristics>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha512">SHA-512</messageDigestAlgorithm>
+        <messageDigest>71972618c4d915c211c4948c9eec52164a4fd53ecbd2f1eb42dc8c80d47c29b606d1eae687643df3b468007ca076ca932ef0bd34367a953418c1d52f6d95cb34</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/md5">MD5</messageDigestAlgorithm>
+        <messageDigest>a24ac36ec1c0145a14864759b2bce55f</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha256">SHA-256</messageDigestAlgorithm>
+        <messageDigest>b2beef0244d88272f19a6f1ceffe758bbdf78781518f6d0d96aab02cd75b91c1</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha1">SHA-1</messageDigestAlgorithm>
+        <messageDigest>eb40f58788e5dd07cce257952bb1e80c551dd46d</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <size>537941</size>
+      <format>
+        <formatDesignation>
+          <formatName>image/png</formatName>
+          <formatVersion></formatVersion>
+        </formatDesignation>
+        <formatNote>IANA MIME-type</formatNote>
+      </format>
+      <format>
+        <formatDesignation>
+          <formatName>Portable Network Graphics</formatName>
+          <formatVersion></formatVersion>
+        </formatDesignation>
+        <formatRegistry>
+          <formatRegistryName>PRONOM</formatRegistryName>
+          <formatRegistryKey>fmt/11</formatRegistryKey>
+          <formatRegistryRole authority="http://id.loc.gov/vocabulary/preservation/formatRegistryRole" valueURI="http://id.loc.gov/vocabulary/preservation/formatRegistryRole/spe">specification</formatRegistryRole>
+        </formatRegistry>
+        <formatNote>siegfried</formatNote>
+        <formatNote>Basis: extension match png</formatNote>
+        <formatNote>Basis: byte match at [[0 16] [537929 12]]</formatNote>
+      </format>
+    </objectCharacteristics>
+    <storage>
+      <contentLocation>
+        <contentLocationType>internal</contentLocationType>
+        <contentLocationValue>v2/content/data/images/sample_640×426.tga/v2.sample_640×426.tga.png</contentLocationValue>
+      </contentLocation>
+      <storageMedium>OCFL Object Root</storageMedium>
+    </storage>
+    <storage>
+      <contentLocation>
+        <contentLocationType>external</contentLocationType>
+        <contentLocationValue>data/images/sample_640×426.tga/v2.sample_640×426.tga.png</contentLocationValue>
+      </contentLocation>
+      <storageMedium>extracted OCFL</storageMedium>
+    </storage>
+  </object>
+  <object xsi:type="premis:file" xmlID="uuid-4c358ea8-96ec-4a2b-b412-58cc78686e03">
+    <objectIdentifier>
+      <objectIdentifierType>uuid</objectIdentifierType>
+      <objectIdentifierValue>uuid-4c358ea8-96ec-4a2b-b412-58cc78686e03</objectIdentifierValue>
+    </objectIdentifier>
+    <storage>
+      <contentLocation>
+        <contentLocationType>internal</contentLocationType>
+        <contentLocationValue>v1/content/metadata/mets.xml</contentLocationValue>
+      </contentLocation>
+      <storageMedium>OCFL Object Root</storageMedium>
+    </storage>
+    <storage>
+      <contentLocation>
+        <contentLocationType>external</contentLocationType>
+        <contentLocationValue>metadata/mets.xml</contentLocationValue>
+      </contentLocation>
+      <storageMedium>extracted OCFL</storageMedium>
+    </storage>
+  </object>
+  <object xsi:type="premis:file" xmlID="uuid-ca403ce6-c8e5-49b6-90d2-575c75699893">
+    <objectIdentifier>
+      <objectIdentifierType>uuid</objectIdentifierType>
+      <objectIdentifierValue>uuid-ca403ce6-c8e5-49b6-90d2-575c75699893</objectIdentifierValue>
+    </objectIdentifier>
+    <significantProperties>
+      <significantPropertiesType>width</significantPropertiesType>
+      <significantPropertiesValue>4284</significantPropertiesValue>
+    </significantProperties>
+    <significantProperties>
+      <significantPropertiesType>height</significantPropertiesType>
+      <significantPropertiesValue>2844</significantPropertiesValue>
+    </significantProperties>
+    <objectCharacteristics>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha512">SHA-512</messageDigestAlgorithm>
+        <messageDigest>3b37fea70959f28af1d8a52cc3cc5a2e5d0aee93f46e0b01a356c07d9591f1cdcd314c9666443efbae3fb1c43d401c5368fe4e594d79aff14b80f399184cb43c</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha256">SHA-256</messageDigestAlgorithm>
+        <messageDigest>9b8427deb4d29d220303fa0300c08015644fb11fa03746ff57d3180350f450a2</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha1">SHA-1</messageDigestAlgorithm>
+        <messageDigest>29c307fed19b574473b4d0fd5e8e3b58cd03044e</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/md5">MD5</messageDigestAlgorithm>
+        <messageDigest>fcb5cf6e5440fbf9d88f4e7c36b0207f</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <size>19300180</size>
+      <format>
+        <formatDesignation>
+          <formatName>image/x-nikon-nef</formatName>
+          <formatVersion></formatVersion>
+        </formatDesignation>
+        <formatNote>IANA MIME-type</formatNote>
+      </format>
+      <format>
+        <formatDesignation>
+          <formatName>Nikon Digital SLR Camera Raw Image File</formatName>
+          <formatVersion></formatVersion>
+        </formatDesignation>
+        <formatRegistry>
+          <formatRegistryName>PRONOM</formatRegistryName>
+          <formatRegistryKey>fmt/202</formatRegistryKey>
+          <formatRegistryRole authority="http://id.loc.gov/vocabulary/preservation/formatRegistryRole" valueURI="http://id.loc.gov/vocabulary/preservation/formatRegistryRole/spe">specification</formatRegistryRole>
+        </formatRegistry>
+        <formatNote>siegfried</formatNote>
+        <formatNote>Basis: extension match nef</formatNote>
+        <formatNote>Basis: byte match at [[0 4] [7598 2] [8113 60] [8350 18]] (signature 4/8)</formatNote>
+      </format>
+    </objectCharacteristics>
+    <storage>
+      <contentLocation>
+        <contentLocationType>internal</contentLocationType>
+        <contentLocationValue>v1/content/data/images/sample1.nef</contentLocationValue>
+      </contentLocation>
+      <storageMedium>OCFL Object Root</storageMedium>
+    </storage>
+    <storage>
+      <contentLocation>
+        <contentLocationType>external</contentLocationType>
+        <contentLocationValue>data/images/sample1.nef/sample1.nef</contentLocationValue>
+      </contentLocation>
+      <storageMedium>extracted OCFL</storageMedium>
+    </storage>
+  </object>
+  <object xsi:type="premis:file" xmlID="uuid-790aec18-861f-4cb5-beed-178d994b5bb2">
+    <objectIdentifier>
+      <objectIdentifierType>uuid</objectIdentifierType>
+      <objectIdentifierValue>uuid-790aec18-861f-4cb5-beed-178d994b5bb2</objectIdentifierValue>
+    </objectIdentifier>
+    <objectCharacteristics>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha512">SHA-512</messageDigestAlgorithm>
+        <messageDigest>ba9b8346dd0a642411fd8671d8eb64c4e31851f4846e35a5177096a6a6d3e1a30392e6c6353e8aff1f5d2a28f1a5ed660fc5071b17042bc9d109cc55b976cba9</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/md5">MD5</messageDigestAlgorithm>
+        <messageDigest>dba5f3bfeb62d9cca06931d66fbe5a9e</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha256">SHA-256</messageDigestAlgorithm>
+        <messageDigest>cdb18fea2c7e42756b80bdd55dd580875fa6f1742ee56f2cc4e603e1f582d150</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha1">SHA-1</messageDigestAlgorithm>
+        <messageDigest>1efd3274767d2b3d9013d10848274bb8ceb5b450</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <size>4675172</size>
+      <format>
+        <formatDesignation>
+          <formatName>application/json</formatName>
+          <formatVersion></formatVersion>
+        </formatDesignation>
+        <formatNote>IANA MIME-type</formatNote>
+      </format>
+      <format>
+        <formatDesignation>
+          <formatName>JSON Data Interchange Format</formatName>
+          <formatVersion></formatVersion>
+        </formatDesignation>
+        <formatRegistry>
+          <formatRegistryName>PRONOM</formatRegistryName>
+          <formatRegistryKey>fmt/817</formatRegistryKey>
+          <formatRegistryRole authority="http://id.loc.gov/vocabulary/preservation/formatRegistryRole" valueURI="http://id.loc.gov/vocabulary/preservation/formatRegistryRole/spe">specification</formatRegistryRole>
+        </formatRegistry>
+        <formatNote>siegfried</formatNote>
+        <formatNote>Basis: extension match json</formatNote>
+      </format>
+    </objectCharacteristics>
+    <storage>
+      <contentLocation>
+        <contentLocationType>internal</contentLocationType>
+        <contentLocationValue>v1/content/data/salon.json</contentLocationValue>
+      </contentLocation>
+      <storageMedium>OCFL Object Root</storageMedium>
+    </storage>
+    <storage>
+      <contentLocation>
+        <contentLocationType>internal</contentLocationType>
+        <contentLocationValue>v1/content/data/=u007Eblä=u0020blubb=u005Bin=u005D/salon.json</contentLocationValue>
+      </contentLocation>
+      <storageMedium>OCFL Object Root</storageMedium>
+    </storage>
+    <storage>
+      <contentLocation>
+        <contentLocationType>external</contentLocationType>
+        <contentLocationValue>data/salon.json</contentLocationValue>
+      </contentLocation>
+      <storageMedium>extracted OCFL</storageMedium>
+    </storage>
+    <storage>
+      <contentLocation>
+        <contentLocationType>external</contentLocationType>
+        <contentLocationValue>data/~blä blubb[in]/salon.json</contentLocationValue>
+      </contentLocation>
+      <storageMedium>extracted OCFL</storageMedium>
+    </storage>
+  </object>
+  <object xsi:type="premis:file" xmlID="uuid-fb384d74-b72d-4a57-a75a-375fa9bc0e32">
+    <objectIdentifier>
+      <objectIdentifierType>uuid</objectIdentifierType>
+      <objectIdentifierValue>uuid-fb384d74-b72d-4a57-a75a-375fa9bc0e32</objectIdentifierValue>
+    </objectIdentifier>
+    <significantProperties>
+      <significantPropertiesType>width</significantPropertiesType>
+      <significantPropertiesValue>640</significantPropertiesValue>
+    </significantProperties>
+    <significantProperties>
+      <significantPropertiesType>height</significantPropertiesType>
+      <significantPropertiesValue>426</significantPropertiesValue>
+    </significantProperties>
+    <objectCharacteristics>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha512">SHA-512</messageDigestAlgorithm>
+        <messageDigest>a7bf70ef8e3369766f5a1371a471243f4ec4ed33c400cfaee774057863f76c1bfc2360824c2d57b0dcd6fba7057212c7eb4fc1c4997779cbf210b608725f753b</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha256">SHA-256</messageDigestAlgorithm>
+        <messageDigest>eb04e3ff38fc7ecba1f7715ca7dae26b24e03766dc7c43ddeec75d5f1af74acd</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha1">SHA-1</messageDigestAlgorithm>
+        <messageDigest>92087a9ef5de01303807f29b0c2d629e0ca20ea4</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/md5">MD5</messageDigestAlgorithm>
+        <messageDigest>f0dbd9b72c0997b0f7db2b69ff810d20</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <size>194757</size>
+      <format>
+        <formatDesignation>
+          <formatName>image/gif</formatName>
+          <formatVersion></formatVersion>
+        </formatDesignation>
+        <formatNote>IANA MIME-type</formatNote>
+      </format>
+      <format>
+        <formatDesignation>
+          <formatName>Graphics Interchange Format</formatName>
+          <formatVersion></formatVersion>
+        </formatDesignation>
+        <formatRegistry>
+          <formatRegistryName>PRONOM</formatRegistryName>
+          <formatRegistryKey>fmt/4</formatRegistryKey>
+          <formatRegistryRole authority="http://id.loc.gov/vocabulary/preservation/formatRegistryRole" valueURI="http://id.loc.gov/vocabulary/preservation/formatRegistryRole/spe">specification</formatRegistryRole>
+        </formatRegistry>
+        <formatNote>siegfried</formatNote>
+        <formatNote>Basis: extension match gif</formatNote>
+        <formatNote>Basis: byte match at [[0 6] [194756 1]]</formatNote>
+      </format>
+    </objectCharacteristics>
+    <storage>
+      <contentLocation>
+        <contentLocationType>internal</contentLocationType>
+        <contentLocationValue>v1/content/data/images/sample_640×426.gif</contentLocationValue>
+      </contentLocation>
+      <storageMedium>OCFL Object Root</storageMedium>
+    </storage>
+    <storage>
+      <contentLocation>
+        <contentLocationType>external</contentLocationType>
+        <contentLocationValue>data/images/sample_640×426.gif</contentLocationValue>
+      </contentLocation>
+      <storageMedium>extracted OCFL</storageMedium>
+    </storage>
+  </object>
+  <object xsi:type="premis:file" xmlID="uuid-79ee670d-3dc3-43d3-899d-0d353b0ff36f">
+    <objectIdentifier>
+      <objectIdentifierType>uuid</objectIdentifierType>
+      <objectIdentifierValue>uuid-79ee670d-3dc3-43d3-899d-0d353b0ff36f</objectIdentifierValue>
+    </objectIdentifier>
+    <significantProperties>
+      <significantPropertiesType>width</significantPropertiesType>
+      <significantPropertiesValue>640</significantPropertiesValue>
+    </significantProperties>
+    <significantProperties>
+      <significantPropertiesType>height</significantPropertiesType>
+      <significantPropertiesValue>426</significantPropertiesValue>
+    </significantProperties>
+    <objectCharacteristics>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha512">SHA-512</messageDigestAlgorithm>
+        <messageDigest>24b8897794695e81c595b7cc8fdbd71827a605eead6144446857896045d8c068cba620d9c1bb53b6740673eae6081e2ac6a61055fdf7444a07db7f0833529cea</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha1">SHA-1</messageDigestAlgorithm>
+        <messageDigest>b4d132d8225708d17b46350130a15d2599eabf3b</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/md5">MD5</messageDigestAlgorithm>
+        <messageDigest>08f315018951f6f0d4f41e9eb3ebb0fd</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha256">SHA-256</messageDigestAlgorithm>
+        <messageDigest>ffb9574ac447c96ab87d0c9c362dc96807853f0c5be6ca47a331b21964a6cf1c</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <size>213113</size>
+      <format>
+        <formatDesignation>
+          <formatName>image/x-xbitmap</formatName>
+          <formatVersion></formatVersion>
+        </formatDesignation>
+        <formatNote>IANA MIME-type</formatNote>
+      </format>
+      <format>
+        <formatDesignation>
+          <formatName>X-Windows Bitmap Image</formatName>
+          <formatVersion></formatVersion>
+        </formatDesignation>
+        <formatRegistry>
+          <formatRegistryName>PRONOM</formatRegistryName>
+          <formatRegistryKey>x-fmt/207</formatRegistryKey>
+          <formatRegistryRole authority="http://id.loc.gov/vocabulary/preservation/formatRegistryRole" valueURI="http://id.loc.gov/vocabulary/preservation/formatRegistryRole/spe">specification</formatRegistryRole>
+        </formatRegistry>
+        <formatNote>siegfried</formatNote>
+        <formatNote>Basis: extension match xbm</formatNote>
+        <formatNote>Basis: byte match at [[0 81] [96 11]]</formatNote>
+      </format>
+    </objectCharacteristics>
+    <storage>
+      <contentLocation>
+        <contentLocationType>internal</contentLocationType>
+        <contentLocationValue>v1/content/data/images/sample_640×426.xbm</contentLocationValue>
+      </contentLocation>
+      <storageMedium>OCFL Object Root</storageMedium>
+    </storage>
+    <storage>
+      <contentLocation>
+        <contentLocationType>external</contentLocationType>
+        <contentLocationValue>data/images/sample_640×426.xbm</contentLocationValue>
+      </contentLocation>
+      <storageMedium>extracted OCFL</storageMedium>
+    </storage>
+  </object>
+  <object xsi:type="premis:file" xmlID="uuid-e432a581-9dd2-4460-9916-8d49727b4e77">
+    <objectIdentifier>
+      <objectIdentifierType>uuid</objectIdentifierType>
+      <objectIdentifierValue>uuid-e432a581-9dd2-4460-9916-8d49727b4e77</objectIdentifierValue>
+    </objectIdentifier>
+    <significantProperties>
+      <significantPropertiesType>width</significantPropertiesType>
+      <significantPropertiesValue>595</significantPropertiesValue>
+    </significantProperties>
+    <significantProperties>
+      <significantPropertiesType>height</significantPropertiesType>
+      <significantPropertiesValue>842</significantPropertiesValue>
+    </significantProperties>
+    <objectCharacteristics>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha512">SHA-512</messageDigestAlgorithm>
+        <messageDigest>6c9fec902ab8ab76c4e8a7c1943d9b235f6d7f1232bb3ae5dfbf2e6c68e93054315647f1c257d401486b421c3eb7eeaecf27e0c4ec675cfe3f35a30bf82374e2</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/md5">MD5</messageDigestAlgorithm>
+        <messageDigest>21c04277358d6c9946fbc65568087356</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha256">SHA-256</messageDigestAlgorithm>
+        <messageDigest>7652c7e041b9a41b2f60ea5fbadfa2ab5299433c37d82c891924b360e90c0eec</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha1">SHA-1</messageDigestAlgorithm>
+        <messageDigest>86462f2409d9bcd80a6300ec5017265543d65187</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <size>669241</size>
+      <format>
+        <formatDesignation>
+          <formatName>application/pdf</formatName>
+          <formatVersion></formatVersion>
+        </formatDesignation>
+        <formatNote>IANA MIME-type</formatNote>
+      </format>
+      <format>
+        <formatDesignation>
+          <formatName>Acrobat PDF 1.4 - Portable Document Format</formatName>
+          <formatVersion></formatVersion>
+        </formatDesignation>
+        <formatRegistry>
+          <formatRegistryName>PRONOM</formatRegistryName>
+          <formatRegistryKey>fmt/18</formatRegistryKey>
+          <formatRegistryRole authority="http://id.loc.gov/vocabulary/preservation/formatRegistryRole" valueURI="http://id.loc.gov/vocabulary/preservation/formatRegistryRole/spe">specification</formatRegistryRole>
+        </formatRegistry>
+        <formatNote>siegfried</formatNote>
+        <formatNote>Basis: extension match pdf</formatNote>
+        <formatNote>Basis: byte match at [[0 8] [669234 5]]</formatNote>
+      </format>
+    </objectCharacteristics>
+    <storage>
+      <contentLocation>
+        <contentLocationType>internal</contentLocationType>
+        <contentLocationValue>v1/content/data/=u007Eblä=u0020blubb=u005Bin=u005D/Modulhandbuch_MA_Gestaltung.pdf</contentLocationValue>
+      </contentLocation>
+      <storageMedium>OCFL Object Root</storageMedium>
+    </storage>
+    <storage>
+      <contentLocation>
+        <contentLocationType>internal</contentLocationType>
+        <contentLocationValue>v1/content/data/=u007Eblä=u0020blubb=u005Bin=u005D/second/Modulhandbuch_MA_Gestaltung.pdf</contentLocationValue>
+      </contentLocation>
+      <storageMedium>OCFL Object Root</storageMedium>
+    </storage>
+    <storage>
+      <contentLocation>
+        <contentLocationType>external</contentLocationType>
+        <contentLocationValue>data/~blä blubb[in]/Modulhandbuch_MA_Gestaltung.pdf/Modulhandbuch_MA_Gestaltung.pdf</contentLocationValue>
+      </contentLocation>
+      <storageMedium>extracted OCFL</storageMedium>
+    </storage>
+    <storage>
+      <contentLocation>
+        <contentLocationType>external</contentLocationType>
+        <contentLocationValue>data/~blä blubb[in]/second/Modulhandbuch_MA_Gestaltung.pdf/Modulhandbuch_MA_Gestaltung.pdf</contentLocationValue>
+      </contentLocation>
+      <storageMedium>extracted OCFL</storageMedium>
+    </storage>
+  </object>
+  <object xsi:type="premis:file" xmlID="uuid-6e208638-1181-49f9-bd49-7a0f778185dc">
+    <objectIdentifier>
+      <objectIdentifierType>uuid</objectIdentifierType>
+      <objectIdentifierValue>uuid-6e208638-1181-49f9-bd49-7a0f778185dc</objectIdentifierValue>
+    </objectIdentifier>
+    <significantProperties>
+      <significantPropertiesType>width</significantPropertiesType>
+      <significantPropertiesValue>8736</significantPropertiesValue>
+    </significantProperties>
+    <significantProperties>
+      <significantPropertiesType>height</significantPropertiesType>
+      <significantPropertiesValue>5856</significantPropertiesValue>
+    </significantProperties>
+    <objectCharacteristics>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha512">SHA-512</messageDigestAlgorithm>
+        <messageDigest>c92a168ce12b9dae9c112a2c1fcebc363bb62c53aad96d28d29d70952af635ddde4968137d724e4f0f69727386de14b9363dad59e14bd77ecde406ce5d4cf0c8</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha256">SHA-256</messageDigestAlgorithm>
+        <messageDigest>4082b6e71e238d0fba0721981fcd89d5b067871b738767ae41703229f45e98e3</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha1">SHA-1</messageDigestAlgorithm>
+        <messageDigest>ececbeddf2dd94bea203dbbef621e9ce44708425</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/md5">MD5</messageDigestAlgorithm>
+        <messageDigest>1eb277759d3a7a9b961bdf2a5a3479ca</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <size>248538278</size>
+      <format>
+        <formatDesignation>
+          <formatName>image/png</formatName>
+          <formatVersion></formatVersion>
+        </formatDesignation>
+        <formatNote>IANA MIME-type</formatNote>
+      </format>
+      <format>
+        <formatDesignation>
+          <formatName>Portable Network Graphics</formatName>
+          <formatVersion></formatVersion>
+        </formatDesignation>
+        <formatRegistry>
+          <formatRegistryName>PRONOM</formatRegistryName>
+          <formatRegistryKey>fmt/11</formatRegistryKey>
+          <formatRegistryRole authority="http://id.loc.gov/vocabulary/preservation/formatRegistryRole" valueURI="http://id.loc.gov/vocabulary/preservation/formatRegistryRole/spe">specification</formatRegistryRole>
+        </formatRegistry>
+        <formatNote>siegfried</formatNote>
+        <formatNote>Basis: extension match png</formatNote>
+        <formatNote>Basis: byte match at [[0 16] [248538266 12]]</formatNote>
+      </format>
+    </objectCharacteristics>
+    <storage>
+      <contentLocation>
+        <contentLocationType>internal</contentLocationType>
+        <contentLocationValue>v2/content/data/images/sample1.cr2/v2.sample1.cr2.png</contentLocationValue>
+      </contentLocation>
+      <storageMedium>OCFL Object Root</storageMedium>
+    </storage>
+    <storage>
+      <contentLocation>
+        <contentLocationType>external</contentLocationType>
+        <contentLocationValue>data/images/sample1.cr2/v2.sample1.cr2.png</contentLocationValue>
+      </contentLocation>
+      <storageMedium>extracted OCFL</storageMedium>
+    </storage>
+  </object>
+  <object xsi:type="premis:file" xmlID="uuid-2e741be2-91cb-45d1-9bc3-4cf99a8ebdbb">
+    <objectIdentifier>
+      <objectIdentifierType>uuid</objectIdentifierType>
+      <objectIdentifierValue>uuid-2e741be2-91cb-45d1-9bc3-4cf99a8ebdbb</objectIdentifierValue>
+    </objectIdentifier>
+    <significantProperties>
+      <significantPropertiesType>width</significantPropertiesType>
+      <significantPropertiesValue>3664</significantPropertiesValue>
+    </significantProperties>
+    <significantProperties>
+      <significantPropertiesType>height</significantPropertiesType>
+      <significantPropertiesValue>2744</significantPropertiesValue>
+    </significantProperties>
+    <objectCharacteristics>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha512">SHA-512</messageDigestAlgorithm>
+        <messageDigest>c93f15b7ceca4b6a993476dfca85fb74160189a9fdf1f9146e3b1c8e896c7da03fa9e94ee8a7f3c5ac6a887fd03fba9aeb3480695fdebf555fe1e4f65fb3e38a</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha256">SHA-256</messageDigestAlgorithm>
+        <messageDigest>5f44f79833449628ccadc8bcb1b295843f204d52e8d9244ae1a90d08a18920be</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha1">SHA-1</messageDigestAlgorithm>
+        <messageDigest>eb723f0670086d34dfa3e70fb66c46f10146d78a</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/md5">MD5</messageDigestAlgorithm>
+        <messageDigest>94c13e0041bdeba2f98f8a578257ea61</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <size>50397093</size>
+      <format>
+        <formatDesignation>
+          <formatName>image/png</formatName>
+          <formatVersion></formatVersion>
+        </formatDesignation>
+        <formatNote>IANA MIME-type</formatNote>
+      </format>
+      <format>
+        <formatDesignation>
+          <formatName>Portable Network Graphics</formatName>
+          <formatVersion></formatVersion>
+        </formatDesignation>
+        <formatRegistry>
+          <formatRegistryName>PRONOM</formatRegistryName>
+          <formatRegistryKey>fmt/11</formatRegistryKey>
+          <formatRegistryRole authority="http://id.loc.gov/vocabulary/preservation/formatRegistryRole" valueURI="http://id.loc.gov/vocabulary/preservation/formatRegistryRole/spe">specification</formatRegistryRole>
+        </formatRegistry>
+        <formatNote>siegfried</formatNote>
+        <formatNote>Basis: extension match png</formatNote>
+        <formatNote>Basis: byte match at [[0 16] [50397081 12]]</formatNote>
+      </format>
+    </objectCharacteristics>
+    <storage>
+      <contentLocation>
+        <contentLocationType>internal</contentLocationType>
+        <contentLocationValue>v2/content/data/images/sample1.nrw/v2.sample1.nrw.png</contentLocationValue>
+      </contentLocation>
+      <storageMedium>OCFL Object Root</storageMedium>
+    </storage>
+    <storage>
+      <contentLocation>
+        <contentLocationType>external</contentLocationType>
+        <contentLocationValue>data/images/sample1.nrw/v2.sample1.nrw.png</contentLocationValue>
+      </contentLocation>
+      <storageMedium>extracted OCFL</storageMedium>
+    </storage>
+  </object>
+  <object xsi:type="premis:file" xmlID="uuid-5800eddf-c117-4bf3-ba33-5f2cda576330">
+    <objectIdentifier>
+      <objectIdentifierType>uuid</objectIdentifierType>
+      <objectIdentifierValue>uuid-5800eddf-c117-4bf3-ba33-5f2cda576330</objectIdentifierValue>
+    </objectIdentifier>
+    <significantProperties>
+      <significantPropertiesType>width</significantPropertiesType>
+      <significantPropertiesValue>3008</significantPropertiesValue>
+    </significantProperties>
+    <significantProperties>
+      <significantPropertiesType>height</significantPropertiesType>
+      <significantPropertiesValue>2000</significantPropertiesValue>
+    </significantProperties>
+    <objectCharacteristics>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha512">SHA-512</messageDigestAlgorithm>
+        <messageDigest>77b918ce6a21852e49c47ed01409b3ff53362f4a06f2e771583a86111faa2403ba694945697a9625cbc03fc2fde41e7758003d7677d591b566e4bf95cae7918c</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/md5">MD5</messageDigestAlgorithm>
+        <messageDigest>35400818519f0c6ff61ad8fc320faf6f</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha256">SHA-256</messageDigestAlgorithm>
+        <messageDigest>4e6c79b5297f7484dceb8888519e46a0fad9241bc983ca204678a36b03646bff</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha1">SHA-1</messageDigestAlgorithm>
+        <messageDigest>b0c432771dfaab94671554c2db11a8e9d4736456</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <size>759114</size>
+      <format>
+        <formatDesignation>
+          <formatName>image/jpeg</formatName>
+          <formatVersion></formatVersion>
+        </formatDesignation>
+        <formatNote>IANA MIME-type</formatNote>
+      </format>
+      <format>
+        <formatDesignation>
+          <formatName>Exchangeable Image File Format (Compressed)</formatName>
+          <formatVersion></formatVersion>
+        </formatDesignation>
+        <formatRegistry>
+          <formatRegistryName>PRONOM</formatRegistryName>
+          <formatRegistryKey>fmt/645</formatRegistryKey>
+          <formatRegistryRole authority="http://id.loc.gov/vocabulary/preservation/formatRegistryRole" valueURI="http://id.loc.gov/vocabulary/preservation/formatRegistryRole/spe">specification</formatRegistryRole>
+        </formatRegistry>
+        <formatNote>siegfried</formatNote>
+        <formatNote>Basis: extension match jpg</formatNote>
+        <formatNote>Basis: byte match at [[0 16] [278 12] [759112 2]] (signature 1/2)</formatNote>
+      </format>
+    </objectCharacteristics>
+    <storage>
+      <contentLocation>
+        <contentLocationType>internal</contentLocationType>
+        <contentLocationValue>v1/content/data/DSC_0111.JPG</contentLocationValue>
+      </contentLocation>
+      <storageMedium>OCFL Object Root</storageMedium>
+    </storage>
+    <storage>
+      <contentLocation>
+        <contentLocationType>external</contentLocationType>
+        <contentLocationValue>data/DSC_0111.JPG</contentLocationValue>
+      </contentLocation>
+      <storageMedium>extracted OCFL</storageMedium>
+    </storage>
+  </object>
+  <object xsi:type="premis:file" xmlID="uuid-1f3bc8dd-70f6-4ce9-88ba-5ecb0e6b91cf">
+    <objectIdentifier>
+      <objectIdentifierType>uuid</objectIdentifierType>
+      <objectIdentifierValue>uuid-1f3bc8dd-70f6-4ce9-88ba-5ecb0e6b91cf</objectIdentifierValue>
+    </objectIdentifier>
+    <objectCharacteristics>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha512">SHA-512</messageDigestAlgorithm>
+        <messageDigest>fcfb410085a21a7330ec9d028e1a7e101e56dbd9ec276a3b87216f2588282f8305536d8d8a5d2877a0f104b95adcab692a45edfd9e34242e7090dbf682d56b52</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha256">SHA-256</messageDigestAlgorithm>
+        <messageDigest>2d1b2699db153e2fdce84a82f756e34356192d963f0ff6ad9a16fa8d40a5ca75</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha1">SHA-1</messageDigestAlgorithm>
+        <messageDigest>8698cf8bd8f5639a21ce3e7bc0c5a3808ae4e0fc</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/md5">MD5</messageDigestAlgorithm>
+        <messageDigest>b6f2a2f5335ecdb38814a9592e2e09c4</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <size>17459200</size>
+      <format>
+        <formatDesignation>
+          <formatName>image/x-raw-panasonic</formatName>
+          <formatVersion></formatVersion>
+        </formatDesignation>
+        <formatNote>IANA MIME-type</formatNote>
+      </format>
+      <format>
+        <formatDesignation>
+          <formatName>Panasonic Raw</formatName>
+          <formatVersion></formatVersion>
+        </formatDesignation>
+        <formatRegistry>
+          <formatRegistryName>PRONOM</formatRegistryName>
+          <formatRegistryKey>fmt/662</formatRegistryKey>
+          <formatRegistryRole authority="http://id.loc.gov/vocabulary/preservation/formatRegistryRole" valueURI="http://id.loc.gov/vocabulary/preservation/formatRegistryRole/spe">specification</formatRegistryRole>
+        </formatRegistry>
+        <formatNote>siegfried</formatNote>
+        <formatNote>Basis: extension match rw2</formatNote>
+        <formatNote>Basis: byte match at 0, 12</formatNote>
+      </format>
+    </objectCharacteristics>
+    <storage>
+      <contentLocation>
+        <contentLocationType>internal</contentLocationType>
+        <contentLocationValue>v1/content/data/images/sample1.rw2</contentLocationValue>
+      </contentLocation>
+      <storageMedium>OCFL Object Root</storageMedium>
+    </storage>
+    <storage>
+      <contentLocation>
+        <contentLocationType>external</contentLocationType>
+        <contentLocationValue>data/images/sample1.rw2/sample1.rw2</contentLocationValue>
+      </contentLocation>
+      <storageMedium>extracted OCFL</storageMedium>
+    </storage>
+  </object>
+  <object xsi:type="premis:file" xmlID="uuid-e7317b81-d75c-4dc4-a25d-c7957b25db33">
+    <objectIdentifier>
+      <objectIdentifierType>uuid</objectIdentifierType>
+      <objectIdentifierValue>uuid-e7317b81-d75c-4dc4-a25d-c7957b25db33</objectIdentifierValue>
+    </objectIdentifier>
+    <objectCharacteristics>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha512">SHA-512</messageDigestAlgorithm>
+        <messageDigest>1b6d57a817ddfd9ae85941d4f3770f75b1da8ab204677c05bf0661b43738217128b7d72621082dd78331cf111df773fd2fba25d4d1fbc02caa80058a493980fa</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha256">SHA-256</messageDigestAlgorithm>
+        <messageDigest>f27e0b98a48b07a35ef42bb04c6d33d1178e773362b8c40d6f987355e318728b</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha1">SHA-1</messageDigestAlgorithm>
+        <messageDigest>6075e19ecfefb784bd9246a767e830ff3825bdec</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/md5">MD5</messageDigestAlgorithm>
+        <messageDigest>c4f193ef3e84435772ee188dd8b6d7f9</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <size>459008</size>
+      <format>
+        <formatDesignation>
+          <formatName>audio/ogg</formatName>
+          <formatVersion></formatVersion>
+        </formatDesignation>
+        <formatNote>IANA MIME-type</formatNote>
+      </format>
+      <format>
+        <formatDesignation>
+          <formatName>Ogg Vorbis Codec Compressed Multimedia File</formatName>
+          <formatVersion></formatVersion>
+        </formatDesignation>
+        <formatRegistry>
+          <formatRegistryName>PRONOM</formatRegistryName>
+          <formatRegistryKey>fmt/203</formatRegistryKey>
+          <formatRegistryRole authority="http://id.loc.gov/vocabulary/preservation/formatRegistryRole" valueURI="http://id.loc.gov/vocabulary/preservation/formatRegistryRole/spe">specification</formatRegistryRole>
+        </formatRegistry>
+        <formatNote>siegfried</formatNote>
+        <formatNote>Basis: extension match ogg</formatNote>
+        <formatNote>Basis: byte match at 0, 62</formatNote>
+      </format>
+    </objectCharacteristics>
+    <storage>
+      <contentLocation>
+        <contentLocationType>internal</contentLocationType>
+        <contentLocationValue>v1/content/data/=u007Eblä=u0020blubb=u005Bin=u005D/Dragan_Espenschied_-_09_-_Procrastination_Polka.ogg</contentLocationValue>
+      </contentLocation>
+      <storageMedium>OCFL Object Root</storageMedium>
+    </storage>
+    <storage>
+      <contentLocation>
+        <contentLocationType>external</contentLocationType>
+        <contentLocationValue>data/~blä blubb[in]/Dragan_Espenschied_-_09_-_Procrastination_Polka.ogg</contentLocationValue>
+      </contentLocation>
+      <storageMedium>extracted OCFL</storageMedium>
+    </storage>
+  </object>
+  <object xsi:type="premis:file" xmlID="uuid-3430f4eb-d682-467b-be9b-9fb7fa1e314e">
+    <objectIdentifier>
+      <objectIdentifierType>uuid</objectIdentifierType>
+      <objectIdentifierValue>uuid-3430f4eb-d682-467b-be9b-9fb7fa1e314e</objectIdentifierValue>
+    </objectIdentifier>
+    <objectCharacteristics>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha512">SHA-512</messageDigestAlgorithm>
+        <messageDigest>a4538e32f44a602ad217dc1bff40859ebb90f527b70ac991fb35dfb4f40784699dae003c330b47db813dd55254fdc9801f6ca91f8f92d528638fcc2fdd02d66a</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/md5">MD5</messageDigestAlgorithm>
+        <messageDigest>da41dff4bd7e618b5c2476c55e294495</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha256">SHA-256</messageDigestAlgorithm>
+        <messageDigest>0c7731c7a3b31022392cd8beb5d173c6eec740159a86f7239c3477c3d2fc15e9</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha1">SHA-1</messageDigestAlgorithm>
+        <messageDigest>e5cfc3a73dd41038fc5bedd17013664a67c06df6</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <size>40002</size>
+      <format>
+        <formatDesignation>
+          <formatName>application/vnd.openxmlformats-officedocument.presentationml.presentation</formatName>
+          <formatVersion></formatVersion>
+        </formatDesignation>
+        <formatNote>IANA MIME-type</formatNote>
+      </format>
+      <format>
+        <formatDesignation>
+          <formatName>Microsoft Powerpoint for Windows</formatName>
+          <formatVersion></formatVersion>
+        </formatDesignation>
+        <formatRegistry>
+          <formatRegistryName>PRONOM</formatRegistryName>
+          <formatRegistryKey>fmt/215</formatRegistryKey>
+          <formatRegistryRole authority="http://id.loc.gov/vocabulary/preservation/formatRegistryRole" valueURI="http://id.loc.gov/vocabulary/preservation/formatRegistryRole/spe">specification</formatRegistryRole>
+        </formatRegistry>
+        <formatNote>siegfried</formatNote>
+        <formatNote>Basis: extension match pptx</formatNote>
+        <formatNote>Basis: container name [Content_Types].xml with byte match at 382, 96 (signature 1/3)</formatNote>
+      </format>
+    </objectCharacteristics>
+    <storage>
+      <contentLocation>
+        <contentLocationType>internal</contentLocationType>
+        <contentLocationValue>v1/content/data/=u007Eblä=u0020blubb=u005Bin=u005D/bla.pptx</contentLocationValue>
+      </contentLocation>
+      <storageMedium>OCFL Object Root</storageMedium>
+    </storage>
+    <storage>
+      <contentLocation>
+        <contentLocationType>external</contentLocationType>
+        <contentLocationValue>data/~blä blubb[in]/bla.pptx</contentLocationValue>
+      </contentLocation>
+      <storageMedium>extracted OCFL</storageMedium>
+    </storage>
+  </object>
+  <object xsi:type="premis:file" xmlID="uuid-fd050aef-c3c5-4415-80cb-6b967560af6a">
+    <objectIdentifier>
+      <objectIdentifierType>uuid</objectIdentifierType>
+      <objectIdentifierValue>uuid-fd050aef-c3c5-4415-80cb-6b967560af6a</objectIdentifierValue>
+    </objectIdentifier>
+    <storage>
+      <contentLocation>
+        <contentLocationType>internal</contentLocationType>
+        <contentLocationValue>v2/content/metadata/filesystem_v2.jsonl.gz</contentLocationValue>
+      </contentLocation>
+      <storageMedium>OCFL Object Root</storageMedium>
+    </storage>
+    <storage>
+      <contentLocation>
+        <contentLocationType>external</contentLocationType>
+        <contentLocationValue>metadata/filesystem_v2.jsonl.gz</contentLocationValue>
+      </contentLocation>
+      <storageMedium>extracted OCFL</storageMedium>
+    </storage>
+  </object>
+  <object xsi:type="premis:file" xmlID="uuid-0416dfad-f0f9-4993-b1f6-2b70fd7e2667">
+    <objectIdentifier>
+      <objectIdentifierType>uuid</objectIdentifierType>
+      <objectIdentifierValue>uuid-0416dfad-f0f9-4993-b1f6-2b70fd7e2667</objectIdentifierValue>
+    </objectIdentifier>
+    <significantProperties>
+      <significantPropertiesType>width</significantPropertiesType>
+      <significantPropertiesValue>768</significantPropertiesValue>
+    </significantProperties>
+    <significantProperties>
+      <significantPropertiesType>height</significantPropertiesType>
+      <significantPropertiesValue>512</significantPropertiesValue>
+    </significantProperties>
+    <objectCharacteristics>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha512">SHA-512</messageDigestAlgorithm>
+        <messageDigest>e2d339a6e8e2933f359eed86f127ec2c6899c7dfffd57d28aae2c493f2f57ad6c09ff03ecc1c069a1d0fc6f1d5968ee89b152ec2d51ac8eb9e3618e076b611ee</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha256">SHA-256</messageDigestAlgorithm>
+        <messageDigest>b0d94dca536e68bf83c269bf8259f15c1bc96c0deb958c59e40d12c592effee8</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha1">SHA-1</messageDigestAlgorithm>
+        <messageDigest>afea9022c7b2f3b3e5589f01e164138d6ad19eb9</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/md5">MD5</messageDigestAlgorithm>
+        <messageDigest>110fef0acb7d18053c01373e1a9361bb</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <size>788480</size>
+      <format>
+        <formatDesignation>
+          <formatName>image/x-photo-cd</formatName>
+          <formatVersion></formatVersion>
+        </formatDesignation>
+        <formatNote>IANA MIME-type</formatNote>
+      </format>
+      <format>
+        <formatDesignation>
+          <formatName>Kodak Photo CD Image</formatName>
+          <formatVersion></formatVersion>
+        </formatDesignation>
+        <formatRegistry>
+          <formatRegistryName>PRONOM</formatRegistryName>
+          <formatRegistryKey>fmt/211</formatRegistryKey>
+          <formatRegistryRole authority="http://id.loc.gov/vocabulary/preservation/formatRegistryRole" valueURI="http://id.loc.gov/vocabulary/preservation/formatRegistryRole/spe">specification</formatRegistryRole>
+        </formatRegistry>
+        <formatNote>siegfried</formatNote>
+        <formatNote>Basis: extension match pcd</formatNote>
+        <formatNote>Basis: byte match at 0, 2051</formatNote>
+      </format>
+    </objectCharacteristics>
+    <storage>
+      <contentLocation>
+        <contentLocationType>internal</contentLocationType>
+        <contentLocationValue>v1/content/data/images/sample_640×426.pcd</contentLocationValue>
+      </contentLocation>
+      <storageMedium>OCFL Object Root</storageMedium>
+    </storage>
+    <storage>
+      <contentLocation>
+        <contentLocationType>external</contentLocationType>
+        <contentLocationValue>data/images/sample_640×426.pcd</contentLocationValue>
+      </contentLocation>
+      <storageMedium>extracted OCFL</storageMedium>
+    </storage>
+  </object>
+  <object xsi:type="premis:file" xmlID="uuid-53edadeb-8f50-4808-be8f-2e1b5dc16ce0">
+    <objectIdentifier>
+      <objectIdentifierType>uuid</objectIdentifierType>
+      <objectIdentifierValue>uuid-53edadeb-8f50-4808-be8f-2e1b5dc16ce0</objectIdentifierValue>
+    </objectIdentifier>
+    <significantProperties>
+      <significantPropertiesType>width</significantPropertiesType>
+      <significantPropertiesValue>4624</significantPropertiesValue>
+    </significantProperties>
+    <significantProperties>
+      <significantPropertiesType>height</significantPropertiesType>
+      <significantPropertiesValue>3088</significantPropertiesValue>
+    </significantProperties>
+    <objectCharacteristics>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha512">SHA-512</messageDigestAlgorithm>
+        <messageDigest>2b182566cf786b9ded908a6c0e3857db3ab3fc7c5c0b6ab9524c98d5322e1a38c680659a0127136910265f6d3504f0d49164ec782c4fa999be9e23f2b8626fc2</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha256">SHA-256</messageDigestAlgorithm>
+        <messageDigest>a2c261811fc0529d501406624dbc271808e3c74438119f6aa7d2225a84b5b76d</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha1">SHA-1</messageDigestAlgorithm>
+        <messageDigest>04b51c7ac1167e20c94418aabda4752a9c4e362c</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/md5">MD5</messageDigestAlgorithm>
+        <messageDigest>5562de1de4d1b8e854f90e4eee1eeace</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <size>80448762</size>
+      <format>
+        <formatDesignation>
+          <formatName>image/png</formatName>
+          <formatVersion></formatVersion>
+        </formatDesignation>
+        <formatNote>IANA MIME-type</formatNote>
+      </format>
+      <format>
+        <formatDesignation>
+          <formatName>Portable Network Graphics</formatName>
+          <formatVersion></formatVersion>
+        </formatDesignation>
+        <formatRegistry>
+          <formatRegistryName>PRONOM</formatRegistryName>
+          <formatRegistryKey>fmt/11</formatRegistryKey>
+          <formatRegistryRole authority="http://id.loc.gov/vocabulary/preservation/formatRegistryRole" valueURI="http://id.loc.gov/vocabulary/preservation/formatRegistryRole/spe">specification</formatRegistryRole>
+        </formatRegistry>
+        <formatNote>siegfried</formatNote>
+        <formatNote>Basis: extension match png</formatNote>
+        <formatNote>Basis: byte match at [[0 16] [80448750 12]]</formatNote>
+      </format>
+    </objectCharacteristics>
+    <storage>
+      <contentLocation>
+        <contentLocationType>internal</contentLocationType>
+        <contentLocationValue>v2/content/data/images/sample1.rw2/v2.sample1.rw2.png</contentLocationValue>
+      </contentLocation>
+      <storageMedium>OCFL Object Root</storageMedium>
+    </storage>
+    <storage>
+      <contentLocation>
+        <contentLocationType>external</contentLocationType>
+        <contentLocationValue>data/images/sample1.rw2/v2.sample1.rw2.png</contentLocationValue>
+      </contentLocation>
+      <storageMedium>extracted OCFL</storageMedium>
+    </storage>
+  </object>
+  <object xsi:type="premis:file" xmlID="uuid-80fe405c-26e8-4848-904a-fa3e76f5c938">
+    <objectIdentifier>
+      <objectIdentifierType>uuid</objectIdentifierType>
+      <objectIdentifierValue>uuid-80fe405c-26e8-4848-904a-fa3e76f5c938</objectIdentifierValue>
+    </objectIdentifier>
+    <storage>
+      <contentLocation>
+        <contentLocationType>internal</contentLocationType>
+        <contentLocationValue>v1/content/metadata/filesystem_v1.jsonl.gz</contentLocationValue>
+      </contentLocation>
+      <storageMedium>OCFL Object Root</storageMedium>
+    </storage>
+    <storage>
+      <contentLocation>
+        <contentLocationType>external</contentLocationType>
+        <contentLocationValue>metadata/filesystem_v1.jsonl.gz</contentLocationValue>
+      </contentLocation>
+      <storageMedium>extracted OCFL</storageMedium>
+    </storage>
+  </object>
+  <object xsi:type="premis:file" xmlID="uuid-b4e842fb-00c1-4f18-a6fe-b8412e4c53c6">
+    <objectIdentifier>
+      <objectIdentifierType>uuid</objectIdentifierType>
+      <objectIdentifierValue>uuid-b4e842fb-00c1-4f18-a6fe-b8412e4c53c6</objectIdentifierValue>
+    </objectIdentifier>
+    <objectCharacteristics>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha512">SHA-512</messageDigestAlgorithm>
+        <messageDigest>d57a8d5b8714fe9d7e7991e76541bac525b3eae412ed0f1753522620e03a56c50ed51d0e422202f66fb6925b57363ba6f7ba3f14edf5d1a85f351c5c48e38a50</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha256">SHA-256</messageDigestAlgorithm>
+        <messageDigest>6b280acacab3eaadcba1e8f067ace5be1cd3e291e5b50f73ad4e703f9f0647f6</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha1">SHA-1</messageDigestAlgorithm>
+        <messageDigest>6cd7b3925a9cd0b9ec350b3c60a19cf7989a8e15</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/md5">MD5</messageDigestAlgorithm>
+        <messageDigest>4fb0c04463be7767cfedd978ba10ad11</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <size>176128</size>
+      <format>
+        <formatDesignation>
+          <formatName>text/csv</formatName>
+          <formatVersion></formatVersion>
+        </formatDesignation>
+        <formatNote>IANA MIME-type</formatNote>
+      </format>
+      <format>
+        <formatDesignation>
+          <formatName>Comma Separated Values</formatName>
+          <formatVersion></formatVersion>
+        </formatDesignation>
+        <formatRegistry>
+          <formatRegistryName>PRONOM</formatRegistryName>
+          <formatRegistryKey>x-fmt/18</formatRegistryKey>
+          <formatRegistryRole authority="http://id.loc.gov/vocabulary/preservation/formatRegistryRole" valueURI="http://id.loc.gov/vocabulary/preservation/formatRegistryRole/spe">specification</formatRegistryRole>
+        </formatRegistry>
+        <formatNote>siegfried</formatNote>
+        <formatNote>Basis: extension match csv</formatNote>
+      </format>
+    </objectCharacteristics>
+    <storage>
+      <contentLocation>
+        <contentLocationType>internal</contentLocationType>
+        <contentLocationValue>v1/content/data/=u007Eblä=u0020blubb=u005Bin=u005D/bangbang_names.csv</contentLocationValue>
+      </contentLocation>
+      <storageMedium>OCFL Object Root</storageMedium>
+    </storage>
+    <storage>
+      <contentLocation>
+        <contentLocationType>external</contentLocationType>
+        <contentLocationValue>data/~blä blubb[in]/bangbang_names.csv</contentLocationValue>
+      </contentLocation>
+      <storageMedium>extracted OCFL</storageMedium>
+    </storage>
+  </object>
+  <object xsi:type="premis:file" xmlID="uuid-de94f7b5-d10f-47b7-86d0-9d61023cde65">
+    <objectIdentifier>
+      <objectIdentifierType>uuid</objectIdentifierType>
+      <objectIdentifierValue>uuid-de94f7b5-d10f-47b7-86d0-9d61023cde65</objectIdentifierValue>
+    </objectIdentifier>
+    <objectCharacteristics>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha512">SHA-512</messageDigestAlgorithm>
+        <messageDigest>1fd209ee15ec216d4c46820700d5b70aad7ca754614aeec2c4062c00e6dbb8c51f5faa8a790e897b6f125831cea377ff78232cf0128f25b4a7b6310fb0bff238</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha256">SHA-256</messageDigestAlgorithm>
+        <messageDigest>f9ef7ec1852982446e62128b9c8cb4940485cf355f327a91c9a1020cc1c604f8</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha1">SHA-1</messageDigestAlgorithm>
+        <messageDigest>06f7d2679d4a48cbbaed8349bf9d53193ad94e2d</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/md5">MD5</messageDigestAlgorithm>
+        <messageDigest>ec8aff305bf3d0a0f9e8d1994c7e184d</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <size>36739</size>
+      <format>
+        <formatDesignation>
+          <formatName></formatName>
+          <formatVersion></formatVersion>
+        </formatDesignation>
+        <formatRegistry>
+          <formatRegistryName>PRONOM</formatRegistryName>
+          <formatRegistryKey>UNKNOWN</formatRegistryKey>
+          <formatRegistryRole authority="http://id.loc.gov/vocabulary/preservation/formatRegistryRole" valueURI="http://id.loc.gov/vocabulary/preservation/formatRegistryRole/spe">specification</formatRegistryRole>
+        </formatRegistry>
+        <formatNote>siegfried</formatNote>
+      </format>
+    </objectCharacteristics>
+    <storage>
+      <contentLocation>
+        <contentLocationType>internal</contentLocationType>
+        <contentLocationValue>v1/content/data/images/mets.xml</contentLocationValue>
+      </contentLocation>
+      <storageMedium>OCFL Object Root</storageMedium>
+    </storage>
+    <storage>
+      <contentLocation>
+        <contentLocationType>external</contentLocationType>
+        <contentLocationValue>data/images/mets.xml</contentLocationValue>
+      </contentLocation>
+      <storageMedium>extracted OCFL</storageMedium>
+    </storage>
+  </object>
+  <object xsi:type="premis:file" xmlID="uuid-9396bbf9-3361-443e-bd82-ea8850d3738d">
+    <objectIdentifier>
+      <objectIdentifierType>uuid</objectIdentifierType>
+      <objectIdentifierValue>uuid-9396bbf9-3361-443e-bd82-ea8850d3738d</objectIdentifierValue>
+    </objectIdentifier>
+    <significantProperties>
+      <significantPropertiesType>width</significantPropertiesType>
+      <significantPropertiesValue>853</significantPropertiesValue>
+    </significantProperties>
+    <significantProperties>
+      <significantPropertiesType>height</significantPropertiesType>
+      <significantPropertiesValue>568</significantPropertiesValue>
+    </significantProperties>
+    <objectCharacteristics>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha512">SHA-512</messageDigestAlgorithm>
+        <messageDigest>c18986b2c9afc5d6c16fd114276ec51fa5a1bebf19c3b7a16410b98fcc005807999283f3c2932f33ca148700b3eeb80f68c4cfba226b9efef4d1ee52c653451f</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/md5">MD5</messageDigestAlgorithm>
+        <messageDigest>0a75c4e3e44106fd604be3bd8e56ff0f</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha256">SHA-256</messageDigestAlgorithm>
+        <messageDigest>6c080cb0dcdb660db9e2865e0d3349f3263183e58c9345cc6122a4130ea3c8a5</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha1">SHA-1</messageDigestAlgorithm>
+        <messageDigest>90c4a25c8d1dcd6bcc94659702836e8c2c1ee802</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <size>119951</size>
+      <format>
+        <formatDesignation>
+          <formatName>image/svg+xml</formatName>
+          <formatVersion></formatVersion>
+        </formatDesignation>
+        <formatNote>IANA MIME-type</formatNote>
+      </format>
+      <format>
+        <formatDesignation>
+          <formatName>Scalable Vector Graphics</formatName>
+          <formatVersion></formatVersion>
+        </formatDesignation>
+        <formatRegistry>
+          <formatRegistryName>PRONOM</formatRegistryName>
+          <formatRegistryKey>fmt/91</formatRegistryKey>
+          <formatRegistryRole authority="http://id.loc.gov/vocabulary/preservation/formatRegistryRole" valueURI="http://id.loc.gov/vocabulary/preservation/formatRegistryRole/spe">specification</formatRegistryRole>
+        </formatRegistry>
+        <formatNote>siegfried</formatNote>
+        <formatNote>Basis: extension match svg</formatNote>
+        <formatNote>Basis: byte match at [[0 19] [151 4] [119946 4]]</formatNote>
+      </format>
+    </objectCharacteristics>
+    <storage>
+      <contentLocation>
+        <contentLocationType>internal</contentLocationType>
+        <contentLocationValue>v1/content/data/images/sample_640×426.svg</contentLocationValue>
+      </contentLocation>
+      <storageMedium>OCFL Object Root</storageMedium>
+    </storage>
+    <storage>
+      <contentLocation>
+        <contentLocationType>external</contentLocationType>
+        <contentLocationValue>data/images/sample_640×426.svg</contentLocationValue>
+      </contentLocation>
+      <storageMedium>extracted OCFL</storageMedium>
+    </storage>
+  </object>
+  <object xsi:type="premis:file" xmlID="uuid-3da7e130-763b-4c2a-a105-47dd00c3b7bb">
+    <objectIdentifier>
+      <objectIdentifierType>uuid</objectIdentifierType>
+      <objectIdentifierValue>uuid-3da7e130-763b-4c2a-a105-47dd00c3b7bb</objectIdentifierValue>
+    </objectIdentifier>
+    <significantProperties>
+      <significantPropertiesType>width</significantPropertiesType>
+      <significantPropertiesValue>3340</significantPropertiesValue>
+    </significantProperties>
+    <significantProperties>
+      <significantPropertiesType>height</significantPropertiesType>
+      <significantPropertiesValue>2504</significantPropertiesValue>
+    </significantProperties>
+    <objectCharacteristics>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha512">SHA-512</messageDigestAlgorithm>
+        <messageDigest>2ffed8431937208b452424489ee13979fa8d7de09d711d945d8872194be282efbb3b24e5996b7024b4b2dde75e97f5590650dd38d8e4221d44f0f37716652140</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha1">SHA-1</messageDigestAlgorithm>
+        <messageDigest>367a247fcf27ac9229349367151f83b566d7dc08</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/md5">MD5</messageDigestAlgorithm>
+        <messageDigest>68ae889f93589d3f6bd2260b50ea2b75</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha256">SHA-256</messageDigestAlgorithm>
+        <messageDigest>38ce618311387cd081be3ea74e338043f86a3327082b7b802e239aec8e40c6bf</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <size>14127616</size>
+      <format>
+        <formatDesignation>
+          <formatName>image/x-olympus-orf</formatName>
+          <formatVersion></formatVersion>
+        </formatDesignation>
+        <formatNote>IANA MIME-type</formatNote>
+      </format>
+      <format>
+        <formatDesignation>
+          <formatName>Olympus RAW</formatName>
+          <formatVersion></formatVersion>
+        </formatDesignation>
+        <formatRegistry>
+          <formatRegistryName>PRONOM</formatRegistryName>
+          <formatRegistryKey>fmt/668</formatRegistryKey>
+          <formatRegistryRole authority="http://id.loc.gov/vocabulary/preservation/formatRegistryRole" valueURI="http://id.loc.gov/vocabulary/preservation/formatRegistryRole/spe">specification</formatRegistryRole>
+        </formatRegistry>
+        <formatNote>siegfried</formatNote>
+        <formatNote>Basis: extension match orf</formatNote>
+        <formatNote>Basis: byte match at 0, 8 (signature 2/3)</formatNote>
+      </format>
+    </objectCharacteristics>
+    <storage>
+      <contentLocation>
+        <contentLocationType>internal</contentLocationType>
+        <contentLocationValue>v1/content/data/images/sample1.orf</contentLocationValue>
+      </contentLocation>
+      <storageMedium>OCFL Object Root</storageMedium>
+    </storage>
+    <storage>
+      <contentLocation>
+        <contentLocationType>external</contentLocationType>
+        <contentLocationValue>data/images/sample1.orf</contentLocationValue>
+      </contentLocation>
+      <storageMedium>extracted OCFL</storageMedium>
+    </storage>
+  </object>
+  <object xsi:type="premis:file" xmlID="uuid-586657cc-4d41-49cc-a342-b7b3dfbc1bd3">
+    <objectIdentifier>
+      <objectIdentifierType>uuid</objectIdentifierType>
+      <objectIdentifierValue>uuid-586657cc-4d41-49cc-a342-b7b3dfbc1bd3</objectIdentifierValue>
+    </objectIdentifier>
+    <significantProperties>
+      <significantPropertiesType>width</significantPropertiesType>
+      <significantPropertiesValue>4950</significantPropertiesValue>
+    </significantProperties>
+    <significantProperties>
+      <significantPropertiesType>height</significantPropertiesType>
+      <significantPropertiesValue>3284</significantPropertiesValue>
+    </significantProperties>
+    <objectCharacteristics>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha512">SHA-512</messageDigestAlgorithm>
+        <messageDigest>0414c58c82fa6b5110e576070a30da75dca436738f4762da8a8e2e44c05bb6c88c43cbd1c30542a859789df9c794983aaecab6fb11c515d7a52ea070fccf85b2</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha256">SHA-256</messageDigestAlgorithm>
+        <messageDigest>24c078fc4c0d0ac65469c916fbee53166e585edbac426285de5d3bfa625be812</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha1">SHA-1</messageDigestAlgorithm>
+        <messageDigest>f7a7a3989fe1d0df2cfd78185814649049a665e9</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/md5">MD5</messageDigestAlgorithm>
+        <messageDigest>d45e85453695eb32ca93feb561dc9706</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <size>21051030</size>
+      <format>
+        <formatDesignation>
+          <formatName>image/x-pentax-pef</formatName>
+          <formatVersion></formatVersion>
+        </formatDesignation>
+        <formatNote>IANA MIME-type</formatNote>
+      </format>
+      <format>
+        <formatDesignation>
+          <formatName>Pentax PEF Image File</formatName>
+          <formatVersion></formatVersion>
+        </formatDesignation>
+        <formatRegistry>
+          <formatRegistryName>PRONOM</formatRegistryName>
+          <formatRegistryKey>fmt/1781</formatRegistryKey>
+          <formatRegistryRole authority="http://id.loc.gov/vocabulary/preservation/formatRegistryRole" valueURI="http://id.loc.gov/vocabulary/preservation/formatRegistryRole/spe">specification</formatRegistryRole>
+        </formatRegistry>
+        <formatNote>siegfried</formatNote>
+        <formatNote>Basis: extension match pef</formatNote>
+        <formatNote>Basis: byte match at [[0 4] [266 520]]</formatNote>
+      </format>
+    </objectCharacteristics>
+    <storage>
+      <contentLocation>
+        <contentLocationType>internal</contentLocationType>
+        <contentLocationValue>v1/content/data/images/sample1.pef</contentLocationValue>
+      </contentLocation>
+      <storageMedium>OCFL Object Root</storageMedium>
+    </storage>
+    <storage>
+      <contentLocation>
+        <contentLocationType>external</contentLocationType>
+        <contentLocationValue>data/images/sample1.pef</contentLocationValue>
+      </contentLocation>
+      <storageMedium>extracted OCFL</storageMedium>
+    </storage>
+  </object>
+  <object xsi:type="premis:file" xmlID="uuid-e6a2aad9-3f6a-4287-9347-e7e7c3e8bc67">
+    <objectIdentifier>
+      <objectIdentifierType>uuid</objectIdentifierType>
+      <objectIdentifierValue>uuid-e6a2aad9-3f6a-4287-9347-e7e7c3e8bc67</objectIdentifierValue>
+    </objectIdentifier>
+    <storage>
+      <contentLocation>
+        <contentLocationType>internal</contentLocationType>
+        <contentLocationValue>v1/content/metadata/indexer_v1.jsonl.gz</contentLocationValue>
+      </contentLocation>
+      <storageMedium>OCFL Object Root</storageMedium>
+    </storage>
+    <storage>
+      <contentLocation>
+        <contentLocationType>external</contentLocationType>
+        <contentLocationValue>metadata/indexer_v1.jsonl.gz</contentLocationValue>
+      </contentLocation>
+      <storageMedium>extracted OCFL</storageMedium>
+    </storage>
+  </object>
+  <object xsi:type="premis:file" xmlID="uuid-764c8dc9-3231-4b40-b095-406dce4c41fa">
+    <objectIdentifier>
+      <objectIdentifierType>uuid</objectIdentifierType>
+      <objectIdentifierValue>uuid-764c8dc9-3231-4b40-b095-406dce4c41fa</objectIdentifierValue>
+    </objectIdentifier>
+    <objectCharacteristics>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha512">SHA-512</messageDigestAlgorithm>
+        <messageDigest>8ba99a61d32f9e6089954721480c6e112fed392dab0b47c84d28bb83456821fb3e4aa8e789059696ba173de67901efbe4806ee65976eef500503ffe4d7fb9577</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha256">SHA-256</messageDigestAlgorithm>
+        <messageDigest>a1d42119c5e947207565213cb84fbf1532bb273e34ce1c45b5c13acf3c0d7c64</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha1">SHA-1</messageDigestAlgorithm>
+        <messageDigest>9e0eae54968e5a4484dccfbf9c47df67238c11a4</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/md5">MD5</messageDigestAlgorithm>
+        <messageDigest>0ffebf2624813071f229ecb50033c313</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <size>805886</size>
+      <format>
+        <formatDesignation>
+          <formatName>image/x-pict</formatName>
+          <formatVersion></formatVersion>
+        </formatDesignation>
+        <formatNote>IANA MIME-type</formatNote>
+      </format>
+      <format>
+        <formatDesignation>
+          <formatName>Macintosh PICT Image</formatName>
+          <formatVersion></formatVersion>
+        </formatDesignation>
+        <formatRegistry>
+          <formatRegistryName>PRONOM</formatRegistryName>
+          <formatRegistryKey>fmt/341</formatRegistryKey>
+          <formatRegistryRole authority="http://id.loc.gov/vocabulary/preservation/formatRegistryRole" valueURI="http://id.loc.gov/vocabulary/preservation/formatRegistryRole/spe">specification</formatRegistryRole>
+        </formatRegistry>
+        <formatNote>siegfried</formatNote>
+        <formatNote>Basis: extension match pict</formatNote>
+        <formatNote>Basis: byte match at 522, 6</formatNote>
+      </format>
+    </objectCharacteristics>
+    <storage>
+      <contentLocation>
+        <contentLocationType>internal</contentLocationType>
+        <contentLocationValue>v1/content/data/images/sample_640×426.pict</contentLocationValue>
+      </contentLocation>
+      <storageMedium>OCFL Object Root</storageMedium>
+    </storage>
+    <storage>
+      <contentLocation>
+        <contentLocationType>external</contentLocationType>
+        <contentLocationValue>data/images/sample_640×426.pict</contentLocationValue>
+      </contentLocation>
+      <storageMedium>extracted OCFL</storageMedium>
+    </storage>
+  </object>
+  <object xsi:type="premis:file" xmlID="uuid-2e325a4f-31c4-4713-be13-d6a83bad9493">
+    <objectIdentifier>
+      <objectIdentifierType>uuid</objectIdentifierType>
+      <objectIdentifierValue>uuid-2e325a4f-31c4-4713-be13-d6a83bad9493</objectIdentifierValue>
+    </objectIdentifier>
+    <objectCharacteristics>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha512">SHA-512</messageDigestAlgorithm>
+        <messageDigest>d3fc2fb932b3f4332d30a3f17082a246af99c3697694463a00ee62721fe4d7e1068c222a74bfe3c14ab1472eec97d55ee653120060525acb3aaf15d1db86f021</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha256">SHA-256</messageDigestAlgorithm>
+        <messageDigest>46ac93516093b70bfed23d11f651819a4fb946088a6a933d6a5d34f4fb967bad</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha1">SHA-1</messageDigestAlgorithm>
+        <messageDigest>8182428abea607083ef337a4907c81a3e5117d37</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/md5">MD5</messageDigestAlgorithm>
+        <messageDigest>f5a90cadbfe21f08e8acc60108bd11ca</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <size>2503495</size>
+      <format>
+        <formatDesignation>
+          <formatName>image/heif</formatName>
+          <formatVersion></formatVersion>
+        </formatDesignation>
+        <formatNote>IANA MIME-type</formatNote>
+      </format>
+      <format>
+        <formatDesignation>
+          <formatName>High Efficiency Image File Format</formatName>
+          <formatVersion></formatVersion>
+        </formatDesignation>
+        <formatRegistry>
+          <formatRegistryName>PRONOM</formatRegistryName>
+          <formatRegistryKey>fmt/1101</formatRegistryKey>
+          <formatRegistryRole authority="http://id.loc.gov/vocabulary/preservation/formatRegistryRole" valueURI="http://id.loc.gov/vocabulary/preservation/formatRegistryRole/spe">specification</formatRegistryRole>
+        </formatRegistry>
+        <formatNote>siegfried</formatNote>
+        <formatNote>Basis: byte match at 4, 8</formatNote>
+      </format>
+    </objectCharacteristics>
+    <storage>
+      <contentLocation>
+        <contentLocationType>internal</contentLocationType>
+        <contentLocationValue>v1/content/data/images/sample1.heif</contentLocationValue>
+      </contentLocation>
+      <storageMedium>OCFL Object Root</storageMedium>
+    </storage>
+    <storage>
+      <contentLocation>
+        <contentLocationType>external</contentLocationType>
+        <contentLocationValue>data/images/sample1.heif</contentLocationValue>
+      </contentLocation>
+      <storageMedium>extracted OCFL</storageMedium>
+    </storage>
+  </object>
+  <object xsi:type="premis:file" xmlID="uuid-66fc3ff6-dd52-4e91-ac6e-f7a181348f3e">
+    <objectIdentifier>
+      <objectIdentifierType>uuid</objectIdentifierType>
+      <objectIdentifierValue>uuid-66fc3ff6-dd52-4e91-ac6e-f7a181348f3e</objectIdentifierValue>
+    </objectIdentifier>
+    <significantProperties>
+      <significantPropertiesType>width</significantPropertiesType>
+      <significantPropertiesValue>640</significantPropertiesValue>
+    </significantProperties>
+    <significantProperties>
+      <significantPropertiesType>height</significantPropertiesType>
+      <significantPropertiesValue>426</significantPropertiesValue>
+    </significantProperties>
+    <objectCharacteristics>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha512">SHA-512</messageDigestAlgorithm>
+        <messageDigest>9546bbfa8839aa84b6eda9dfacf29f4d5e8e87d4cb81c75116caaaa4cc059509bcdfd26d7f3bfde097c18d7c06cab50ec7439c33742cef10e7183398dce3bb7b</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha1">SHA-1</messageDigestAlgorithm>
+        <messageDigest>2b77b01eb8b2006f1b0081a7d9060d7b5c02e569</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/md5">MD5</messageDigestAlgorithm>
+        <messageDigest>073610344c1d6b7bc66eb807314e24e9</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha256">SHA-256</messageDigestAlgorithm>
+        <messageDigest>1b52fce8d155c61e87474baed6c5fffa07fee2ff9d10847e5b9adb6b0b21f708</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <size>272655</size>
+      <format>
+        <formatDesignation>
+          <formatName>image/x-portable-graymap</formatName>
+          <formatVersion></formatVersion>
+        </formatDesignation>
+        <formatNote>IANA MIME-type</formatNote>
+      </format>
+      <format>
+        <formatDesignation>
+          <formatName>Portable Grey Map - Binary</formatName>
+          <formatVersion></formatVersion>
+        </formatDesignation>
+        <formatRegistry>
+          <formatRegistryName>PRONOM</formatRegistryName>
+          <formatRegistryKey>fmt/406</formatRegistryKey>
+          <formatRegistryRole authority="http://id.loc.gov/vocabulary/preservation/formatRegistryRole" valueURI="http://id.loc.gov/vocabulary/preservation/formatRegistryRole/spe">specification</formatRegistryRole>
+        </formatRegistry>
+        <formatNote>siegfried</formatNote>
+        <formatNote>Basis: extension match pgm</formatNote>
+        <formatNote>Basis: byte match at 0, 9 (signature 2/2)</formatNote>
+      </format>
+    </objectCharacteristics>
+    <storage>
+      <contentLocation>
+        <contentLocationType>internal</contentLocationType>
+        <contentLocationValue>v1/content/data/images/sample_640×426.pgm</contentLocationValue>
+      </contentLocation>
+      <storageMedium>OCFL Object Root</storageMedium>
+    </storage>
+    <storage>
+      <contentLocation>
+        <contentLocationType>external</contentLocationType>
+        <contentLocationValue>data/images/sample_640×426.pgm</contentLocationValue>
+      </contentLocation>
+      <storageMedium>extracted OCFL</storageMedium>
+    </storage>
+  </object>
+  <object xsi:type="premis:file" xmlID="uuid-2dd7deea-a82f-4821-9027-56f3ca5add5c">
+    <objectIdentifier>
+      <objectIdentifierType>uuid</objectIdentifierType>
+      <objectIdentifierValue>uuid-2dd7deea-a82f-4821-9027-56f3ca5add5c</objectIdentifierValue>
+    </objectIdentifier>
+    <significantProperties>
+      <significantPropertiesType>width</significantPropertiesType>
+      <significantPropertiesValue>1280</significantPropertiesValue>
+    </significantProperties>
+    <significantProperties>
+      <significantPropertiesType>height</significantPropertiesType>
+      <significantPropertiesValue>720</significantPropertiesValue>
+    </significantProperties>
+    <significantProperties>
+      <significantPropertiesType>duration</significantPropertiesType>
+      <significantPropertiesValue>119</significantPropertiesValue>
+    </significantProperties>
+    <objectCharacteristics>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha512">SHA-512</messageDigestAlgorithm>
+        <messageDigest>22c45b78f78f193a837a9245e3f440d3043af325e91595e28476a02ec396bfd2f08822d0fb49ed372083c2fb764dcae800229976b11c08b93c23ba7f2ec7ffd1</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha256">SHA-256</messageDigestAlgorithm>
+        <messageDigest>394f9bacce4959ece535fc64ced4eeb1038174e83f98e98bbf274211cc66fb8a</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha1">SHA-1</messageDigestAlgorithm>
+        <messageDigest>dd6d911a55bb04430ef6f2bbdf7b4f9835f14293</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/md5">MD5</messageDigestAlgorithm>
+        <messageDigest>3a5256bf071e3e880ae8fb23d62d8e4a</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <size>33050243</size>
+      <format>
+        <formatDesignation>
+          <formatName>application/mp4</formatName>
+          <formatVersion></formatVersion>
+        </formatDesignation>
+        <formatNote>IANA MIME-type</formatNote>
+      </format>
+      <format>
+        <formatDesignation>
+          <formatName>MPEG-4 Media File</formatName>
+          <formatVersion></formatVersion>
+        </formatDesignation>
+        <formatRegistry>
+          <formatRegistryName>PRONOM</formatRegistryName>
+          <formatRegistryKey>fmt/199</formatRegistryKey>
+          <formatRegistryRole authority="http://id.loc.gov/vocabulary/preservation/formatRegistryRole" valueURI="http://id.loc.gov/vocabulary/preservation/formatRegistryRole/spe">specification</formatRegistryRole>
+        </formatRegistry>
+        <formatNote>siegfried</formatNote>
+        <formatNote>Basis: extension match mp4</formatNote>
+        <formatNote>Basis: byte match at [[4 8] [36 4]]</formatNote>
+      </format>
+    </objectCharacteristics>
+    <storage>
+      <contentLocation>
+        <contentLocationType>internal</contentLocationType>
+        <contentLocationValue>v1/content/data/bangbang_0044_00244_2021-0701_kakophonie-bild-def.mp4--web_master.mp4</contentLocationValue>
+      </contentLocation>
+      <storageMedium>OCFL Object Root</storageMedium>
+    </storage>
+    <storage>
+      <contentLocation>
+        <contentLocationType>external</contentLocationType>
+        <contentLocationValue>data/bangbang_0044_00244_2021-0701_kakophonie-bild-def.mp4--web_master.mp4</contentLocationValue>
+      </contentLocation>
+      <storageMedium>extracted OCFL</storageMedium>
+    </storage>
+  </object>
+  <object xsi:type="premis:file" xmlID="uuid-ba253ed6-086e-4650-bf34-dd03503ec463">
+    <objectIdentifier>
+      <objectIdentifierType>uuid</objectIdentifierType>
+      <objectIdentifierValue>uuid-ba253ed6-086e-4650-bf34-dd03503ec463</objectIdentifierValue>
+    </objectIdentifier>
+    <objectCharacteristics>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha512">SHA-512</messageDigestAlgorithm>
+        <messageDigest>ef9360a4df757648fbe392f81a2cde82d00a379a0b9c992d6b93b165f105e6347c40c889db0be9a672b79254e918386add3f01ed6a030ffe1816f1dd85f446fb</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha256">SHA-256</messageDigestAlgorithm>
+        <messageDigest>f092df4d0ccf2afcecdb6f104669884f0a09bf98a6218130d22915b471a87b66</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha1">SHA-1</messageDigestAlgorithm>
+        <messageDigest>fd2bbb39cda04d01869fe8ddcf4508123ca8c6ee</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/md5">MD5</messageDigestAlgorithm>
+        <messageDigest>ca847f71449536cb6f71194e9a00264e</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <size>1693654</size>
+      <format>
+        <formatDesignation>
+          <formatName>application/vnd.openxmlformats-officedocument.spreadsheetml.sheet</formatName>
+          <formatVersion></formatVersion>
+        </formatDesignation>
+        <formatNote>IANA MIME-type</formatNote>
+      </format>
+      <format>
+        <formatDesignation>
+          <formatName>Microsoft Excel for Windows</formatName>
+          <formatVersion></formatVersion>
+        </formatDesignation>
+        <formatRegistry>
+          <formatRegistryName>PRONOM</formatRegistryName>
+          <formatRegistryKey>fmt/214</formatRegistryKey>
+          <formatRegistryRole authority="http://id.loc.gov/vocabulary/preservation/formatRegistryRole" valueURI="http://id.loc.gov/vocabulary/preservation/formatRegistryRole/spe">specification</formatRegistryRole>
+        </formatRegistry>
+        <formatNote>siegfried</formatNote>
+        <formatNote>Basis: extension match xlsx</formatNote>
+        <formatNote>Basis: container name [Content_Types].xml with byte match at 441, 88 (signature 1/3)</formatNote>
+      </format>
+    </objectCharacteristics>
+    <storage>
+      <contentLocation>
+        <contentLocationType>internal</contentLocationType>
+        <contentLocationValue>v1/content/data/Kopie=u0020von=u0020bangbang=u002026_3_gemacht_V2.xlsx</contentLocationValue>
+      </contentLocation>
+      <storageMedium>OCFL Object Root</storageMedium>
+    </storage>
+    <storage>
+      <contentLocation>
+        <contentLocationType>external</contentLocationType>
+        <contentLocationValue>data/Kopie von bangbang 26_3_gemacht_V2.xlsx</contentLocationValue>
+      </contentLocation>
+      <storageMedium>extracted OCFL</storageMedium>
+    </storage>
+  </object>
+  <object xsi:type="premis:file" xmlID="uuid-7d9415f7-1ce0-41ad-8796-80d18899ec9a">
+    <objectIdentifier>
+      <objectIdentifierType>uuid</objectIdentifierType>
+      <objectIdentifierValue>uuid-7d9415f7-1ce0-41ad-8796-80d18899ec9a</objectIdentifierValue>
+    </objectIdentifier>
+    <objectCharacteristics>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha512">SHA-512</messageDigestAlgorithm>
+        <messageDigest>b49156ca2b5b71758d04a44581f904d737ef707c9a21343b7d293b821c6439b4611740877edaa2b53552b184df0d5928eb109af05e8e517f2b953946f2f6c8f6</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/md5">MD5</messageDigestAlgorithm>
+        <messageDigest>cd1c11856846d4e84dd2f755364b1606</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha256">SHA-256</messageDigestAlgorithm>
+        <messageDigest>0d6c15c2ce636a1b47dbd834d59a1fa7e326a655fb3548bf8eb47e1e17fca69c</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha1">SHA-1</messageDigestAlgorithm>
+        <messageDigest>6a85e51f3017227e24870cf82fdcb2f39a207466</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <size>13787</size>
+      <format>
+        <formatDesignation>
+          <formatName>application/vnd.openxmlformats-officedocument.spreadsheetml.sheet</formatName>
+          <formatVersion></formatVersion>
+        </formatDesignation>
+        <formatNote>IANA MIME-type</formatNote>
+      </format>
+      <format>
+        <formatDesignation>
+          <formatName>Microsoft Excel for Windows</formatName>
+          <formatVersion></formatVersion>
+        </formatDesignation>
+        <formatRegistry>
+          <formatRegistryName>PRONOM</formatRegistryName>
+          <formatRegistryKey>fmt/214</formatRegistryKey>
+          <formatRegistryRole authority="http://id.loc.gov/vocabulary/preservation/formatRegistryRole" valueURI="http://id.loc.gov/vocabulary/preservation/formatRegistryRole/spe">specification</formatRegistryRole>
+        </formatRegistry>
+        <formatNote>siegfried</formatNote>
+        <formatNote>Basis: extension match xlsx</formatNote>
+        <formatNote>Basis: container name [Content_Types].xml with byte match at 441, 88 (signature 1/3)</formatNote>
+      </format>
+    </objectCharacteristics>
+    <storage>
+      <contentLocation>
+        <contentLocationType>internal</contentLocationType>
+        <contentLocationValue>v1/content/data/=u007Eblä=u0020blubb=u005Bin=u005D/sizecalculation.xlsx</contentLocationValue>
+      </contentLocation>
+      <storageMedium>OCFL Object Root</storageMedium>
+    </storage>
+    <storage>
+      <contentLocation>
+        <contentLocationType>external</contentLocationType>
+        <contentLocationValue>data/~blä blubb[in]/sizecalculation.xlsx</contentLocationValue>
+      </contentLocation>
+      <storageMedium>extracted OCFL</storageMedium>
+    </storage>
+  </object>
+  <object xsi:type="premis:file" xmlID="uuid-51353f0c-4ff4-49fd-9b1b-cc5db7cbaa52">
+    <objectIdentifier>
+      <objectIdentifierType>uuid</objectIdentifierType>
+      <objectIdentifierValue>uuid-51353f0c-4ff4-49fd-9b1b-cc5db7cbaa52</objectIdentifierValue>
+    </objectIdentifier>
+    <objectCharacteristics>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha512">SHA-512</messageDigestAlgorithm>
+        <messageDigest>7bc26572f9ca59f4af92a5759ef3bfd6dc6a043d992776637980083e5054c90eb3b28b330230270ba062d4b04e3ac8dc5aeb84ce1eda422f304d8e10f1898dcc</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha256">SHA-256</messageDigestAlgorithm>
+        <messageDigest>57f08234f4a1878fc00073d339c3af84997316bb5715946488c6a34cff0259bd</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha1">SHA-1</messageDigestAlgorithm>
+        <messageDigest>2ac34dd2e7fc8f3008784bb8915bf82b3fea925d</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/md5">MD5</messageDigestAlgorithm>
+        <messageDigest>61036d6ae006bee26300ceede68c3cf5</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <size>819440</size>
+      <format>
+        <formatDesignation>
+          <formatName>image/x-sgi-bw</formatName>
+          <formatVersion></formatVersion>
+        </formatDesignation>
+        <formatNote>IANA MIME-type</formatNote>
+      </format>
+      <format>
+        <formatDesignation>
+          <formatName>Silicon Graphics Image</formatName>
+          <formatVersion></formatVersion>
+        </formatDesignation>
+        <formatRegistry>
+          <formatRegistryName>PRONOM</formatRegistryName>
+          <formatRegistryKey>x-fmt/140</formatRegistryKey>
+          <formatRegistryRole authority="http://id.loc.gov/vocabulary/preservation/formatRegistryRole" valueURI="http://id.loc.gov/vocabulary/preservation/formatRegistryRole/spe">specification</formatRegistryRole>
+        </formatRegistry>
+        <formatNote>siegfried</formatNote>
+        <formatNote>Basis: byte match at 0, 512</formatNote>
+      </format>
+    </objectCharacteristics>
+    <storage>
+      <contentLocation>
+        <contentLocationType>internal</contentLocationType>
+        <contentLocationValue>v1/content/data/images/sample_640×426.sgi</contentLocationValue>
+      </contentLocation>
+      <storageMedium>OCFL Object Root</storageMedium>
+    </storage>
+    <storage>
+      <contentLocation>
+        <contentLocationType>external</contentLocationType>
+        <contentLocationValue>data/images/sample_640×426.sgi</contentLocationValue>
+      </contentLocation>
+      <storageMedium>extracted OCFL</storageMedium>
+    </storage>
+  </object>
+  <object xsi:type="premis:file" xmlID="uuid-df6e143d-7252-43fc-9104-f15ae5e7e8fd">
+    <objectIdentifier>
+      <objectIdentifierType>uuid</objectIdentifierType>
+      <objectIdentifierValue>uuid-df6e143d-7252-43fc-9104-f15ae5e7e8fd</objectIdentifierValue>
+    </objectIdentifier>
+    <significantProperties>
+      <significantPropertiesType>width</significantPropertiesType>
+      <significantPropertiesValue>640</significantPropertiesValue>
+    </significantProperties>
+    <significantProperties>
+      <significantPropertiesType>height</significantPropertiesType>
+      <significantPropertiesValue>426</significantPropertiesValue>
+    </significantProperties>
+    <objectCharacteristics>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha512">SHA-512</messageDigestAlgorithm>
+        <messageDigest>67a67a5d4face3a0f7f9d05a187138e1499f782b938d86fde282c88bd8891591d3735fe3ad3a732289ef57f53379e4debdcc89801c0be9d0764f9f2866ca3307</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha256">SHA-256</messageDigestAlgorithm>
+        <messageDigest>099732f6173b5e0e3466067d2c914e8e27ffb3f6a349aea2ac5233172ee3b8f4</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha1">SHA-1</messageDigestAlgorithm>
+        <messageDigest>65eef1b5b70c8f87857ce93557a53e95a6bd01c0</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/md5">MD5</messageDigestAlgorithm>
+        <messageDigest>85cf2847d72d6c4c8efc7b02591ea4f2</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <size>818184</size>
+      <format>
+        <formatDesignation>
+          <formatName>image/tiff</formatName>
+          <formatVersion></formatVersion>
+        </formatDesignation>
+        <formatNote>IANA MIME-type</formatNote>
+      </format>
+      <format>
+        <formatDesignation>
+          <formatName>Tagged Image File Format</formatName>
+          <formatVersion></formatVersion>
+        </formatDesignation>
+        <formatRegistry>
+          <formatRegistryName>PRONOM</formatRegistryName>
+          <formatRegistryKey>fmt/353</formatRegistryKey>
+          <formatRegistryRole authority="http://id.loc.gov/vocabulary/preservation/formatRegistryRole" valueURI="http://id.loc.gov/vocabulary/preservation/formatRegistryRole/spe">specification</formatRegistryRole>
+        </formatRegistry>
+        <formatNote>siegfried</formatNote>
+        <formatNote>Basis: extension match tiff</formatNote>
+        <formatNote>Basis: byte match at 0, 4 (signature 1/2)</formatNote>
+      </format>
+    </objectCharacteristics>
+    <storage>
+      <contentLocation>
+        <contentLocationType>internal</contentLocationType>
+        <contentLocationValue>v1/content/data/images/sample_640×426.tiff</contentLocationValue>
+      </contentLocation>
+      <storageMedium>OCFL Object Root</storageMedium>
+    </storage>
+    <storage>
+      <contentLocation>
+        <contentLocationType>external</contentLocationType>
+        <contentLocationValue>data/images/sample_640×426.tiff</contentLocationValue>
+      </contentLocation>
+      <storageMedium>extracted OCFL</storageMedium>
+    </storage>
+  </object>
+  <object xsi:type="premis:file" xmlID="uuid-52566dd8-7f26-46aa-81f4-1898bedc825d">
+    <objectIdentifier>
+      <objectIdentifierType>uuid</objectIdentifierType>
+      <objectIdentifierValue>uuid-52566dd8-7f26-46aa-81f4-1898bedc825d</objectIdentifierValue>
+    </objectIdentifier>
+    <objectCharacteristics>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha512">SHA-512</messageDigestAlgorithm>
+        <messageDigest>7ec9cd8273bbb36bedb5019e21fcdd591a041b39492d1a524690601a60c8984c42106a421f5f9a815156327fcbaf8791398da1cead90e83ab28b307fbd2aa004</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha256">SHA-256</messageDigestAlgorithm>
+        <messageDigest>563cb81e6aa0a857804ff09c8932074399c654e6b153b53cbc37a05565531cd7</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha1">SHA-1</messageDigestAlgorithm>
+        <messageDigest>22f771b008ce5cb0aa8655c2306e96ea7bcf5181</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/md5">MD5</messageDigestAlgorithm>
+        <messageDigest>8d026f778e1685bbca551676d2445339</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <size>16360505</size>
+      <format>
+        <formatDesignation>
+          <formatName>image/x-nikon-nef</formatName>
+          <formatVersion></formatVersion>
+        </formatDesignation>
+        <formatNote>IANA MIME-type</formatNote>
+      </format>
+      <format>
+        <formatDesignation>
+          <formatName>Nikon Digital SLR Camera Raw Image File</formatName>
+          <formatVersion></formatVersion>
+        </formatDesignation>
+        <formatRegistry>
+          <formatRegistryName>PRONOM</formatRegistryName>
+          <formatRegistryKey>fmt/202</formatRegistryKey>
+          <formatRegistryRole authority="http://id.loc.gov/vocabulary/preservation/formatRegistryRole" valueURI="http://id.loc.gov/vocabulary/preservation/formatRegistryRole/spe">specification</formatRegistryRole>
+        </formatRegistry>
+        <formatNote>siegfried</formatNote>
+        <formatNote>Basis: extension match nrw</formatNote>
+        <formatNote>Basis: byte match at [[0 4] [501 60] [884 450]] (signature 6/8)</formatNote>
+      </format>
+    </objectCharacteristics>
+    <storage>
+      <contentLocation>
+        <contentLocationType>internal</contentLocationType>
+        <contentLocationValue>v1/content/data/images/sample1.nrw</contentLocationValue>
+      </contentLocation>
+      <storageMedium>OCFL Object Root</storageMedium>
+    </storage>
+    <storage>
+      <contentLocation>
+        <contentLocationType>external</contentLocationType>
+        <contentLocationValue>data/images/sample1.nrw/sample1.nrw</contentLocationValue>
+      </contentLocation>
+      <storageMedium>extracted OCFL</storageMedium>
+    </storage>
+  </object>
+  <object xsi:type="premis:file" xmlID="uuid-1e8f964e-42f1-44f4-8753-e6332f1d8533">
+    <objectIdentifier>
+      <objectIdentifierType>uuid</objectIdentifierType>
+      <objectIdentifierValue>uuid-1e8f964e-42f1-44f4-8753-e6332f1d8533</objectIdentifierValue>
+    </objectIdentifier>
+    <storage>
+      <contentLocation>
+        <contentLocationType>internal</contentLocationType>
+        <contentLocationValue>v1/content/metadata/premis.xml</contentLocationValue>
+      </contentLocation>
+      <storageMedium>OCFL Object Root</storageMedium>
+    </storage>
+    <storage>
+      <contentLocation>
+        <contentLocationType>external</contentLocationType>
+        <contentLocationValue>metadata/premis.xml</contentLocationValue>
+      </contentLocation>
+      <storageMedium>extracted OCFL</storageMedium>
+    </storage>
+  </object>
+  <object xsi:type="premis:file" xmlID="uuid-3c4fe404-ce55-4cd3-b184-58832bc531a4">
+    <objectIdentifier>
+      <objectIdentifierType>uuid</objectIdentifierType>
+      <objectIdentifierValue>uuid-3c4fe404-ce55-4cd3-b184-58832bc531a4</objectIdentifierValue>
+    </objectIdentifier>
+    <significantProperties>
+      <significantPropertiesType>width</significantPropertiesType>
+      <significantPropertiesValue>2016</significantPropertiesValue>
+    </significantProperties>
+    <significantProperties>
+      <significantPropertiesType>height</significantPropertiesType>
+      <significantPropertiesValue>1512</significantPropertiesValue>
+    </significantProperties>
+    <objectCharacteristics>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha512">SHA-512</messageDigestAlgorithm>
+        <messageDigest>5cb8c60eb3c7641561df988493acdd0fbc6b6325ec396a6eaf6a9cbc329e1790b006d61b4465371c21a105b0fb5a77dff9a219ed57ead6cd074d6b8a6e2be896</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha256">SHA-256</messageDigestAlgorithm>
+        <messageDigest>dc49e66ad3c687cfea06e794b9ccf6f18c017180e7d3c76745cda3e62225fe42</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha1">SHA-1</messageDigestAlgorithm>
+        <messageDigest>20e9ea8ba9e0e796ba75d6f29cee8ede8fc6d797</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/md5">MD5</messageDigestAlgorithm>
+        <messageDigest>2e3b575b12b98d3c0a603e01185b10c2</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <size>668629</size>
+      <format>
+        <formatDesignation>
+          <formatName>image/jpeg</formatName>
+          <formatVersion></formatVersion>
+        </formatDesignation>
+        <formatNote>IANA MIME-type</formatNote>
+      </format>
+      <format>
+        <formatDesignation>
+          <formatName>Exchangeable Image File Format (Compressed)</formatName>
+          <formatVersion></formatVersion>
+        </formatDesignation>
+        <formatRegistry>
+          <formatRegistryName>PRONOM</formatRegistryName>
+          <formatRegistryKey>fmt/645</formatRegistryKey>
+          <formatRegistryRole authority="http://id.loc.gov/vocabulary/preservation/formatRegistryRole" valueURI="http://id.loc.gov/vocabulary/preservation/formatRegistryRole/spe">specification</formatRegistryRole>
+        </formatRegistry>
+        <formatNote>siegfried</formatNote>
+        <formatNote>Basis: extension match jpeg</formatNote>
+        <formatNote>Basis: byte match at [[0 16] [256 12] [668627 2]] (signature 1/2)</formatNote>
+      </format>
+    </objectCharacteristics>
+    <storage>
+      <contentLocation>
+        <contentLocationType>internal</contentLocationType>
+        <contentLocationValue>v1/content/data/2017-07-25_20-15-18_980.jpeg</contentLocationValue>
+      </contentLocation>
+      <storageMedium>OCFL Object Root</storageMedium>
+    </storage>
+    <storage>
+      <contentLocation>
+        <contentLocationType>internal</contentLocationType>
+        <contentLocationValue>v1/content/data/=u007Eblä=u0020blubb=u005Bin=u005D/2017-07-25_20-15-18_980=u0020-=u0020Kopie.jpeg</contentLocationValue>
+      </contentLocation>
+      <storageMedium>OCFL Object Root</storageMedium>
+    </storage>
+    <storage>
+      <contentLocation>
+        <contentLocationType>external</contentLocationType>
+        <contentLocationValue>data/2017-07-25_20-15-18_980.jpeg</contentLocationValue>
+      </contentLocation>
+      <storageMedium>extracted OCFL</storageMedium>
+    </storage>
+    <storage>
+      <contentLocation>
+        <contentLocationType>external</contentLocationType>
+        <contentLocationValue>data/~blä blubb[in]/2017-07-25_20-15-18_980 - Kopie.jpeg</contentLocationValue>
+      </contentLocation>
+      <storageMedium>extracted OCFL</storageMedium>
+    </storage>
+  </object>
+  <object xsi:type="premis:file" xmlID="uuid-69f7bf85-6370-41ea-9ed8-b09893022178">
+    <objectIdentifier>
+      <objectIdentifierType>uuid</objectIdentifierType>
+      <objectIdentifierValue>uuid-69f7bf85-6370-41ea-9ed8-b09893022178</objectIdentifierValue>
+    </objectIdentifier>
+    <storage>
+      <contentLocation>
+        <contentLocationType>internal</contentLocationType>
+        <contentLocationValue>v1/content/metadata/info.json</contentLocationValue>
+      </contentLocation>
+      <storageMedium>OCFL Object Root</storageMedium>
+    </storage>
+    <storage>
+      <contentLocation>
+        <contentLocationType>external</contentLocationType>
+        <contentLocationValue>metadata/info.json</contentLocationValue>
+      </contentLocation>
+      <storageMedium>extracted OCFL</storageMedium>
+    </storage>
+  </object>
+  <object xsi:type="premis:file" xmlID="uuid-b5d8a9dd-4083-4968-9284-8c14449f6332">
+    <objectIdentifier>
+      <objectIdentifierType>uuid</objectIdentifierType>
+      <objectIdentifierValue>uuid-b5d8a9dd-4083-4968-9284-8c14449f6332</objectIdentifierValue>
+    </objectIdentifier>
+    <objectCharacteristics>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha512">SHA-512</messageDigestAlgorithm>
+        <messageDigest>ec88e4c90e84702404cf45d2c36900023cc529097156caef8afa1f62f0851b0b58a84d4524014db873ea1d2ca52e63cff68f879d90e2f23267d878b4764fb422</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha256">SHA-256</messageDigestAlgorithm>
+        <messageDigest>d0109df04a427e6ab16a36ee3f61f63fec3fa285428cf0c08630b68f2520bdbe</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha1">SHA-1</messageDigestAlgorithm>
+        <messageDigest>0af8331880e0eef4d9def5ff5dbaf6f588cca1ef</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/md5">MD5</messageDigestAlgorithm>
+        <messageDigest>9398a257b68d800e64eac034dbedc623</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <size>173330</size>
+      <format>
+        <formatDesignation>
+          <formatName></formatName>
+          <formatVersion></formatVersion>
+        </formatDesignation>
+        <formatRegistry>
+          <formatRegistryName>PRONOM</formatRegistryName>
+          <formatRegistryKey>UNKNOWN</formatRegistryKey>
+          <formatRegistryRole authority="http://id.loc.gov/vocabulary/preservation/formatRegistryRole" valueURI="http://id.loc.gov/vocabulary/preservation/formatRegistryRole/spe">specification</formatRegistryRole>
+        </formatRegistry>
+        <formatNote>siegfried</formatNote>
+      </format>
+    </objectCharacteristics>
+    <storage>
+      <contentLocation>
+        <contentLocationType>internal</contentLocationType>
+        <contentLocationValue>v1/content/data/images/premis.xml</contentLocationValue>
+      </contentLocation>
+      <storageMedium>OCFL Object Root</storageMedium>
+    </storage>
+    <storage>
+      <contentLocation>
+        <contentLocationType>external</contentLocationType>
+        <contentLocationValue>data/images/premis.xml</contentLocationValue>
+      </contentLocation>
+      <storageMedium>extracted OCFL</storageMedium>
+    </storage>
+  </object>
+  <object xsi:type="premis:file" xmlID="uuid-8b5d20e4-705a-4f25-bee1-bc2a723caa63">
+    <objectIdentifier>
+      <objectIdentifierType>uuid</objectIdentifierType>
+      <objectIdentifierValue>uuid-8b5d20e4-705a-4f25-bee1-bc2a723caa63</objectIdentifierValue>
+    </objectIdentifier>
+    <objectCharacteristics>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha512">SHA-512</messageDigestAlgorithm>
+        <messageDigest>be68dbb11debcf72d640be0d93ebf6507146676aac21cab29a545bc402a78ed50ef201364a19d4e10060e96384e7a70913c5141cc9727d15aa2230484a3dba86</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha256">SHA-256</messageDigestAlgorithm>
+        <messageDigest>666684be193861ff7e9320e50022abf72f5d0ab1d7b169d03664285d1b76acc3</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha1">SHA-1</messageDigestAlgorithm>
+        <messageDigest>4a1079515ee2c9b580bced9b56381133c671dd00</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/md5">MD5</messageDigestAlgorithm>
+        <messageDigest>5e05c22f8808fc260660414114b49c40</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <size>171</size>
+      <format>
+        <formatDesignation>
+          <formatName>text/markdown</formatName>
+          <formatVersion></formatVersion>
+        </formatDesignation>
+        <formatNote>IANA MIME-type</formatNote>
+      </format>
+      <format>
+        <formatDesignation>
+          <formatName>Markdown</formatName>
+          <formatVersion></formatVersion>
+        </formatDesignation>
+        <formatRegistry>
+          <formatRegistryName>PRONOM</formatRegistryName>
+          <formatRegistryKey>fmt/1149</formatRegistryKey>
+          <formatRegistryRole authority="http://id.loc.gov/vocabulary/preservation/formatRegistryRole" valueURI="http://id.loc.gov/vocabulary/preservation/formatRegistryRole/spe">specification</formatRegistryRole>
+        </formatRegistry>
+        <formatNote>siegfried</formatNote>
+        <formatNote>Basis: extension match md</formatNote>
+      </format>
+    </objectCharacteristics>
+    <storage>
+      <contentLocation>
+        <contentLocationType>internal</contentLocationType>
+        <contentLocationValue>v2/content/README.md</contentLocationValue>
+      </contentLocation>
+      <storageMedium>OCFL Object Root</storageMedium>
+    </storage>
+    <storage>
+      <contentLocation>
+        <contentLocationType>external</contentLocationType>
+        <contentLocationValue>data/README.md</contentLocationValue>
+      </contentLocation>
+      <storageMedium>extracted OCFL</storageMedium>
+    </storage>
+  </object>
+  <object xsi:type="premis:file" xmlID="uuid-ed134779-c36e-4d26-a26e-4b6f9ae66afd">
+    <objectIdentifier>
+      <objectIdentifierType>uuid</objectIdentifierType>
+      <objectIdentifierValue>uuid-ed134779-c36e-4d26-a26e-4b6f9ae66afd</objectIdentifierValue>
+    </objectIdentifier>
+    <significantProperties>
+      <significantPropertiesType>width</significantPropertiesType>
+      <significantPropertiesValue>640</significantPropertiesValue>
+    </significantProperties>
+    <significantProperties>
+      <significantPropertiesType>height</significantPropertiesType>
+      <significantPropertiesValue>426</significantPropertiesValue>
+    </significantProperties>
+    <objectCharacteristics>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha512">SHA-512</messageDigestAlgorithm>
+        <messageDigest>513a24ad462336ecde15ddd1c50594ea98bcfd0c4d76af522743fe2f0da7d2d8e5e3deb1a52e8215c5e072e420cfa0facc3a87a782cbd9c1eb31a5ea3a659aba</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/md5">MD5</messageDigestAlgorithm>
+        <messageDigest>468b31b42cfd9e8567c6b528c721a648</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha256">SHA-256</messageDigestAlgorithm>
+        <messageDigest>9a6ea40a7179d9a42d278c5f849c9fd040fae29509b51fe5723235501393cb91</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha1">SHA-1</messageDigestAlgorithm>
+        <messageDigest>bf58c8c6d3ccc5a4fd49daa7cf1955ef667fb0b9</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <size>534159</size>
+      <format>
+        <formatDesignation>
+          <formatName>video/x-mng</formatName>
+          <formatVersion></formatVersion>
+        </formatDesignation>
+        <formatNote>IANA MIME-type</formatNote>
+      </format>
+      <format>
+        <formatDesignation>
+          <formatName>Multiple-image Network Graphics</formatName>
+          <formatVersion></formatVersion>
+        </formatDesignation>
+        <formatRegistry>
+          <formatRegistryName>PRONOM</formatRegistryName>
+          <formatRegistryKey>fmt/528</formatRegistryKey>
+          <formatRegistryRole authority="http://id.loc.gov/vocabulary/preservation/formatRegistryRole" valueURI="http://id.loc.gov/vocabulary/preservation/formatRegistryRole/spe">specification</formatRegistryRole>
+        </formatRegistry>
+        <formatNote>siegfried</formatNote>
+        <formatNote>Basis: extension match mng</formatNote>
+        <formatNote>Basis: byte match at [[0 16] [534151 8]]</formatNote>
+      </format>
+    </objectCharacteristics>
+    <storage>
+      <contentLocation>
+        <contentLocationType>internal</contentLocationType>
+        <contentLocationValue>v1/content/data/images/sample_640×426.mng</contentLocationValue>
+      </contentLocation>
+      <storageMedium>OCFL Object Root</storageMedium>
+    </storage>
+    <storage>
+      <contentLocation>
+        <contentLocationType>external</contentLocationType>
+        <contentLocationValue>data/images/sample_640×426.mng/sample_640×426.mng</contentLocationValue>
+      </contentLocation>
+      <storageMedium>extracted OCFL</storageMedium>
+    </storage>
+  </object>
+  <object xsi:type="premis:file" xmlID="uuid-63752eaf-065a-4088-ad2e-ddd2a2697396">
+    <objectIdentifier>
+      <objectIdentifierType>uuid</objectIdentifierType>
+      <objectIdentifierValue>uuid-63752eaf-065a-4088-ad2e-ddd2a2697396</objectIdentifierValue>
+    </objectIdentifier>
+    <objectCharacteristics>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha512">SHA-512</messageDigestAlgorithm>
+        <messageDigest>c02e3ae78068bd5a02e425995337cf699e6c3e6146f74c76028cad4130154e8590e65cdc95e5950b7feaa4be275da4cf7948299711032c14b03098e7b26d3b9b</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha256">SHA-256</messageDigestAlgorithm>
+        <messageDigest>96b71da81dc2e10e82765f7cbd588865ba9f9568edd4d652e21d9e43ad3e5c26</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha1">SHA-1</messageDigestAlgorithm>
+        <messageDigest>a56a532fc4070383b776f997d61c12fa5ad951af</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/md5">MD5</messageDigestAlgorithm>
+        <messageDigest>5cef7a813119e9cd36f4960d9e1be640</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <size>2150400</size>
+      <format>
+        <formatDesignation>
+          <formatName>text/csv</formatName>
+          <formatVersion></formatVersion>
+        </formatDesignation>
+        <formatNote>IANA MIME-type</formatNote>
+      </format>
+      <format>
+        <formatDesignation>
+          <formatName>Comma Separated Values</formatName>
+          <formatVersion></formatVersion>
+        </formatDesignation>
+        <formatRegistry>
+          <formatRegistryName>PRONOM</formatRegistryName>
+          <formatRegistryKey>x-fmt/18</formatRegistryKey>
+          <formatRegistryRole authority="http://id.loc.gov/vocabulary/preservation/formatRegistryRole" valueURI="http://id.loc.gov/vocabulary/preservation/formatRegistryRole/spe">specification</formatRegistryRole>
+        </formatRegistry>
+        <formatNote>siegfried</formatNote>
+        <formatNote>Basis: extension match csv</formatNote>
+      </format>
+    </objectCharacteristics>
+    <storage>
+      <contentLocation>
+        <contentLocationType>internal</contentLocationType>
+        <contentLocationValue>v1/content/data/=u007Eblä=u0020blubb=u005Bin=u005D/bangbang.csv</contentLocationValue>
+      </contentLocation>
+      <storageMedium>OCFL Object Root</storageMedium>
+    </storage>
+    <storage>
+      <contentLocation>
+        <contentLocationType>external</contentLocationType>
+        <contentLocationValue>data/~blä blubb[in]/bangbang.csv</contentLocationValue>
+      </contentLocation>
+      <storageMedium>extracted OCFL</storageMedium>
+    </storage>
+  </object>
+  <object xsi:type="premis:file" xmlID="uuid-1b6dcd7c-b61b-4104-b884-7bbdb7812258">
+    <objectIdentifier>
+      <objectIdentifierType>uuid</objectIdentifierType>
+      <objectIdentifierValue>uuid-1b6dcd7c-b61b-4104-b884-7bbdb7812258</objectIdentifierValue>
+    </objectIdentifier>
+    <significantProperties>
+      <significantPropertiesType>width</significantPropertiesType>
+      <significantPropertiesValue>8736</significantPropertiesValue>
+    </significantProperties>
+    <significantProperties>
+      <significantPropertiesType>height</significantPropertiesType>
+      <significantPropertiesValue>5856</significantPropertiesValue>
+    </significantProperties>
+    <objectCharacteristics>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha512">SHA-512</messageDigestAlgorithm>
+        <messageDigest>f2b2660694b24f17026721cc1fc9246277629666e68e54519630baee6c33bfe10be79ca88706a73e3d23584b37ecf6296894868e04f2f3a106d301def86734e4</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/md5">MD5</messageDigestAlgorithm>
+        <messageDigest>57f328cbe28482f76358a031f4d51c12</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha256">SHA-256</messageDigestAlgorithm>
+        <messageDigest>8d24674dc6845efd89fc0df8cc0f6a79a6fde891e26026dd52e35768ef6fa6b3</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha1">SHA-1</messageDigestAlgorithm>
+        <messageDigest>a707821dad1131d1b0055264d83f87add173a1b1</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <size>67127952</size>
+      <format>
+        <formatDesignation>
+          <formatName>image/x-canon-cr2</formatName>
+          <formatVersion></formatVersion>
+        </formatDesignation>
+        <formatNote>IANA MIME-type</formatNote>
+      </format>
+      <format>
+        <formatDesignation>
+          <formatName>Canon RAW</formatName>
+          <formatVersion></formatVersion>
+        </formatDesignation>
+        <formatRegistry>
+          <formatRegistryName>PRONOM</formatRegistryName>
+          <formatRegistryKey>fmt/592</formatRegistryKey>
+          <formatRegistryRole authority="http://id.loc.gov/vocabulary/preservation/formatRegistryRole" valueURI="http://id.loc.gov/vocabulary/preservation/formatRegistryRole/spe">specification</formatRegistryRole>
+        </formatRegistry>
+        <formatNote>siegfried</formatNote>
+        <formatNote>Basis: extension match cr2</formatNote>
+        <formatNote>Basis: byte match at 0, 12</formatNote>
+      </format>
+    </objectCharacteristics>
+    <storage>
+      <contentLocation>
+        <contentLocationType>internal</contentLocationType>
+        <contentLocationValue>v1/content/data/images/sample1.cr2</contentLocationValue>
+      </contentLocation>
+      <storageMedium>OCFL Object Root</storageMedium>
+    </storage>
+    <storage>
+      <contentLocation>
+        <contentLocationType>external</contentLocationType>
+        <contentLocationValue>data/images/sample1.cr2/sample1.cr2</contentLocationValue>
+      </contentLocation>
+      <storageMedium>extracted OCFL</storageMedium>
+    </storage>
+  </object>
+  <object xsi:type="premis:file" xmlID="uuid-bccf6030-1278-435b-b416-3cab951c78dd">
+    <objectIdentifier>
+      <objectIdentifierType>uuid</objectIdentifierType>
+      <objectIdentifierValue>uuid-bccf6030-1278-435b-b416-3cab951c78dd</objectIdentifierValue>
+    </objectIdentifier>
+    <significantProperties>
+      <significantPropertiesType>width</significantPropertiesType>
+      <significantPropertiesValue>640</significantPropertiesValue>
+    </significantProperties>
+    <significantProperties>
+      <significantPropertiesType>height</significantPropertiesType>
+      <significantPropertiesValue>426</significantPropertiesValue>
+    </significantProperties>
+    <objectCharacteristics>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha512">SHA-512</messageDigestAlgorithm>
+        <messageDigest>fea0d267559959200c56344a0ce9d51ea15d32f420c431f8ef5a243409a052554f0202f29d50da9034659956aa44f89287a75ded761567c0ad9c5f2ce6c460da</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha256">SHA-256</messageDigestAlgorithm>
+        <messageDigest>34a7d53b4077db9099a0a487e80314a3e25dc8a10f618df7ed2c360a3d74f3a6</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha1">SHA-1</messageDigestAlgorithm>
+        <messageDigest>c42c2309ade00a0228f3090ca028657b1ad37d9e</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/md5">MD5</messageDigestAlgorithm>
+        <messageDigest>8b113b2b4c8b1f6bca5a72701fb1318b</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <size>818058</size>
+      <format>
+        <formatDesignation>
+          <formatName>image/bmp</formatName>
+          <formatVersion></formatVersion>
+        </formatDesignation>
+        <formatNote>IANA MIME-type</formatNote>
+      </format>
+      <format>
+        <formatDesignation>
+          <formatName>Windows Bitmap</formatName>
+          <formatVersion></formatVersion>
+        </formatDesignation>
+        <formatRegistry>
+          <formatRegistryName>PRONOM</formatRegistryName>
+          <formatRegistryKey>fmt/119</formatRegistryKey>
+          <formatRegistryRole authority="http://id.loc.gov/vocabulary/preservation/formatRegistryRole" valueURI="http://id.loc.gov/vocabulary/preservation/formatRegistryRole/spe">specification</formatRegistryRole>
+        </formatRegistry>
+        <formatNote>siegfried</formatNote>
+        <formatNote>Basis: extension match bmp</formatNote>
+        <formatNote>Basis: byte match at 0, 34</formatNote>
+      </format>
+    </objectCharacteristics>
+    <storage>
+      <contentLocation>
+        <contentLocationType>internal</contentLocationType>
+        <contentLocationValue>v1/content/data/images/sample_640×426.bmp</contentLocationValue>
+      </contentLocation>
+      <storageMedium>OCFL Object Root</storageMedium>
+    </storage>
+    <storage>
+      <contentLocation>
+        <contentLocationType>external</contentLocationType>
+        <contentLocationValue>data/images/sample_640×426.bmp</contentLocationValue>
+      </contentLocation>
+      <storageMedium>extracted OCFL</storageMedium>
+    </storage>
+  </object>
+  <object xsi:type="premis:file" xmlID="uuid-0f8e8b0c-78af-4426-93b6-85bcdb816f1a">
+    <objectIdentifier>
+      <objectIdentifierType>uuid</objectIdentifierType>
+      <objectIdentifierValue>uuid-0f8e8b0c-78af-4426-93b6-85bcdb816f1a</objectIdentifierValue>
+    </objectIdentifier>
+    <storage>
+      <contentLocation>
+        <contentLocationType>internal</contentLocationType>
+        <contentLocationValue>v2/content/metadata/indexer_v2.jsonl.gz</contentLocationValue>
+      </contentLocation>
+      <storageMedium>OCFL Object Root</storageMedium>
+    </storage>
+    <storage>
+      <contentLocation>
+        <contentLocationType>external</contentLocationType>
+        <contentLocationValue>metadata/indexer_v2.jsonl.gz</contentLocationValue>
+      </contentLocation>
+      <storageMedium>extracted OCFL</storageMedium>
+    </storage>
+  </object>
+  <object xsi:type="premis:file" xmlID="uuid-bbfdc79d-f7d0-4a9a-b18f-d71d297b612c">
+    <objectIdentifier>
+      <objectIdentifierType>uuid</objectIdentifierType>
+      <objectIdentifierValue>uuid-bbfdc79d-f7d0-4a9a-b18f-d71d297b612c</objectIdentifierValue>
+    </objectIdentifier>
+    <significantProperties>
+      <significantPropertiesType>width</significantPropertiesType>
+      <significantPropertiesValue>595</significantPropertiesValue>
+    </significantProperties>
+    <significantProperties>
+      <significantPropertiesType>height</significantPropertiesType>
+      <significantPropertiesValue>842</significantPropertiesValue>
+    </significantProperties>
+    <objectCharacteristics>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha512">SHA-512</messageDigestAlgorithm>
+        <messageDigest>99625ab41d83a48fb8e8327a9116102f553bbe76f053b90aa2a08e1d8e146a1c3cff809ba7c1cde1e16eac15292dd0151ed0d0d91f58bf935cf9eb9b36c36b3c</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha256">SHA-256</messageDigestAlgorithm>
+        <messageDigest>15f4aef48a4cd8880d8360358c1e8d42b4b523e9f9f6f2e92b112e6eb8d66d7b</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha1">SHA-1</messageDigestAlgorithm>
+        <messageDigest>4b064ade98997b27f4911a49a5764eb3c45c2e5c</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/md5">MD5</messageDigestAlgorithm>
+        <messageDigest>be586daed25d363c7f6c2db752b0d39a</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <size>362900</size>
+      <format>
+        <formatDesignation>
+          <formatName>application/pdf</formatName>
+          <formatVersion></formatVersion>
+        </formatDesignation>
+        <formatNote>IANA MIME-type</formatNote>
+      </format>
+      <format>
+        <formatDesignation>
+          <formatName>Acrobat PDF/A - Portable Document Format</formatName>
+          <formatVersion></formatVersion>
+        </formatDesignation>
+        <formatRegistry>
+          <formatRegistryName>PRONOM</formatRegistryName>
+          <formatRegistryKey>fmt/477</formatRegistryKey>
+          <formatRegistryRole authority="http://id.loc.gov/vocabulary/preservation/formatRegistryRole" valueURI="http://id.loc.gov/vocabulary/preservation/formatRegistryRole/spe">specification</formatRegistryRole>
+        </formatRegistry>
+        <formatNote>siegfried</formatNote>
+        <formatNote>Basis: extension match pdf</formatNote>
+        <formatNote>Basis: byte match at [[0 8] [356851 44] [356898 38]] (signature 1/2)</formatNote>
+      </format>
+    </objectCharacteristics>
+    <storage>
+      <contentLocation>
+        <contentLocationType>internal</contentLocationType>
+        <contentLocationValue>v2/content/data/=u007Eblä=u0020blubb=u005Bin=u005D/Modulhandbuch_MA_Gestaltung.pdf/v2.Modulhandbuch_MA_Gestaltung.pdf</contentLocationValue>
+      </contentLocation>
+      <storageMedium>OCFL Object Root</storageMedium>
+    </storage>
+    <storage>
+      <contentLocation>
+        <contentLocationType>internal</contentLocationType>
+        <contentLocationValue>v2/content/data/=u007Eblä=u0020blubb=u005Bin=u005D/Modulhandbuch_MA_Gestaltung.pdf/v2.Modulhandbuch_MA_Gestaltung.pdf</contentLocationValue>
+      </contentLocation>
+      <storageMedium>OCFL Object Root</storageMedium>
+    </storage>
+    <storage>
+      <contentLocation>
+        <contentLocationType>external</contentLocationType>
+        <contentLocationValue>data/~blä blubb[in]/Modulhandbuch_MA_Gestaltung.pdf/v2.Modulhandbuch_MA_Gestaltung.pdf</contentLocationValue>
+      </contentLocation>
+      <storageMedium>extracted OCFL</storageMedium>
+    </storage>
+    <storage>
+      <contentLocation>
+        <contentLocationType>external</contentLocationType>
+        <contentLocationValue>data/~blä blubb[in]/second/Modulhandbuch_MA_Gestaltung.pdf/v2.Modulhandbuch_MA_Gestaltung.pdf</contentLocationValue>
+      </contentLocation>
+      <storageMedium>extracted OCFL</storageMedium>
+    </storage>
+  </object>
+  <object xsi:type="premis:file" xmlID="uuid-fb1f3c9d-04a9-45fb-a93f-e26548f4aee5">
+    <objectIdentifier>
+      <objectIdentifierType>uuid</objectIdentifierType>
+      <objectIdentifierValue>uuid-fb1f3c9d-04a9-45fb-a93f-e26548f4aee5</objectIdentifierValue>
+    </objectIdentifier>
+    <significantProperties>
+      <significantPropertiesType>width</significantPropertiesType>
+      <significantPropertiesValue>1920</significantPropertiesValue>
+    </significantProperties>
+    <significantProperties>
+      <significantPropertiesType>height</significantPropertiesType>
+      <significantPropertiesValue>1080</significantPropertiesValue>
+    </significantProperties>
+    <objectCharacteristics>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha512">SHA-512</messageDigestAlgorithm>
+        <messageDigest>0dc7a8414ffe8ff4c0189091207e839d337412545401959cd0aa640043112941af00b79bcfa6b98f2b5f0236862774b76644eb5e105483e3e1591e54382319ea</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha256">SHA-256</messageDigestAlgorithm>
+        <messageDigest>fcfee4deae4fd5f9d0a6469450a02bc2b943b2df458b8b54aae6a1b382b1feda</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha1">SHA-1</messageDigestAlgorithm>
+        <messageDigest>dfd169afd5bb074857c0b77b45e8f04b99426eaf</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/md5">MD5</messageDigestAlgorithm>
+        <messageDigest>b70affb13a953a4c0b3e7ec8fcfeac5f</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <size>645553</size>
+      <format>
+        <formatDesignation>
+          <formatName>image/png</formatName>
+          <formatVersion></formatVersion>
+        </formatDesignation>
+        <formatNote>IANA MIME-type</formatNote>
+      </format>
+      <format>
+        <formatDesignation>
+          <formatName>Portable Network Graphics</formatName>
+          <formatVersion></formatVersion>
+        </formatDesignation>
+        <formatRegistry>
+          <formatRegistryName>PRONOM</formatRegistryName>
+          <formatRegistryKey>fmt/12</formatRegistryKey>
+          <formatRegistryRole authority="http://id.loc.gov/vocabulary/preservation/formatRegistryRole" valueURI="http://id.loc.gov/vocabulary/preservation/formatRegistryRole/spe">specification</formatRegistryRole>
+        </formatRegistry>
+        <formatNote>siegfried</formatNote>
+        <formatNote>Basis: extension match png</formatNote>
+        <formatNote>Basis: byte match at [[0 16] [37 4] [645541 12]] (signature 3/3)</formatNote>
+      </format>
+    </objectCharacteristics>
+    <storage>
+      <contentLocation>
+        <contentLocationType>internal</contentLocationType>
+        <contentLocationValue>v1/content/data/together.png</contentLocationValue>
+      </contentLocation>
+      <storageMedium>OCFL Object Root</storageMedium>
+    </storage>
+    <storage>
+      <contentLocation>
+        <contentLocationType>external</contentLocationType>
+        <contentLocationValue>data/together.png</contentLocationValue>
+      </contentLocation>
+      <storageMedium>extracted OCFL</storageMedium>
+    </storage>
+  </object>
+  <object xsi:type="premis:file" xmlID="uuid-b5f41592-1824-409d-99ed-c6e0a4e7169f">
+    <objectIdentifier>
+      <objectIdentifierType>uuid</objectIdentifierType>
+      <objectIdentifierValue>uuid-b5f41592-1824-409d-99ed-c6e0a4e7169f</objectIdentifierValue>
+    </objectIdentifier>
+    <storage>
+      <contentLocation>
+        <contentLocationType>internal</contentLocationType>
+        <contentLocationValue>v2/content/metadata/migration_v2.jsonl.gz</contentLocationValue>
+      </contentLocation>
+      <storageMedium>OCFL Object Root</storageMedium>
+    </storage>
+    <storage>
+      <contentLocation>
+        <contentLocationType>external</contentLocationType>
+        <contentLocationValue>metadata/migration_v2.jsonl.gz</contentLocationValue>
+      </contentLocation>
+      <storageMedium>extracted OCFL</storageMedium>
+    </storage>
+  </object>
+  <object xsi:type="premis:file" xmlID="uuid-8b719b4b-2a30-4295-a6cb-214b421f7cb4">
+    <objectIdentifier>
+      <objectIdentifierType>uuid</objectIdentifierType>
+      <objectIdentifierValue>uuid-8b719b4b-2a30-4295-a6cb-214b421f7cb4</objectIdentifierValue>
+    </objectIdentifier>
+    <significantProperties>
+      <significantPropertiesType>width</significantPropertiesType>
+      <significantPropertiesValue>640</significantPropertiesValue>
+    </significantProperties>
+    <significantProperties>
+      <significantPropertiesType>height</significantPropertiesType>
+      <significantPropertiesValue>426</significantPropertiesValue>
+    </significantProperties>
+    <objectCharacteristics>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha512">SHA-512</messageDigestAlgorithm>
+        <messageDigest>9ae8b7c9653ff65819326f5c37e6c78c81ec463d45af298da834bc3a007564ba6ca70feb5d0e0ff9bc6d1bd3ecd1c481db182071f3489818b25a3e80e6bfacaa</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha256">SHA-256</messageDigestAlgorithm>
+        <messageDigest>26fd9b46b32ef8bdae60ee7017ac489f61f3b25b1bbfd04a670843c5df5b665a</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/sha1">SHA-1</messageDigestAlgorithm>
+        <messageDigest>48e10b538d2e2de16bb0f62d20f4aaee5c7b7722</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <fixity>
+        <messageDigestAlgorithm authority="cryptographicHashFunctions" authorityURI="http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions" valueURI="https://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/md5">MD5</messageDigestAlgorithm>
+        <messageDigest>37af0ea1f10ac0774134c736263f36fd</messageDigest>
+        <messageDigestOriginator>gocfl v2.0-beta.2</messageDigestOriginator>
+      </fixity>
+      <size>534319</size>
+      <format>
+        <formatDesignation>
+          <formatName>image/png</formatName>
+          <formatVersion></formatVersion>
+        </formatDesignation>
+        <formatNote>IANA MIME-type</formatNote>
+      </format>
+      <format>
+        <formatDesignation>
+          <formatName>Portable Network Graphics</formatName>
+          <formatVersion></formatVersion>
+        </formatDesignation>
+        <formatRegistry>
+          <formatRegistryName>PRONOM</formatRegistryName>
+          <formatRegistryKey>fmt/11</formatRegistryKey>
+          <formatRegistryRole authority="http://id.loc.gov/vocabulary/preservation/formatRegistryRole" valueURI="http://id.loc.gov/vocabulary/preservation/formatRegistryRole/spe">specification</formatRegistryRole>
+        </formatRegistry>
+        <formatNote>siegfried</formatNote>
+        <formatNote>Basis: extension match png</formatNote>
+        <formatNote>Basis: byte match at [[0 16] [534307 12]]</formatNote>
+      </format>
+    </objectCharacteristics>
+    <storage>
+      <contentLocation>
+        <contentLocationType>internal</contentLocationType>
+        <contentLocationValue>v2/content/data/images/sample_640×426.mng/v2.sample_640×426.mng.png</contentLocationValue>
+      </contentLocation>
+      <storageMedium>OCFL Object Root</storageMedium>
+    </storage>
+    <storage>
+      <contentLocation>
+        <contentLocationType>external</contentLocationType>
+        <contentLocationValue>data/images/sample_640×426.mng/v2.sample_640×426.mng.png</contentLocationValue>
+      </contentLocation>
+      <storageMedium>extracted OCFL</storageMedium>
+    </storage>
+  </object>
+  <event>
+    <eventIdentifier>
+      <eventIdentifierType>local</eventIdentifierType>
+      <eventIdentifierValue>Image#01</eventIdentifierValue>
+    </eventIdentifier>
+    <eventType>MIGRATION</eventType>
+    <eventDateTime>2023-10-18T10:50:03+02:00</eventDateTime>
+    <eventOutcomeInformation>
+      <eventOutcome>success</eventOutcome>
+    </eventOutcomeInformation>
+    <linkingObjectIdentifier>
+      <linkingObjectIdentifierType>uuid</linkingObjectIdentifierType>
+      <linkingObjectIdentifierValue>uuid-a3831d29-c60d-4a7d-af70-168489255b7b</linkingObjectIdentifierValue>
+      <linkingObjectRole>TARGET</linkingObjectRole>
+    </linkingObjectIdentifier>
+    <linkingObjectIdentifier>
+      <linkingObjectIdentifierType>uuid</linkingObjectIdentifierType>
+      <linkingObjectIdentifierValue>uuid-ca403ce6-c8e5-49b6-90d2-575c75699893</linkingObjectIdentifierValue>
+      <linkingObjectRole>SOURCE</linkingObjectRole>
+    </linkingObjectIdentifier>
+  </event>
+  <event>
+    <eventIdentifier>
+      <eventIdentifierType>local</eventIdentifierType>
+      <eventIdentifierValue>Image#01</eventIdentifierValue>
+    </eventIdentifier>
+    <eventType>MIGRATION</eventType>
+    <eventDateTime>2023-10-18T10:50:03+02:00</eventDateTime>
+    <eventOutcomeInformation>
+      <eventOutcome>success</eventOutcome>
+    </eventOutcomeInformation>
+    <linkingObjectIdentifier>
+      <linkingObjectIdentifierType>uuid</linkingObjectIdentifierType>
+      <linkingObjectIdentifierValue>uuid-1613cc85-fd4b-40f9-9288-95c9fde543d4</linkingObjectIdentifierValue>
+      <linkingObjectRole>TARGET</linkingObjectRole>
+    </linkingObjectIdentifier>
+    <linkingObjectIdentifier>
+      <linkingObjectIdentifierType>uuid</linkingObjectIdentifierType>
+      <linkingObjectIdentifierValue>uuid-48ca27cb-a147-4e74-b038-c2f0ed2fc953</linkingObjectIdentifierValue>
+      <linkingObjectRole>SOURCE</linkingObjectRole>
+    </linkingObjectIdentifier>
+  </event>
+  <event>
+    <eventIdentifier>
+      <eventIdentifierType>local</eventIdentifierType>
+      <eventIdentifierValue>CR2#01</eventIdentifierValue>
+    </eventIdentifier>
+    <eventType>MIGRATION</eventType>
+    <eventDateTime>2023-10-18T10:50:03+02:00</eventDateTime>
+    <eventOutcomeInformation>
+      <eventOutcome>success</eventOutcome>
+    </eventOutcomeInformation>
+    <linkingObjectIdentifier>
+      <linkingObjectIdentifierType>uuid</linkingObjectIdentifierType>
+      <linkingObjectIdentifierValue>uuid-6e208638-1181-49f9-bd49-7a0f778185dc</linkingObjectIdentifierValue>
+      <linkingObjectRole>TARGET</linkingObjectRole>
+    </linkingObjectIdentifier>
+    <linkingObjectIdentifier>
+      <linkingObjectIdentifierType>uuid</linkingObjectIdentifierType>
+      <linkingObjectIdentifierValue>uuid-1b6dcd7c-b61b-4104-b884-7bbdb7812258</linkingObjectIdentifierValue>
+      <linkingObjectRole>SOURCE</linkingObjectRole>
+    </linkingObjectIdentifier>
+  </event>
+  <event>
+    <eventIdentifier>
+      <eventIdentifierType>local</eventIdentifierType>
+      <eventIdentifierValue>Image#01</eventIdentifierValue>
+    </eventIdentifier>
+    <eventType>MIGRATION</eventType>
+    <eventDateTime>2023-10-18T10:50:03+02:00</eventDateTime>
+    <eventOutcomeInformation>
+      <eventOutcome>success</eventOutcome>
+    </eventOutcomeInformation>
+    <linkingObjectIdentifier>
+      <linkingObjectIdentifierType>uuid</linkingObjectIdentifierType>
+      <linkingObjectIdentifierValue>uuid-2e741be2-91cb-45d1-9bc3-4cf99a8ebdbb</linkingObjectIdentifierValue>
+      <linkingObjectRole>TARGET</linkingObjectRole>
+    </linkingObjectIdentifier>
+    <linkingObjectIdentifier>
+      <linkingObjectIdentifierType>uuid</linkingObjectIdentifierType>
+      <linkingObjectIdentifierValue>uuid-52566dd8-7f26-46aa-81f4-1898bedc825d</linkingObjectIdentifierValue>
+      <linkingObjectRole>SOURCE</linkingObjectRole>
+    </linkingObjectIdentifier>
+  </event>
+  <event>
+    <eventIdentifier>
+      <eventIdentifierType>local</eventIdentifierType>
+      <eventIdentifierValue>Image#01</eventIdentifierValue>
+    </eventIdentifier>
+    <eventType>MIGRATION</eventType>
+    <eventDateTime>2023-10-18T10:50:03+02:00</eventDateTime>
+    <eventOutcomeInformation>
+      <eventOutcome>success</eventOutcome>
+    </eventOutcomeInformation>
+    <linkingObjectIdentifier>
+      <linkingObjectIdentifierType>uuid</linkingObjectIdentifierType>
+      <linkingObjectIdentifierValue>uuid-53edadeb-8f50-4808-be8f-2e1b5dc16ce0</linkingObjectIdentifierValue>
+      <linkingObjectRole>TARGET</linkingObjectRole>
+    </linkingObjectIdentifier>
+    <linkingObjectIdentifier>
+      <linkingObjectIdentifierType>uuid</linkingObjectIdentifierType>
+      <linkingObjectIdentifierValue>uuid-1f3bc8dd-70f6-4ce9-88ba-5ecb0e6b91cf</linkingObjectIdentifierValue>
+      <linkingObjectRole>SOURCE</linkingObjectRole>
+    </linkingObjectIdentifier>
+  </event>
+  <event>
+    <eventIdentifier>
+      <eventIdentifierType>local</eventIdentifierType>
+      <eventIdentifierValue>PDFA#01</eventIdentifierValue>
+    </eventIdentifier>
+    <eventType>MIGRATION</eventType>
+    <eventDateTime>2023-10-18T10:50:03+02:00</eventDateTime>
+    <eventOutcomeInformation>
+      <eventOutcome>success</eventOutcome>
+    </eventOutcomeInformation>
+    <linkingObjectIdentifier>
+      <linkingObjectIdentifierType>uuid</linkingObjectIdentifierType>
+      <linkingObjectIdentifierValue>uuid-bbfdc79d-f7d0-4a9a-b18f-d71d297b612c</linkingObjectIdentifierValue>
+      <linkingObjectRole>TARGET</linkingObjectRole>
+    </linkingObjectIdentifier>
+    <linkingObjectIdentifier>
+      <linkingObjectIdentifierType>uuid</linkingObjectIdentifierType>
+      <linkingObjectIdentifierValue>uuid-e432a581-9dd2-4460-9916-8d49727b4e77</linkingObjectIdentifierValue>
+      <linkingObjectRole>SOURCE</linkingObjectRole>
+    </linkingObjectIdentifier>
+  </event>
+  <event>
+    <eventIdentifier>
+      <eventIdentifierType>local</eventIdentifierType>
+      <eventIdentifierValue>Image#01</eventIdentifierValue>
+    </eventIdentifier>
+    <eventType>MIGRATION</eventType>
+    <eventDateTime>2023-10-18T10:50:03+02:00</eventDateTime>
+    <eventOutcomeInformation>
+      <eventOutcome>success</eventOutcome>
+    </eventOutcomeInformation>
+    <linkingObjectIdentifier>
+      <linkingObjectIdentifierType>uuid</linkingObjectIdentifierType>
+      <linkingObjectIdentifierValue>uuid-8b719b4b-2a30-4295-a6cb-214b421f7cb4</linkingObjectIdentifierValue>
+      <linkingObjectRole>TARGET</linkingObjectRole>
+    </linkingObjectIdentifier>
+    <linkingObjectIdentifier>
+      <linkingObjectIdentifierType>uuid</linkingObjectIdentifierType>
+      <linkingObjectIdentifierValue>uuid-ed134779-c36e-4d26-a26e-4b6f9ae66afd</linkingObjectIdentifierValue>
+      <linkingObjectRole>SOURCE</linkingObjectRole>
+    </linkingObjectIdentifier>
+  </event>
+</premis>

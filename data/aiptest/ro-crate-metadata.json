@@ -1,0 +1,144 @@
+{
+  "@context": [
+    "https://w3id.org/ro/crate/1.1/context",
+    {
+      "@vocab": "http://schema.org/"
+    },
+    {
+      "memberOf": "http://pcdm.org/models#memberOf"
+    }
+  ],
+  "@graph": [
+    {
+      "@id": "./",
+      "@type": [
+        "Dataset"
+      ],
+      "description": "Lorem ipsum dolor sit amet",
+      "hasPart": [
+        {
+          "@id": "meta/"
+        },
+        {
+          "@id": "meta/schemas/"
+        },
+        {
+          "@id": "payload/#1    audio/"
+        },
+        {
+          "@id": "payload/Bilder einer Ausstellung/"
+        },
+        {
+          "@id": "payload/test[0]/"
+        },
+        {
+          "@id": "payload/test[0]/folders/"
+        },
+        {
+          "@id": "payload/text/"
+        },
+        {
+          "@id": "payload/vector/"
+        },
+        {
+          "@id": "payload/video/"
+        }
+      ],
+      "license": {
+        "@id": "#CC_BY_SA-1"
+      },
+      "name": "AIP Test"
+    },
+    {
+      "@id": "meta/",
+      "@type": [
+        "Dataset"
+      ],
+      "description": "Lorem ipsum dolor sit amet",
+      "name": "Metadata"
+    },
+    {
+      "@id": "meta/schemas/",
+      "@type": [
+        "Dataset"
+      ],
+      "description": "Contains the MARC21slim.xsd file, a schema used for bibliographic and archival exchange standards, thereby supporting formal metadata specifications.",
+      "name": "Metadata Schemas"
+    },
+    {
+      "@id": "payload/#1    audio/",
+      "@type": [
+        "Dataset"
+      ],
+      "description": "This folder includes multiple audio tracks by Dragan Espenschied in MP3 and OGG formats, alongside text documents labeled 'Education of the Noobz.' It illustrates mixed media (audio and document) resources centered around musical and educational materials.",
+      "name": "Audio Payload #1"
+    },
+    {
+      "@id": "payload/Bilder einer Ausstellung/",
+      "@type": [
+        "Dataset"
+      ],
+      "description": "Comprises various image formats such as BMP, HEIC, PNG, TGA, TIFF, and WebP, along with a vector graphic (SVG). The German title suggests this folder may reference a curated or thematic visual presentation.",
+      "name": "Pictures of an Exhibition"
+    },
+    {
+      "@id": "payload/test[0]/",
+      "@type": [
+        "Dataset"
+      ],
+      "description": "Contains test files with unconventional naming patterns (.test{3}.txt, ~test.“new”.txt, and ~~test.txt), presumably intended for investigating filename handling and edge-case behaviors.",
+      "name": "Test Folder [0]"
+    },
+    {
+      "@id": "payload/test[0]/folders/",
+      "@type": [
+        "Dataset"
+      ],
+      "description": "Holds a single empty file named 'leer,' indicating an illustrative example of minimal content for testing purposes.",
+      "name": "Subfolder 'folders' in Test [0]"
+    },
+    {
+      "@id": "payload/text/",
+      "@type": [
+        "Dataset"
+      ],
+      "description": "Includes a PDF file (1-s2.0-S2468227623004404-main.pdf), which appears to represent a scholarly or technical publication within the dataset.",
+      "name": "Textual Documents"
+    },
+    {
+      "@id": "payload/vector/",
+      "@type": [
+        "Dataset"
+      ],
+      "description": "Hosts a variety of vector-focused resources (ki.ai, ki.eps, ki.pdf, ki.svg, ki.svgz), illustrating multiple formats for scalable digital graphics or design artifacts.",
+      "name": "Vector Graphics and Files"
+    },
+    {
+      "@id": "payload/video/",
+      "@type": [
+        "Dataset"
+      ],
+      "description": "Contains excerpts of 'Together Elsewhere' in several video formats (AVI, MKV, MOV, MP4), alongside related textual documentation (DOCX, PDF). This folder highlights multimedia interplay between written content and moving images.",
+      "name": "Video Payload"
+    },
+    {
+      "@id": "#CC_BY_SA-1",
+      "@type": [
+        "CreativeWork"
+      ],
+      "name": "CC_BY_SA-1"
+    },
+    {
+      "@id": "ro-crate-metadata.json",
+      "@type": [
+        "CreativeWork"
+      ],
+      "about": [
+        {
+          "@id": "./"
+        }
+      ],
+      "identifier": "ro-crate-metadata.json"
+    }
+  ]
+}

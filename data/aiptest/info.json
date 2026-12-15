@@ -1,0 +1,27 @@
+{
+  "address": "mailto:juergen.enge@unibas.ch",
+  "alternative_titles": [],
+  "collection": "OCFL Demo",
+  "collection_id": "OCFL_DEMO",
+  "created": "2023-10-31",
+  "deprecates": "",
+  "description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Quisque convallis maximus scelerisque. Nulla lectus tortor, aliquet eget tortor at, auctor sagittis massa. Pellentesque iaculis erat elit, et aliquam turpis pretium ac. Curabitur ultricies porttitor arcu sodales posuere. Donec ultrices diam consequat nulla venenatis, sed maximus mi volutpat. Pellentesque habitant morbi tristique senectus et netus et malesuada fames ac turpis egestas. Donec tellus ipsum, fringilla sit amet auctor non, ullamcorper et elit. Aenean fermentum convallis risus, in vestibulum arcu pharetra at.",
+  "identifiers": [
+  ],
+  "ingest_workflow": "TEST01",
+  "keywords": [
+    "Arts"
+  ],
+  "last_changed": "2023-10-31",
+  "organisation": "University Library Basel",
+  "organisation_id": "UBBasel",
+  "organisation_address": "mailto:info-ub@unibas.ch",
+  "references": [],
+  "sets": [
+    "own",
+    "netart"
+  ],
+  "signature": "ub:test01",
+  "title": "Some OCFL Testfiles",
+  "user": "Jürgen Enge"
+}

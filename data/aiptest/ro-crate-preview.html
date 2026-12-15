@@ -1,0 +1,520 @@
+
+
+<html>
+<head>
+
+
+<script type="application/ld+json"> 
+  {
+  "@context": [
+    "https://w3id.org/ro/crate/1.1/context",
+    {
+      "@vocab": "http://schema.org/"
+    },
+    {
+      "memberOf": "http://pcdm.org/models#memberOf"
+    }
+  ],
+  "@graph": [
+    {
+      "@id": "./",
+      "@type": "Dataset",
+      "description": "Lorem ipsum dolor sit amet",
+      "hasPart": [
+        {
+          "@id": "meta/"
+        },
+        {
+          "@id": "meta/schemas/"
+        },
+        {
+          "@id": "payload/#1    audio/"
+        },
+        {
+          "@id": "payload/Bilder einer Ausstellung/"
+        },
+        {
+          "@id": "payload/test[0]/"
+        },
+        {
+          "@id": "payload/test[0]/folders/"
+        },
+        {
+          "@id": "payload/text/"
+        },
+        {
+          "@id": "payload/vector/"
+        },
+        {
+          "@id": "payload/video/"
+        }
+      ],
+      "license": {
+        "@id": "#CC_BY_SA-1"
+      },
+      "name": "AIP Test"
+    },
+    {
+      "@id": "meta/",
+      "@type": "Dataset",
+      "description": "Lorem ipsum dolor sit amet",
+      "name": "Metadata"
+    },
+    {
+      "@id": "meta/schemas/",
+      "@type": "Dataset",
+      "description": "Contains the MARC21slim.xsd file, a schema used for bibliographic and archival exchange standards, thereby supporting formal metadata specifications.",
+      "name": "Metadata Schemas"
+    },
+    {
+      "@id": "payload/#1    audio/",
+      "@type": "Dataset",
+      "description": "This folder includes multiple audio tracks by Dragan Espenschied in MP3 and OGG formats, alongside text documents labeled 'Education of the Noobz.' It illustrates mixed media (audio and document) resources centered around musical and educational materials.",
+      "name": "Audio Payload #1"
+    },
+    {
+      "@id": "payload/Bilder einer Ausstellung/",
+      "@type": "Dataset",
+      "description": "Comprises various image formats such as BMP, HEIC, PNG, TGA, TIFF, and WebP, along with a vector graphic (SVG). The German title suggests this folder may reference a curated or thematic visual presentation.",
+      "name": "Pictures of an Exhibition"
+    },
+    {
+      "@id": "payload/test[0]/",
+      "@type": "Dataset",
+      "description": "Contains test files with unconventional naming patterns (.test{3}.txt, ~test.“new”.txt, and ~~test.txt), presumably intended for investigating filename handling and edge-case behaviors.",
+      "name": "Test Folder [0]"
+    },
+    {
+      "@id": "payload/test[0]/folders/",
+      "@type": "Dataset",
+      "description": "Holds a single empty file named 'leer,' indicating an illustrative example of minimal content for testing purposes.",
+      "name": "Subfolder 'folders' in Test [0]"
+    },
+    {
+      "@id": "payload/text/",
+      "@type": "Dataset",
+      "description": "Includes a PDF file (1-s2.0-S2468227623004404-main.pdf), which appears to represent a scholarly or technical publication within the dataset.",
+      "name": "Textual Documents"
+    },
+    {
+      "@id": "payload/vector/",
+      "@type": "Dataset",
+      "description": "Hosts a variety of vector-focused resources (ki.ai, ki.eps, ki.pdf, ki.svg, ki.svgz), illustrating multiple formats for scalable digital graphics or design artifacts.",
+      "name": "Vector Graphics and Files"
+    },
+    {
+      "@id": "payload/video/",
+      "@type": "Dataset",
+      "description": "Contains excerpts of 'Together Elsewhere' in several video formats (AVI, MKV, MOV, MP4), alongside related textual documentation (DOCX, PDF). This folder highlights multimedia interplay between written content and moving images.",
+      "name": "Video Payload"
+    },
+    {
+      "@id": "#CC_BY_SA-1",
+      "@type": "CreativeWork",
+      "name": "CC_BY_SA-1"
+    },
+    {
+      "@id": "ro-crate-metadata.json",
+      "@type": "CreativeWork",
+      "about": {
+        "@id": "./"
+      },
+      "identifier": "ro-crate-metadata.json"
+    }
+  ]
+}
+</script>
+
+    
+<!-- script src="https://ajax.googleapis.com/ajax/libs/jquery/3.4.1/jquery.min.js"></script -->
+<script src="https://unpkg.com/ro-crate-html@0.1/dist/ro-crate-dynamic.min.js"></script>
+
+<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.2.1/css/bootstrap.min.css" integrity="sha384-GJzZqFGwb1QTTN6wy59ffF1BuGJpLSa9DkKMp0DgiMDm4iYMj70gZWKYbI706tWS" crossorigin="anonymous">
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+
+<meta charset='utf-8'/>
+<style>
+
+table.table {
+  padding-bottom: 300px;
+}
+</style>
+</head>
+
+
+<body>
+
+  <nav class="navbar">
+
+    <ul class="nav navbar-nav" >
+        <li ><a href="#"><span class="glyphicon glyphicon-home dataset_name">&nbsp;AIP Test</span></a></li>
+    </ul>
+
+  </nav>
+<div class="container">
+<div class="jumbotron">
+<h4 class="citation"></h4>
+<h3 class="item_name">AIP Test</h3>
+
+
+<a href="./ro-crate-metadata.json">⬇️🏷️ Download all the metadata for <span class='name'>AIP Test</span> in JSON-LD format</a>
+
+
+<div id="check"></div>
+
+
+</div>
+
+
+
+<div id="summary">
+<div class='all-meta'>
+            <div>
+                <h3> AIP Test</h3>
+                
+                
+                
+                
+        <div id="./">
+            
+            <table class="table metadata table-striped" >
+                <tbody><tr>
+            <th style="text-align:left;" class="prop">@id</th>
+            <td style='text-align:left'><span>./</span></td>
+            </tr><tr>
+            <th style="text-align:left;" class="prop">name<span>&nbsp;</span><a href="http://schema.org/name">[?]</a></th>
+            <td style='text-align:left'><span>AIP Test</span></td>
+            </tr><tr>
+            <th style="text-align:left;" class="prop">@type</th>
+            <td style='text-align:left'><span>Dataset</span></td>
+            </tr><tr>
+            <th style="text-align:left;" class="prop">description<span>&nbsp;</span><a href="http://schema.org/description">[?]</a></th>
+            <td style='text-align:left'><span>Lorem ipsum dolor sit amet</span></td>
+            </tr><tr>
+            <th style="text-align:left;" class="prop">hasPart<span>&nbsp;</span><a href="http://schema.org/hasPart">[?]</a></th>
+            <td style='text-align:left'><ul>
+                        <li><a href="#meta/">Metadata</a></li>
+                        
+                        <li><a href="#meta/schemas/">Metadata Schemas</a></li>
+                        
+                        <li><a href="#payload/%231%20%20%20%20audio/">Audio Payload #1</a></li>
+                        
+                        <li><a href="#payload/Bilder%20einer%20Ausstellung/">Pictures of an Exhibition</a></li>
+                        
+                        <li><a href="#payload/test%5B0%5D/">Test Folder [0]</a></li>
+                        
+                        <li><a href="#payload/test%5B0%5D/folders/">Subfolder 'folders' in Test [0]</a></li>
+                        
+                        <li><a href="#payload/text/">Textual Documents</a></li>
+                        
+                        <li><a href="#payload/vector/">Vector Graphics and Files</a></li>
+                        
+                        <li><a href="#payload/video/">Video Payload</a></li>
+                        </ul></td>
+            </tr><tr>
+            <th style="text-align:left;" class="prop">license<span>&nbsp;</span><a href="http://schema.org/license">[?]</a></th>
+            <td style='text-align:left'><a href="#%23CC_BY_SA-1">CC_BY_SA-1</a></td>
+            </tr><tr><th colspan="2" style="text-align:center">Items that reference this one</th><tr><tr>
+            <th style="text-align:left;" class="prop">about<span>&nbsp;</span><a href="http://schema.org/about">[?]</a></th>
+            <td style='text-align:left'><a href="#ro-crate-metadata.json">ro-crate-metadata.json</a></td>
+            </tr></tbody>
+            </table>
+        </div>
+            </div>
+        <hr/><br/><br/>
+            <div>
+                <h3> Metadata</h3>
+                
+                
+                
+                
+        <div id="meta/">
+            
+            <table class="table metadata table-striped" >
+                <tbody><tr>
+            <th style="text-align:left;" class="prop">@id</th>
+            <td style='text-align:left'><span>meta/</span></td>
+            </tr><tr>
+            <th style="text-align:left;" class="prop">name<span>&nbsp;</span><a href="http://schema.org/name">[?]</a></th>
+            <td style='text-align:left'><span>Metadata</span></td>
+            </tr><tr>
+            <th style="text-align:left;" class="prop">@type</th>
+            <td style='text-align:left'><span>Dataset</span></td>
+            </tr><tr>
+            <th style="text-align:left;" class="prop">description<span>&nbsp;</span><a href="http://schema.org/description">[?]</a></th>
+            <td style='text-align:left'><span>Lorem ipsum dolor sit amet</span></td>
+            </tr><tr><th colspan="2" style="text-align:center">Items that reference this one</th><tr><tr>
+            <th style="text-align:left;" class="prop">hasPart<span>&nbsp;</span><a href="http://schema.org/hasPart">[?]</a></th>
+            <td style='text-align:left'><a href="#./">AIP Test</a></td>
+            </tr></tbody>
+            </table>
+        </div>
+            </div>
+        <hr/><br/><br/>
+            <div>
+                <h3> Metadata Schemas</h3>
+                
+                
+                
+                
+        <div id="meta/schemas/">
+            
+            <table class="table metadata table-striped" >
+                <tbody><tr>
+            <th style="text-align:left;" class="prop">@id</th>
+            <td style='text-align:left'><span>meta/schemas/</span></td>
+            </tr><tr>
+            <th style="text-align:left;" class="prop">name<span>&nbsp;</span><a href="http://schema.org/name">[?]</a></th>
+            <td style='text-align:left'><span>Metadata Schemas</span></td>
+            </tr><tr>
+            <th style="text-align:left;" class="prop">@type</th>
+            <td style='text-align:left'><span>Dataset</span></td>
+            </tr><tr>
+            <th style="text-align:left;" class="prop">description<span>&nbsp;</span><a href="http://schema.org/description">[?]</a></th>
+            <td style='text-align:left'><span>Contains the MARC21slim.xsd file, a schema used for bibliographic and archival exchange standards, thereby supporting formal metadata specifications.</span></td>
+            </tr><tr><th colspan="2" style="text-align:center">Items that reference this one</th><tr><tr>
+            <th style="text-align:left;" class="prop">hasPart<span>&nbsp;</span><a href="http://schema.org/hasPart">[?]</a></th>
+            <td style='text-align:left'><a href="#./">AIP Test</a></td>
+            </tr></tbody>
+            </table>
+        </div>
+            </div>
+        <hr/><br/><br/>
+            <div>
+                <h3> Audio Payload #1</h3>
+                
+                
+                
+                
+        <div id="payload/#1    audio/">
+            
+            <table class="table metadata table-striped" >
+                <tbody><tr>
+            <th style="text-align:left;" class="prop">@id</th>
+            <td style='text-align:left'><span>payload/#1    audio/</span></td>
+            </tr><tr>
+            <th style="text-align:left;" class="prop">name<span>&nbsp;</span><a href="http://schema.org/name">[?]</a></th>
+            <td style='text-align:left'><span>Audio Payload #1</span></td>
+            </tr><tr>
+            <th style="text-align:left;" class="prop">@type</th>
+            <td style='text-align:left'><span>Dataset</span></td>
+            </tr><tr>
+            <th style="text-align:left;" class="prop">description<span>&nbsp;</span><a href="http://schema.org/description">[?]</a></th>
+            <td style='text-align:left'><span>This folder includes multiple audio tracks by Dragan Espenschied in MP3 and OGG formats, alongside text documents labeled 'Education of the Noobz.' It illustrates mixed media (audio and document) resources centered around musical and educational materials.</span></td>
+            </tr><tr><th colspan="2" style="text-align:center">Items that reference this one</th><tr><tr>
+            <th style="text-align:left;" class="prop">hasPart<span>&nbsp;</span><a href="http://schema.org/hasPart">[?]</a></th>
+            <td style='text-align:left'><a href="#./">AIP Test</a></td>
+            </tr></tbody>
+            </table>
+        </div>
+            </div>
+        <hr/><br/><br/>
+            <div>
+                <h3> Pictures of an Exhibition</h3>
+                
+                
+                
+                
+        <div id="payload/Bilder einer Ausstellung/">
+            
+            <table class="table metadata table-striped" >
+                <tbody><tr>
+            <th style="text-align:left;" class="prop">@id</th>
+            <td style='text-align:left'><span>payload/Bilder einer Ausstellung/</span></td>
+            </tr><tr>
+            <th style="text-align:left;" class="prop">name<span>&nbsp;</span><a href="http://schema.org/name">[?]</a></th>
+            <td style='text-align:left'><span>Pictures of an Exhibition</span></td>
+            </tr><tr>
+            <th style="text-align:left;" class="prop">@type</th>
+            <td style='text-align:left'><span>Dataset</span></td>
+            </tr><tr>
+            <th style="text-align:left;" class="prop">description<span>&nbsp;</span><a href="http://schema.org/description">[?]</a></th>
+            <td style='text-align:left'><span>Comprises various image formats such as BMP, HEIC, PNG, TGA, TIFF, and WebP, along with a vector graphic (SVG). The German title suggests this folder may reference a curated or thematic visual presentation.</span></td>
+            </tr><tr><th colspan="2" style="text-align:center">Items that reference this one</th><tr><tr>
+            <th style="text-align:left;" class="prop">hasPart<span>&nbsp;</span><a href="http://schema.org/hasPart">[?]</a></th>
+            <td style='text-align:left'><a href="#./">AIP Test</a></td>
+            </tr></tbody>
+            </table>
+        </div>
+            </div>
+        <hr/><br/><br/>
+            <div>
+                <h3> Test Folder [0]</h3>
+                
+                
+                
+                
+        <div id="payload/test[0]/">
+            
+            <table class="table metadata table-striped" >
+                <tbody><tr>
+            <th style="text-align:left;" class="prop">@id</th>
+            <td style='text-align:left'><span>payload/test[0]/</span></td>
+            </tr><tr>
+            <th style="text-align:left;" class="prop">name<span>&nbsp;</span><a href="http://schema.org/name">[?]</a></th>
+            <td style='text-align:left'><span>Test Folder [0]</span></td>
+            </tr><tr>
+            <th style="text-align:left;" class="prop">@type</th>
+            <td style='text-align:left'><span>Dataset</span></td>
+            </tr><tr>
+            <th style="text-align:left;" class="prop">description<span>&nbsp;</span><a href="http://schema.org/description">[?]</a></th>
+            <td style='text-align:left'><span>Contains test files with unconventional naming patterns (.test{3}.txt, ~test.“new”.txt, and ~~test.txt), presumably intended for investigating filename handling and edge-case behaviors.</span></td>
+            </tr><tr><th colspan="2" style="text-align:center">Items that reference this one</th><tr><tr>
+            <th style="text-align:left;" class="prop">hasPart<span>&nbsp;</span><a href="http://schema.org/hasPart">[?]</a></th>
+            <td style='text-align:left'><a href="#./">AIP Test</a></td>
+            </tr></tbody>
+            </table>
+        </div>
+            </div>
+        <hr/><br/><br/>
+            <div>
+                <h3> Subfolder 'folders' in Test [0]</h3>
+                
+                
+                
+                
+        <div id="payload/test[0]/folders/">
+            
+            <table class="table metadata table-striped" >
+                <tbody><tr>
+            <th style="text-align:left;" class="prop">@id</th>
+            <td style='text-align:left'><span>payload/test[0]/folders/</span></td>
+            </tr><tr>
+            <th style="text-align:left;" class="prop">name<span>&nbsp;</span><a href="http://schema.org/name">[?]</a></th>
+            <td style='text-align:left'><span>Subfolder 'folders' in Test [0]</span></td>
+            </tr><tr>
+            <th style="text-align:left;" class="prop">@type</th>
+            <td style='text-align:left'><span>Dataset</span></td>
+            </tr><tr>
+            <th style="text-align:left;" class="prop">description<span>&nbsp;</span><a href="http://schema.org/description">[?]</a></th>
+            <td style='text-align:left'><span>Holds a single empty file named 'leer,' indicating an illustrative example of minimal content for testing purposes.</span></td>
+            </tr><tr><th colspan="2" style="text-align:center">Items that reference this one</th><tr><tr>
+            <th style="text-align:left;" class="prop">hasPart<span>&nbsp;</span><a href="http://schema.org/hasPart">[?]</a></th>
+            <td style='text-align:left'><a href="#./">AIP Test</a></td>
+            </tr></tbody>
+            </table>
+        </div>
+            </div>
+        <hr/><br/><br/>
+            <div>
+                <h3> Textual Documents</h3>
+                
+                
+                
+                
+        <div id="payload/text/">
+            
+            <table class="table metadata table-striped" >
+                <tbody><tr>
+            <th style="text-align:left;" class="prop">@id</th>
+            <td style='text-align:left'><span>payload/text/</span></td>
+            </tr><tr>
+            <th style="text-align:left;" class="prop">name<span>&nbsp;</span><a href="http://schema.org/name">[?]</a></th>
+            <td style='text-align:left'><span>Textual Documents</span></td>
+            </tr><tr>
+            <th style="text-align:left;" class="prop">@type</th>
+            <td style='text-align:left'><span>Dataset</span></td>
+            </tr><tr>
+            <th style="text-align:left;" class="prop">description<span>&nbsp;</span><a href="http://schema.org/description">[?]</a></th>
+            <td style='text-align:left'><span>Includes a PDF file (1-s2.0-S2468227623004404-main.pdf), which appears to represent a scholarly or technical publication within the dataset.</span></td>
+            </tr><tr><th colspan="2" style="text-align:center">Items that reference this one</th><tr><tr>
+            <th style="text-align:left;" class="prop">hasPart<span>&nbsp;</span><a href="http://schema.org/hasPart">[?]</a></th>
+            <td style='text-align:left'><a href="#./">AIP Test</a></td>
+            </tr></tbody>
+            </table>
+        </div>
+            </div>
+        <hr/><br/><br/>
+            <div>
+                <h3> Vector Graphics and Files</h3>
+                
+                
+                
+                
+        <div id="payload/vector/">
+            
+            <table class="table metadata table-striped" >
+                <tbody><tr>
+            <th style="text-align:left;" class="prop">@id</th>
+            <td style='text-align:left'><span>payload/vector/</span></td>
+            </tr><tr>
+            <th style="text-align:left;" class="prop">name<span>&nbsp;</span><a href="http://schema.org/name">[?]</a></th>
+            <td style='text-align:left'><span>Vector Graphics and Files</span></td>
+            </tr><tr>
+            <th style="text-align:left;" class="prop">@type</th>
+            <td style='text-align:left'><span>Dataset</span></td>
+            </tr><tr>
+            <th style="text-align:left;" class="prop">description<span>&nbsp;</span><a href="http://schema.org/description">[?]</a></th>
+            <td style='text-align:left'><span>Hosts a variety of vector-focused resources (ki.ai, ki.eps, ki.pdf, ki.svg, ki.svgz), illustrating multiple formats for scalable digital graphics or design artifacts.</span></td>
+            </tr><tr><th colspan="2" style="text-align:center">Items that reference this one</th><tr><tr>
+            <th style="text-align:left;" class="prop">hasPart<span>&nbsp;</span><a href="http://schema.org/hasPart">[?]</a></th>
+            <td style='text-align:left'><a href="#./">AIP Test</a></td>
+            </tr></tbody>
+            </table>
+        </div>
+            </div>
+        <hr/><br/><br/>
+            <div>
+                <h3> Video Payload</h3>
+                
+                
+                
+                
+        <div id="payload/video/">
+            
+            <table class="table metadata table-striped" >
+                <tbody><tr>
+            <th style="text-align:left;" class="prop">@id</th>
+            <td style='text-align:left'><span>payload/video/</span></td>
+            </tr><tr>
+            <th style="text-align:left;" class="prop">name<span>&nbsp;</span><a href="http://schema.org/name">[?]</a></th>
+            <td style='text-align:left'><span>Video Payload</span></td>
+            </tr><tr>
+            <th style="text-align:left;" class="prop">@type</th>
+            <td style='text-align:left'><span>Dataset</span></td>
+            </tr><tr>
+            <th style="text-align:left;" class="prop">description<span>&nbsp;</span><a href="http://schema.org/description">[?]</a></th>
+            <td style='text-align:left'><span>Contains excerpts of 'Together Elsewhere' in several video formats (AVI, MKV, MOV, MP4), alongside related textual documentation (DOCX, PDF). This folder highlights multimedia interplay between written content and moving images.</span></td>
+            </tr><tr><th colspan="2" style="text-align:center">Items that reference this one</th><tr><tr>
+            <th style="text-align:left;" class="prop">hasPart<span>&nbsp;</span><a href="http://schema.org/hasPart">[?]</a></th>
+            <td style='text-align:left'><a href="#./">AIP Test</a></td>
+            </tr></tbody>
+            </table>
+        </div>
+            </div>
+        <hr/><br/><br/>
+            <div>
+                <h3> CC_BY_SA-1</h3>
+                
+                
+                
+                
+        <div id="#CC_BY_SA-1">
+            
+            <table class="table metadata table-striped" >
+                <tbody><tr>
+            <th style="text-align:left;" class="prop">@id</th>
+            <td style='text-align:left'><span>#CC_BY_SA-1</span></td>
+            </tr><tr>
+            <th style="text-align:left;" class="prop">name<span>&nbsp;</span><a href="http://schema.org/name">[?]</a></th>
+            <td style='text-align:left'><span>CC_BY_SA-1</span></td>
+            </tr><tr>
+            <th style="text-align:left;" class="prop">@type</th>
+            <td style='text-align:left'><span>CreativeWork</span></td>
+            </tr><tr><th colspan="2" style="text-align:center">Items that reference this one</th><tr><tr>
+            <th style="text-align:left;" class="prop">license<span>&nbsp;</span><a href="http://schema.org/license">[?]</a></th>
+            <td style='text-align:left'><a href="#./">AIP Test</a></td>
+            </tr></tbody>
+            </table>
+        </div>
+            </div>
+        <hr/><br/><br/></div>
+</div>
+
+
+
+
+
+</body>
+</html>

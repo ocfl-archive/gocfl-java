@@ -1,0 +1,36 @@
+defaultarea = "content"
+
+[log]
+level = "INFO"
+
+[init]
+ocflversion = "1.1"
+storagerootextensions = "D:/aiptest0/extensions/storageroot"
+digest = "sha512"
+
+[add]
+message = "initial commit"
+digest = "sha512"
+fixity = ["sha256", "sha1", "md5"]
+objectextensions = "D:/aiptest0/extensions/object"
+deduplicate = false
+nocompress = true
+
+[add.user]
+name = "Jürgen Enge"
+address = "mailto:juergen.enge@unibas.ch"
+
+[update]
+message = "update"
+digest = "sha512"
+deduplicate = true
+nocompress = true
+echo = true
+
+[update.user]
+name = "Jürgen Enge"
+address = "mailto:juergen.enge@unibas.ch"
+
+[extension]
+[extension.NNNN-metafile]
+source = "D:/aiptest0/info.json"
