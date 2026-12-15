@@ -24,11 +24,6 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-[CmdletBinding()]
-param(
-    [Parameter(ValueFromRemainingArguments = $true)]
-    [string[]]$CliArgs
-)
 
 $ModuleRoot = (Resolve-Path $PSScriptRoot).Path
 $RepoRoot = (Resolve-Path "$PSScriptRoot\..").Path
@@ -76,8 +71,8 @@ if (-not $javaCmd) {
     $javaCmd = "java"
 }
 
-if ($CliArgs) {
-    & $javaCmd -jar $JarPath @CliArgs
+if ($args) {
+    & $javaCmd -jar $JarPath @args
 } else {
     & $javaCmd -jar $JarPath
 }
