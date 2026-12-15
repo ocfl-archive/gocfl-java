@@ -1,7 +1,3 @@
 {
-  "extensionName": "0001-digest-algorithms",
-  "digestAlgorithms": [
-    "sha256",
-    "md5"
-  ]
+  "extensionName": "0001-digest-algorithms"
 }

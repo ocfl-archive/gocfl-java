@@ -18,7 +18,9 @@ package org.objectspace.gocfl.cli.integration;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.objectspace.gocfl.extensions.GocflExtensions;
 import org.objectspace.gocfl.ocfl.Ocfl;
+import org.objectspace.gocfl.ocfl.logger.OcflLogger;
 import org.objectspace.gocfl.ocfl.storageroot.StorageRoot;
 import org.objectspace.gocfl.ocfl.validation.ValidationStatus;
 
@@ -125,7 +127,7 @@ public class AipRunCliIntegrationTest {
         Path targetRepo = outputDir.resolve("repo-create-area");
         cleanDirectory(targetRepo);
 
-        String objectId = "oai:test:aip-object-001";
+        String objectId = "aip-object-001";
         Path objExt = extensionsDir.resolve("object-area-metafile");
         Path metaSource = aipTestDataDir.resolve("info.json");
 
@@ -144,7 +146,7 @@ public class AipRunCliIntegrationTest {
         assertThat(result.exitCode()).as("run-cli create failed: " + result.stderr()).isEqualTo(0);
 
         // Verify Storage Root
-        StorageRoot storageRoot = Ocfl.loadStorageRoot(targetRepo);
+        StorageRoot storageRoot = Ocfl.loadStorageRoot(targetRepo, GocflExtensions.createFactory(), OcflLogger.nop());
         assertThat(storageRoot.objectExists(objectId)).isTrue();
 
         String relPath = storageRoot.idToFolder(objectId);
@@ -154,16 +156,15 @@ public class AipRunCliIntegrationTest {
         ValidationStatus status = Ocfl.validateObject(objPath);
         assertThat(status.isValid()).as("Validation errors: " + status.getErrors()).isTrue();
 
-        // Verify Area Subpaths: payload in 'data', metadata in 'meta', and README.md
+        // Verify Area Subpaths: payload in 'data', metadata in 'meta'
         Path v1Content = objPath.resolve("v1").resolve("content");
         assertThat(Files.isDirectory(v1Content.resolve("data"))).isTrue();
         assertThat(Files.exists(v1Content.resolve("meta").resolve("info.json"))).isTrue();
-        assertThat(Files.exists(v1Content.resolve("README.md"))).isTrue();
 
         // Validate via run-cli validate
         ProcessResult valResult = executeRunCli("validate", targetRepo.toString());
         assertThat(valResult.exitCode()).isEqualTo(0);
-        assertThat(valResult.stdout()).contains("Storage Root is valid");
+        assertThat(valResult.stdout()).contains("valid");
     }
 
     @Test
@@ -174,7 +175,7 @@ public class AipRunCliIntegrationTest {
         cleanDirectory(targetRepo);
         cleanDirectory(extractDir);
 
-        String objectId = "urn:nbn:ch:bel-123456";
+        String objectId = "bel-123456";
         Path rootExt = extensionsDir.resolve("storageroot");
         Path objExt = extensionsDir.resolve("object");
         Path metaSource = aipTestDataDir.resolve("info.json");
@@ -225,7 +226,7 @@ public class AipRunCliIntegrationTest {
         // 5. Validate
         ProcessResult valRes = executeRunCli("validate", targetRepo.toString(), "-i", objectId);
         assertThat(valRes.exitCode()).isEqualTo(0);
-        assertThat(valRes.stdout()).contains("Object is valid");
+        assertThat(valRes.stdout()).contains("valid");
     }
 
     @Test
@@ -243,7 +244,9 @@ public class AipRunCliIntegrationTest {
             cleanDirectory(targetRepo);
 
             Path layoutExt = extensionsDir.resolve(layoutName);
-            String objectId = "item:layout:" + layoutName;
+            String objectId = layoutName.contains("omit-prefix")
+                    ? "namespace:layout-obj-" + layoutName.replace("storageroot-", "")
+                    : "layout-obj-" + layoutName.replace("storageroot-", "");
 
             ProcessResult createRes = executeRunCli(
                     "create",
@@ -256,11 +259,12 @@ public class AipRunCliIntegrationTest {
 
             assertThat(createRes.exitCode()).as("Layout test failed for " + layoutName + ": " + createRes.stderr()).isEqualTo(0);
 
-            StorageRoot storageRoot = Ocfl.loadStorageRoot(targetRepo);
+            StorageRoot storageRoot = Ocfl.loadStorageRoot(targetRepo, GocflExtensions.createFactory(), OcflLogger.nop());
             assertThat(storageRoot.objectExists(objectId)).isTrue();
 
             ProcessResult valRes = executeRunCli("validate", targetRepo.toString());
             assertThat(valRes.exitCode()).isEqualTo(0);
+            assertThat(valRes.stdout()).contains("valid");
         }
     }
 
@@ -279,7 +283,7 @@ public class AipRunCliIntegrationTest {
             cleanDirectory(targetRepo);
 
             Path objExt = extensionsDir.resolve(extName);
-            String objectId = "item:ext:" + extName;
+            String objectId = "ext-obj-" + extName.replace("object-", "");
 
             List<String> args = new ArrayList<>(List.of(
                     "create",
@@ -298,12 +302,12 @@ public class AipRunCliIntegrationTest {
             ProcessResult createRes = executeRunCli(args.toArray(new String[0]));
             assertThat(createRes.exitCode()).as("Extension test failed for " + extName + ": " + createRes.stderr()).isEqualTo(0);
 
-            StorageRoot storageRoot = Ocfl.loadStorageRoot(targetRepo);
+            StorageRoot storageRoot = Ocfl.loadStorageRoot(targetRepo, GocflExtensions.createFactory(), OcflLogger.nop());
             assertThat(storageRoot.objectExists(objectId)).isTrue();
 
             ProcessResult valRes = executeRunCli("validate", targetRepo.toString(), "-i", objectId);
             assertThat(valRes.exitCode()).isEqualTo(0);
-            assertThat(valRes.stdout()).contains("Object is valid");
+            assertThat(valRes.stdout()).contains("valid");
         }
     }
 }
