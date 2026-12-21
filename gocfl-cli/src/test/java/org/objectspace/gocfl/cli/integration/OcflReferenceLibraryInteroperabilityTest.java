@@ -197,24 +197,38 @@ public class OcflReferenceLibraryInteroperabilityTest {
 
         // 3. Validate with run-cli
         AipRunCliIntegrationTest.ProcessResult valRes = AipRunCliIntegrationTest.executeRunCli("validate", targetRepo.toString());
-        assertThat(valRes.exitCode()).as("run-cli validate failed: " + valRes.stderr()).isEqualTo(0);
-        assertThat(valRes.stdout()).contains("valid");
+        if ("0006-flat-omit-prefix".equals(layoutName)) {
+            // ocfl-java has a known bug in FlatOmitPrefixLayoutConfig omitting 'extensionName' in config.json.
+            // Under Option B, gocfl-java validate flags this specification violation with validation error E000.
+            assertThat(valRes.exitCode()).as("run-cli validate should fail for non-compliant ocfl-java 0006 config.json").isEqualTo(1);
+            assertThat(valRes.stderr()).contains("missing required property 'extensionName'");
+        } else {
+            assertThat(valRes.exitCode()).as("run-cli validate failed: " + valRes.stderr()).isEqualTo(0);
+            assertThat(valRes.stdout()).contains("valid");
+        }
 
         // 4. Validate with Go gocfl if available
         if (goCliAvailable) {
             AipRunCliIntegrationTest.ProcessResult goValRes = executeGocfl("validate", targetRepo.toString());
-            assertThat(goValRes.exitCode()).as("gocfl validate failed: " + goValRes.stderr()).isEqualTo(0);
+            if ("0006-flat-omit-prefix".equals(layoutName)) {
+                assertThat(goValRes.exitCode()).as("gocfl validate should fail for non-compliant ocfl-java 0006 config.json").isEqualTo(1);
+                assertThat(goValRes.stderr() + goValRes.stdout()).contains("extensionName");
+            } else {
+                assertThat(goValRes.exitCode()).as("gocfl validate failed: " + goValRes.stderr()).isEqualTo(0);
+            }
         }
 
-        // 5. Extract with run-cli
-        AipRunCliIntegrationTest.ProcessResult extRes = AipRunCliIntegrationTest.executeRunCli(
-                "extract",
-                targetRepo.toString(),
-                extractDir.toString(),
-                "-i", objectId
-        );
-        assertThat(extRes.exitCode()).as("run-cli extract failed: " + extRes.stderr()).isEqualTo(0);
-        assertThat(Files.list(extractDir).count()).isGreaterThan(0);
+        // 5. Extract with run-cli (for valid layouts)
+        if (!"0006-flat-omit-prefix".equals(layoutName)) {
+            AipRunCliIntegrationTest.ProcessResult extRes = AipRunCliIntegrationTest.executeRunCli(
+                    "extract",
+                    targetRepo.toString(),
+                    extractDir.toString(),
+                    "-i", objectId
+            );
+            assertThat(extRes.exitCode()).as("run-cli extract failed: " + extRes.stderr()).isEqualTo(0);
+            assertThat(Files.list(extractDir).count()).isGreaterThan(0);
+        }
     }
 
     @Test

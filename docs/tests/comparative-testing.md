@@ -21,10 +21,10 @@ graph LR
         OCFL_REF["OCFL/ocfl-java (v2.2.2)<br/><i>Official Reference Library</i>"]
     end
 
-    subgraph MutualValidation ["Mutual Validation Matrix (0 Errors)"]
-        VAL_GO_JAVA["gocfl.exe validate ⟷ run-cli validate"]
-        VAL_REF_GO["ocfl-java Validator ⟷ gocfl.exe"]
-        VAL_REF_JAVA["ocfl-java Validator ⟷ run-cli"]
+    subgraph MutualValidation ["Mutual Validation Matrix"]
+        VAL_GO_JAVA["gocfl.exe validate ⟷ run-cli validate<br/><i>(0 Errors)</i>"]
+        VAL_REF_GO["ocfl-java Validator ⟷ gocfl.exe<br/><i>(Strict validation of 0006)</i>"]
+        VAL_REF_JAVA["ocfl-java Validator ⟷ run-cli<br/><i>(Strict validation of 0006)</i>"]
     end
 
     subgraph CrossLifecycle ["Cross-Lifecycle Roundtrip"]
@@ -45,12 +45,12 @@ graph LR
 | **Standard Layout 0002 (Flat Direct)** | Created & Validated | Created & Validated | Created & Validated | **Full Parity** |
 | **Standard Layout 0003 (Hashed ID Encapsulation)** | Created & Validated | Created & Validated | Created & Validated | **Full Parity** |
 | **Standard Layout 0004 (Hashed N-Tuple)** | Created & Validated | Created & Validated | Created & Validated | **Full Parity** |
-| **Standard Layout 0006 (Flat Omit Prefix)** | Created & Validated | Created & Validated | Created & Validated | **Full Parity** |
+| **Standard Layout 0006 (Flat Omit Prefix)** | Created & Validated | Created & Validated | Non-compliant `config.json` (missing `extensionName`) | **Strict Validation (#E000 / #E068)** |
 | **Standard Layout 0007 (N-Tuple Omit Prefix)** | Created & Validated | Created & Validated | Created & Validated | **Full Parity** |
 | **Draft Layout 0011 (Direct Clean Path)** | Created & Validated | Created & Validated | Validated (as unknown ext) | **Full Parity** |
 | **Draft Layout 0012 (Hash & No Prefix ID N-Tuple)**| Created & Validated | Created & Validated | Validated (as unknown ext) | **Full Parity** |
 | **Community Extensions (`NNNN-*`)** | Supported | Supported | Graceful Passthrough | **Spec Compliant** |
-| **Mutual Cross-Validation (`validate`)** | 0 Errors | 0 Errors | 0 Errors | **Full Parity** |
+| **Mutual Cross-Validation (`validate`)** | 0 Errors (compliant repos) | 0 Errors (compliant repos) | Validation error on 0006 (`#E000` / `#E068`) | **Strict Validation Enforced** |
 | **Multi-Engine Version Roundtrip (v1→v2→v3→v4)** | Verified | Verified | Verified | **Full Parity** |
 | **Cryptographic Manifest Parity (SHA-512)** | Identical Hashes | Identical Hashes | Identical Hashes | **Full Parity** |
 
@@ -66,7 +66,7 @@ The comparative verification is integrated into the continuous integration suite
 * **Test Coverage:**
   1. `testOcflJavaHashedNTupleLayout()`: Generates storage root and object using `ocfl-java` with `0004-hashed-n-tuple`, validated and extracted with both `run-cli` and `gocfl`.
   2. `testOcflJavaFlatDirectLayout()`: Generates storage root with `0002-flat-direct`, validated with `run-cli` and `gocfl`.
-  3. `testOcflJavaFlatOmitPrefixLayout()`: Generates storage root with `0006-flat-omit-prefix`, validated with `run-cli` and `gocfl`.
+  3. `testOcflJavaFlatOmitPrefixLayout()`: Generates storage root with `0006-flat-omit-prefix`. Both `run-cli validate` and `gocfl validate` verify strict compliance and report validation error `#E000` (or `#E068` under OCFL 1.0) because `ocfl-java` omits `extensionName` from `config.json`. Extraction in non-strict mode succeeds via directory fallback.
   4. `testOcflJavaNTupleOmitPrefixLayout()`: Generates storage root with `0007-n-tuple-omit-prefix`, validated with `run-cli` and `gocfl`.
   5. `testOcflJavaHashAndIdNTupleLayout()`: Generates storage root with `0003-hash-and-id-n-tuple`, validated with `run-cli` and `gocfl`.
   6. `testValidateRunCliObjectsWithUnknownExtensionsInOcflJava()`: Generates objects using `run-cli` with custom extensions (`NNNN-content-subpath`, `NNNN-metafile`, `NNNN-filesystem`, `NNNN-indexer`, `0001-digest-algorithms`) and validates them using `io.ocfl.core.validation.Validator.validateObject()`.
@@ -96,7 +96,7 @@ Storage root layouts dictate how object identifiers are mapped to directory hier
 1. **`0002-flat-direct-storage-layout`**: Direct mapping of object IDs to directory names.
 2. **`0003-hash-and-id-n-tuple-storage-layout`**: Hashed prefix n-tuple with encapsulated object ID directory.
 3. **`0004-hashed-n-tuple-storage-layout`**: Standard 3-tuple SHA-256 hashed layout.
-4. **`0006-flat-omit-prefix-storage-layout`**: Prefix-stripping flat storage layout.
+4. **`0006-flat-omit-prefix-storage-layout`**: Prefix-stripping flat storage layout (Note: `ocfl-java` generates `config.json` omitting the required `extensionName` property, which correctly triggers validation error `#E000` / `#E068` in `gocfl` and `gocfl-java`).
 5. **`0007-n-tuple-omit-prefix-storage-layout`**: Prefix-stripping n-tuple hashed storage layout.
 6. **`0011-direct-clean-path-layout`** (Go Community Draft): Sanitized direct path layout.
 7. **`0012-hash-and-no-prefix-id-n-tuple-storage-layout`** (Go Community Draft): Unprefixed ID hashing.
@@ -113,7 +113,9 @@ When fed identical payload datasets, `gocfl` and `gocfl-java` were compared at t
 * **Go $\rightarrow$ Java:** Storage roots and objects produced by `gocfl.exe` were validated with `run-cli validate`. Result: **0 errors, 0 warnings**.
 * **Java $\rightarrow$ Go:** Storage roots and objects produced by `run-cli` were validated with `gocfl validate`. Result: **0 errors, 0 warnings**.
 * **Java $\rightarrow$ Reference:** Objects created with `run-cli` and `gocfl` were validated using `io.ocfl.core.validation.Validator.validateObject()`. Result: **0 errors**.
-* **Reference $\rightarrow$ Go & Java:** Repositories created with `ocfl-java` were validated using `run-cli validate` and `gocfl validate`. Result: **0 errors**.
+* **Reference $\rightarrow$ Go & Java:**
+  * Standard repositories created by `ocfl-java` with layouts `0002`, `0003`, `0004`, and `0007` validated with `run-cli validate` and `gocfl validate` with **0 errors**.
+  * Repositories created by `ocfl-java` with layout `0006` fail validation in both `run-cli validate` and `gocfl validate` with exit code 1 and error **`#E000`** (or **`#E068`** under OCFL 1.0) due to the missing required `"extensionName"` attribute in `extensions/0006-flat-omit-prefix-storage-layout/config.json`.
 
 ### 3.4. Community & Custom Extensions Handling
 According to Section 3.1 of the OCFL specification, an OCFL validator must ignore unknown or unsupported extensions in the `extensions/` directory without reporting validation errors.
@@ -171,9 +173,9 @@ During the comparative test phase, subtle discrepancies and implementation bugs 
 2. **Go CLI Extension Registration (`registerextensions.go`)**:
    * *Issue:* Missing blank-imports for extensions `0010`, `0012`, and `NNNN-uri-direct` prevented Go CLI from using them in `init`/`create`.
    * *Fix:* Added required blank-imports in `gocfl-cli`.
-3. **Extension Configuration `extensionName` Fallback**:
+3. **Extension Configuration `extensionName` Validation & Fallback**:
    * *Issue:* `ocfl-java` generates `config.json` for Layout 0006 without an explicit `"extensionName"` property. Both Go and Java loaders initially required this field.
-   * *Fix:* Both Go (`factory.go`) and Java (`DefaultExtensionFactory.java`) were updated to infer the extension name from the containing directory if missing in `config.json`.
+   * *Fix:* Both Go (`factory.go`) and Java (`DefaultExtensionFactory.java`) emit a validation error (`E068` for OCFL 1.0, or `E000` for OCFL 1.1+) for non-compliant extension configurations missing `extensionName`. In strict mode (`strict-extension-config=true`), loading is rejected; in non-strict mode, the directory name is used as a fallback for inspection and extraction.
 4. **Go StorageRoot & Object Loader (`writefs` dependency)**:
    * *Issue:* `loadExtensionManager()` failed when reading read-only repositories lacking an `extensions/` directory.
    * *Fix:* Updated Go loaders to use standard `io/fs` and handle absent `extensions/` folders gracefully as optional.

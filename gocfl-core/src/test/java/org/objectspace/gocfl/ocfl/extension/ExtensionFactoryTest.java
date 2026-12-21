@@ -23,6 +23,7 @@ import org.objectspace.gocfl.ocfl.extension.io.ExtensionFileSystem;
 import org.objectspace.gocfl.ocfl.logger.OcflLogger;
 import org.objectspace.gocfl.ocfl.validation.ErrorCode;
 import org.objectspace.gocfl.ocfl.validation.ValidationStatus;
+import org.objectspace.gocfl.ocfl.version.OcflVersion;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -144,6 +145,65 @@ public class ExtensionFactoryTest {
                 .isInstanceOf(IOException.class);
 
         assertThat(status.getErrors()).anyMatch(e -> e.getCode() == ErrorCode.E000);
+    }
+
+    @Test
+    @DisplayName("Should report validation error E000 and fallback to folder name when extensionName is missing in non-strict mode")
+    void testMissingExtensionNameNonStrict() throws IOException {
+        ValidationStatus status = new ValidationStatus();
+        OcflLogger logger = OcflLogger.nop().withValidationStatus(status);
+        ExtensionFactory factory = ExtensionFactory.create(Map.of(), logger);
+        factory.registerExtension("custom-extension-001", CustomExtension::new, "Custom Doc");
+
+        ExtensionFileSystem fs = ExtensionFileSystem.inMemory();
+        ExtensionFileSystem extSub = fs.subFileSystem("custom-extension-001");
+        extSub.writeString("config.json", "{\"customParam\": \"val456\"}");
+
+        ExtensionManager manager = factory.loadExtensionManager(fs);
+
+        assertThat(manager.getExtensions()).hasSize(1);
+        Extension loaded = manager.getExtensions().get(0);
+        assertThat(loaded.getName()).isEqualTo("custom-extension-001");
+        assertThat(((CustomExtension) loaded).customParam).isEqualTo("val456");
+
+        assertThat(status.getErrors()).anyMatch(e -> e.getCode() == ErrorCode.E000 && e.getMessage().contains("missing required property 'extensionName'"));
+    }
+
+    @Test
+    @DisplayName("Should report validation error E000 and throw IOException when extensionName is missing in strict mode")
+    void testMissingExtensionNameStrictMode() throws IOException {
+        ValidationStatus status = new ValidationStatus();
+        OcflLogger logger = OcflLogger.nop().withValidationStatus(status);
+        ExtensionFactory factory = ExtensionFactory.create(Map.of(ExtensionFactory.PARAM_STRICT_EXTENSION_CONFIG, "true"), logger);
+        factory.registerExtension("custom-extension-001", CustomExtension::new, "Custom Doc");
+
+        ExtensionFileSystem fs = ExtensionFileSystem.inMemory();
+        ExtensionFileSystem extSub = fs.subFileSystem("custom-extension-001");
+        extSub.writeString("config.json", "{\"customParam\": \"val456\"}");
+
+        assertThatThrownBy(() -> factory.loadExtensionManager(fs))
+                .isInstanceOf(IOException.class)
+                .hasMessageContaining("Missing required property 'extensionName'");
+
+        assertThat(status.getErrors()).anyMatch(e -> e.getCode() == ErrorCode.E000);
+    }
+
+    @Test
+    @DisplayName("Should report validation error E068 when extensionName is missing under OCFL 1.0")
+    void testMissingExtensionNameOcfl10() throws IOException {
+        ValidationStatus status = new ValidationStatus();
+        OcflLogger logger = OcflLogger.nop().withVersion(OcflVersion.V1_0).withValidationStatus(status);
+        ExtensionFactory factory = ExtensionFactory.create(Map.of(), logger);
+        factory.registerExtension("custom-extension-001", CustomExtension::new, "Custom Doc");
+
+        ExtensionFileSystem fs = ExtensionFileSystem.inMemory();
+        ExtensionFileSystem extSub = fs.subFileSystem("custom-extension-001");
+        extSub.writeString("config.json", "{\"customParam\": \"val456\"}");
+
+        ExtensionManager manager = factory.loadExtensionManager(fs);
+
+        assertThat(manager.getExtensions()).hasSize(1);
+        assertThat(status.getErrors()).anyMatch(e -> e.getCode() == ErrorCode.E068 && e.getMessage().contains("missing required property 'extensionName'"));
     }
 
     @Test

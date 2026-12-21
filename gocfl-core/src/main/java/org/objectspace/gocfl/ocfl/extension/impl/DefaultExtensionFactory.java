@@ -30,6 +30,7 @@ import org.objectspace.gocfl.ocfl.extension.config.ManagerConfig;
 import org.objectspace.gocfl.ocfl.extension.io.ExtensionFileSystem;
 import org.objectspace.gocfl.ocfl.logger.OcflLogger;
 import org.objectspace.gocfl.ocfl.validation.ErrorCode;
+import org.objectspace.gocfl.ocfl.version.OcflVersion;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -258,6 +259,10 @@ public class DefaultExtensionFactory implements ExtensionFactory {
 
         JsonNode nameNode = data.get("extensionName");
         if (nameNode == null || !nameNode.isTextual()) {
+            ErrorCode code = (logger != null && logger.getVersion() == OcflVersion.V1_0) ? ErrorCode.E068 : ErrorCode.E000;
+            if (strictExtensionConfig) {
+                logger.validationError(code, "Missing or invalid required property 'extensionName' in extension configuration");
+            }
             throw new IOException("Missing or invalid required property 'extensionName' in extension configuration");
         }
         String name = nameNode.asText();
@@ -337,6 +342,11 @@ public class DefaultExtensionFactory implements ExtensionFactory {
                 String content = sub.readString("config.json");
                 JsonNode root = MAPPER.readTree(content);
                 if (root.isObject() && (!root.has("extensionName") || root.get("extensionName").isNull())) {
+                    ErrorCode code = (logger != null && logger.getVersion() == OcflVersion.V1_0) ? ErrorCode.E068 : ErrorCode.E000;
+                    logger.validationError(code, "Extension config in '%s' is missing required property 'extensionName'", entryName);
+                    if (strictExtensionConfig) {
+                        throw new IOException("Missing required property 'extensionName' in extension configuration: " + entryName);
+                    }
                     ((ObjectNode) root).put("extensionName", entryName);
                 }
                 ext = loadExtensionData(root, sub);
