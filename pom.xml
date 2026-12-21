@@ -10,7 +10,13 @@
 
     <name>gocfl-java (Parent)</name>
     <description>Modern Java implementation of the Oxford Common File Layout (OCFL) specification, based on the original Go gocfl library</description>
-    <url>https://github.com/ocfl-archive/gocfl</url>
+    <url>https://github.com/ocfl-archive/gocfl-java</url>
+
+    <scm>
+        <connection>scm:git:git://github.com/ocfl-archive/gocfl-java.git</connection>
+        <developerConnection>scm:git:ssh://github.com:ocfl-archive/gocfl-java.git</developerConnection>
+        <url>https://github.com/ocfl-archive/gocfl-java</url>
+    </scm>
 
     <organization>
         <name>University Library Basel</name>
@@ -344,4 +350,45 @@
             </plugin>
         </plugins>
     </build>
+
+    <profiles>
+        <profile>
+            <id>release</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-gpg-plugin</artifactId>
+                        <version>3.2.7</version>
+                        <executions>
+                            <execution>
+                                <id>sign-artifacts</id>
+                                <phase>verify</phase>
+                                <goals>
+                                    <goal>sign</goal>
+                                </goals>
+                                <configuration>
+                                    <gpgArguments>
+                                        <arg>--pinentry-mode</arg>
+                                        <arg>loopback</arg>
+                                    </gpgArguments>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.sonatype.central</groupId>
+                        <artifactId>central-publishing-maven-plugin</artifactId>
+                        <version>0.7.0</version>
+                        <extensions>true</extensions>
+                        <configuration>
+                            <publishingServerId>central</publishingServerId>
+                            <autoPublish>true</autoPublish>
+                            <waitUntil>published</waitUntil>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
 </project>
