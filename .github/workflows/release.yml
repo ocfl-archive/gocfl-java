@@ -33,6 +33,9 @@ jobs:
           gpg-private-key: ${{ secrets.MAVEN_GPG_PRIVATE_KEY }}
           gpg-passphrase: MAVEN_GPG_PASSPHRASE
 
+      - name: Make Maven wrapper executable
+        run: chmod +x mvnw
+
       - name: Extract version from tag
         run: |
           TAG_NAME="${GITHUB_REF_NAME}"

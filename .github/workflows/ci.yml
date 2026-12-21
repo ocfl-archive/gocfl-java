@@ -29,7 +29,9 @@ jobs:
 
       - name: Build with Maven (Linux / macOS)
         if: runner.os != 'Windows'
-        run: ./mvnw -B clean verify
+        run: |
+          chmod +x mvnw
+          ./mvnw -B clean verify
 
       - name: Build with Maven (Windows)
         if: runner.os == 'Windows'
