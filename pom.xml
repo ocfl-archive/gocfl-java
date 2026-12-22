@@ -262,6 +262,7 @@
                         <release>21</release>
                         <doclint>none</doclint>
                         <quiet>true</quiet>
+                        <sourcepath>${project.build.sourceDirectory}</sourcepath>
                     </configuration>
                     <executions>
                         <execution>
