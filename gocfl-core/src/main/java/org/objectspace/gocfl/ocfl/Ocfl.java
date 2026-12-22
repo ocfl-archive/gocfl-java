@@ -1427,7 +1427,7 @@ public final class Ocfl {
     }
 
     /**
-     * Creates an in-memory {@link ObjectLock} suitable for single-node / JVM-local concurrency.
+     * Creates an in-memory {@link org.objectspace.gocfl.ocfl.lock.ObjectLock} suitable for single-node / JVM-local concurrency.
      *
      * @return in-memory object lock
      */
