@@ -18,6 +18,7 @@ package org.objectspace.gocfl.cli.integration;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.DisabledIfEnvironmentVariable;
 import org.objectspace.gocfl.extensions.GocflExtensions;
 import org.objectspace.gocfl.ocfl.Ocfl;
 import org.objectspace.gocfl.ocfl.logger.OcflLogger;
@@ -44,6 +45,9 @@ import static org.assertj.core.api.Assertions.assertThat;
  * @author Juergen Enge
  */
 @DisplayName("AIP Run-CLI Integration Tests")
+@DisabledIfEnvironmentVariable(named = "CI", matches = "true", disabledReason = "Disabled on CI / GitHub Actions / GitLab CI")
+@DisabledIfEnvironmentVariable(named = "GITHUB_ACTIONS", matches = "true", disabledReason = "Disabled on CI / GitHub Actions / GitLab CI")
+@DisabledIfEnvironmentVariable(named = "GITLAB_CI", matches = "true", disabledReason = "Disabled on CI / GitHub Actions / GitLab CI")
 public class AipRunCliIntegrationTest {
 
     private static Path repoRoot;

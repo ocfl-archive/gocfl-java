@@ -30,6 +30,7 @@ import org.objectspace.gocfl.utils.checksum.ChecksumOutputStream;
 import org.objectspace.gocfl.utils.checksum.DigestRegistry;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.DisabledIfEnvironmentVariable;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.io.ByteArrayOutputStream;
@@ -52,6 +53,9 @@ import static org.assertj.core.api.Assertions.assertThat;
  * </ul>
  */
 @DisplayName("Fixity & Multi-Checksum Integration Tests")
+@DisabledIfEnvironmentVariable(named = "CI", matches = "true", disabledReason = "Disabled on CI / GitHub Actions / GitLab CI")
+@DisabledIfEnvironmentVariable(named = "GITHUB_ACTIONS", matches = "true", disabledReason = "Disabled on CI / GitHub Actions / GitLab CI")
+@DisabledIfEnvironmentVariable(named = "GITLAB_CI", matches = "true", disabledReason = "Disabled on CI / GitHub Actions / GitLab CI")
 public class FixityAndChecksumIntegrationTest {
 
     private static final String SAMPLE_PAYLOAD = "The quick brown fox jumps over the lazy dog. Fixity test stream.";

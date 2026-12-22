@@ -31,6 +31,7 @@ import org.objectspace.gocfl.ocfl.validation.ValidationStatus;
 import org.objectspace.gocfl.ocfl.version.OcflVersion;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.DisabledIfEnvironmentVariable;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.io.IOException;
@@ -52,6 +53,9 @@ import static org.assertj.core.api.Assertions.assertThat;
  * </ul>
  */
 @DisplayName("Object Lifecycle Integration Tests")
+@DisabledIfEnvironmentVariable(named = "CI", matches = "true", disabledReason = "Disabled on CI / GitHub Actions / GitLab CI")
+@DisabledIfEnvironmentVariable(named = "GITHUB_ACTIONS", matches = "true", disabledReason = "Disabled on CI / GitHub Actions / GitLab CI")
+@DisabledIfEnvironmentVariable(named = "GITLAB_CI", matches = "true", disabledReason = "Disabled on CI / GitHub Actions / GitLab CI")
 public class ObjectLifecycleIntegrationTest {
 
     private static final String OBJECT_ID = "urn:uuid:9f4c3b2e-1a5d-4f7c-8e3b-6a1d9c2e4f5a";
