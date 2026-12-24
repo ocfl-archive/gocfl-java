@@ -63,7 +63,7 @@
         <bouncycastle.version>1.87</bouncycastle.version>
         <junit.version>5.11.4</junit.version>
         <assertj.version>3.27.7</assertj.version>
-        <filesystem-java.version>1.0.0-SNAPSHOT</filesystem-java.version>
+        <filesystem-java.version>0.0.3</filesystem-java.version>
         <picocli.version>4.7.6</picocli.version>
         <h2.version>2.3.232</h2.version>
         <jte.version>3.1.16</jte.version>
