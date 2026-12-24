@@ -1,6 +1,6 @@
 # GOCFL Command Line Interface (CLI)
 
-The `gocfl-cli` module provides a modern, fast, and feature-rich command-line application for managing **Oxford Common File Layout (OCFL)** repositories, objects, and extensions. Built on top of **Picocli 4.x** and **Java 21+**, it offers full parity with the original Go `gocfl-cli` while taking advantage of modern Java virtual threads, NIO.2 filesystems, and type-safe extensibility.
+The `gocfl-cli` module provides a modern, fast, and feature-rich command-line application for managing **Oxford Common File Layout (OCFL)** repositories, objects, and extensions. Built on top of **Picocli 4.x** and **Java 21+**, it offers full parity with the original Go `gocfl-cli` while taking advantage of modern Java virtual threads, `filesystem-java` virtual filesystems (`LocalFileSystem`, `S3FileSystem`), and type-safe extensibility.
 
 ---
 
@@ -145,17 +145,16 @@ To protect archive integrity and prevent uncommitted or missing metadata, active
 
 ## Amazon S3 & Cloud Storage Integration
 
-`gocfl-cli` natively supports Amazon S3 and S3-compatible cloud object storage (such as MinIO, Ceph, and LocalStack) alongside local storage using Java NIO.2 Service Provider Interface (SPI) via `software.amazon.nio.s3:aws-java-nio-spi-for-s3`.
+`gocfl-cli` natively supports Amazon S3 and S3-compatible cloud object storage (such as MinIO, Ceph, and LocalStack) alongside local storage via `filesystem-s3` (`org.objectspace.filesystem.s3.S3FileSystem`, AWS SDK v2).
 
 ```mermaid
 graph LR
     User["CLI-Benutzer"] -->|s3://bucket/root oder /local/dir| Cli["gocfl-cli (InitCommand, AddCommand)"]
     Cli -->|Pfad-String & S3Config| Resolver["CliPathResolver"]
-    Resolver -->|lokaler Pfad / Windows Laufwerk| DefaultFS["Java Default FileSystemProvider"]
-    Resolver -->|s3:// oder s3x:// URI| S3SPI["AWS S3 NIO SPI Provider"]
-    DefaultFS -->|java.nio.file.Path| EFS["ExtensionFileSystem"]
-    S3SPI -->|java.nio.file.Path| EFS
-    EFS -->|NIO Streams & Channels| Core["gocfl-core (Ocfl, StorageRoot, OcflObject)"]
+    Resolver -->|lokaler Pfad / Windows Laufwerk| LocalFS["LocalFileSystem (filesystem-core)"]
+    Resolver -->|s3:// oder s3x:// URI| S3FS["S3FileSystem (filesystem-s3)"]
+    LocalFS -->|ReadOnlyFileSystem / WritableFileSystem| Core["gocfl-core (Ocfl, StorageRoot, OcflObject)"]
+    S3FS -->|ReadOnlyFileSystem / WritableFileSystem| Core
 ```
 
 ### Supported Path Schemes
@@ -215,7 +214,7 @@ gocfl init s3x://minioadmin:minioadmin@localhost:9000/my-bucket/ocfl-root
 
 ### Hybrid Cross-Filesystem Workflows
 
-Because `gocfl-core` operates exclusively on NIO.2 `ExtensionFileSystem` and `java.nio.file.Path`, commands can seamlessly combine local and cloud filesystems:
+Because `gocfl-core` operates exclusively on `ReadOnlyFileSystem` and `WritableFileSystem` (`filesystem-java`), commands can seamlessly combine local and cloud filesystems:
 
 ```bash
 # 1. Initialize an OCFL storage root directly in an S3 bucket
@@ -350,7 +349,7 @@ sequenceDiagram
     participant Ext as GocflExtensions / ExtensionFactory
     participant Root as StorageRoot
     participant Obj as OcflObject / VersionWriter
-    participant FS as NIO.2 Filesystem
+    participant FS as WritableFileSystem
 
     User->>CLI: gocfl add ./my-repo ./data -i "urn:obj:1" -m "Initial" -u "Alice" -a "mailto:alice@example.org"
     CLI->>FS: Check storage root and source path existence
@@ -411,7 +410,7 @@ sequenceDiagram
     actor User
     participant CLI as GocflCli / InitConfigCommand
     participant Templates as DefaultTemplates
-    participant FS as NIO.2 Filesystem
+    participant FS as WritableFileSystem
 
     User->>CLI: gocfl initconfig ~/gocfl
     CLI->>FS: Create target config folder (~/gocfl) if missing
@@ -442,7 +441,7 @@ sequenceDiagram
     participant Ext as GocflExtensions / ExtensionFactory
     participant Factory as OcflFactory
     participant Root as StorageRoot / Initializer
-    participant FS as NIO.2 Filesystem
+    participant FS as WritableFileSystem
 
     User->>CLI: gocfl init ./my-repo --ocfl-version 1.1 -d sha512
     CLI->>CLI: Validate OcflVersion & DigestAlgorithm

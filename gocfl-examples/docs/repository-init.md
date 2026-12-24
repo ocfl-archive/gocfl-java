@@ -24,7 +24,7 @@ graph TD
     subgraph "gocfl Low-Level Core"
         SR["StorageRoot (OCFL v1.1)"]
         Layout["Storage Layout Extension (e.g. Flat-Direct, Pairtree)"]
-        FS["ExtensionFileSystem / Local Path"]
+        FS["ReadOnlyFileSystem / WritableFileSystem (filesystem-java)"]
     end
 
     Client -->|init / load| Builder

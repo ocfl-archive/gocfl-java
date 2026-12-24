@@ -18,6 +18,7 @@ package org.objectspace.gocfl.ocfl.extension.impl;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import org.objectspace.filesystem.ReadOnlyFileSystem;
 import org.objectspace.gocfl.extensions.initial.InitialExtensionImpl;
 import org.objectspace.gocfl.extensions.manager.GocflExtensionManager;
 import org.objectspace.gocfl.ocfl.extension.Extension;
@@ -27,7 +28,7 @@ import org.objectspace.gocfl.ocfl.extension.ExternalParam;
 import org.objectspace.gocfl.ocfl.extension.InitialExtension;
 import org.objectspace.gocfl.ocfl.extension.config.InitialConfig;
 import org.objectspace.gocfl.ocfl.extension.config.ManagerConfig;
-import org.objectspace.gocfl.ocfl.extension.io.ExtensionFileSystem;
+import org.objectspace.gocfl.ocfl.extension.io.FileSystemUtils;
 import org.objectspace.gocfl.ocfl.logger.OcflLogger;
 import org.objectspace.gocfl.ocfl.validation.ErrorCode;
 import org.objectspace.gocfl.ocfl.version.OcflVersion;
@@ -234,16 +235,16 @@ public class DefaultExtensionFactory implements ExtensionFactory {
     }
 
     @Override
-    public Extension loadExtensionFile(ExtensionFileSystem fsys) throws IOException {
-        if (fsys == null || !fsys.exists("config.json")) {
+    public Extension loadExtensionFile(ReadOnlyFileSystem fsys) throws IOException {
+        if (fsys == null || !FileSystemUtils.exists(fsys, "config.json")) {
             throw new IOException("config.json not found in extension directory");
         }
-        String content = fsys.readString("config.json");
+        String content = FileSystemUtils.readString(fsys, "config.json");
         return loadExtensionData(content, fsys);
     }
 
     @Override
-    public Extension loadExtensionData(String jsonString, ExtensionFileSystem extFS) throws IOException {
+    public Extension loadExtensionData(String jsonString, ReadOnlyFileSystem extFS) throws IOException {
         if (jsonString == null || jsonString.trim().isEmpty()) {
             throw new IOException("Empty extension configuration data");
         }
@@ -252,7 +253,7 @@ public class DefaultExtensionFactory implements ExtensionFactory {
     }
 
     @Override
-    public Extension loadExtensionData(JsonNode data, ExtensionFileSystem extFS) throws IOException {
+    public Extension loadExtensionData(JsonNode data, ReadOnlyFileSystem extFS) throws IOException {
         if (data == null || data.isNull()) {
             throw new IOException("Missing extension configuration JSON node");
         }
@@ -288,10 +289,10 @@ public class DefaultExtensionFactory implements ExtensionFactory {
     }
 
     @Override
-    public ExtensionManager loadExtensionManager(ExtensionFileSystem fsys) throws IOException {
+    public ExtensionManager loadExtensionManager(ReadOnlyFileSystem fsys) throws IOException {
         List<Extension> extensions = new ArrayList<>();
 
-        if (fsys != null && fsys.exists(".")) {
+        if (fsys != null && FileSystemUtils.exists(fsys, "")) {
             extensions = loadExtensionsFromDirectory(fsys);
         }
 
@@ -322,24 +323,24 @@ public class DefaultExtensionFactory implements ExtensionFactory {
         return manager;
     }
 
-    private List<Extension> loadExtensionsFromDirectory(ExtensionFileSystem fsys) throws IOException {
-        List<String> entries = fsys.listEntries(".");
+    private List<Extension> loadExtensionsFromDirectory(ReadOnlyFileSystem fsys) throws IOException {
+        List<String> entries = FileSystemUtils.listEntries(fsys, "");
         List<Extension> result = new ArrayList<>();
 
         for (String entryName : entries) {
-            if (!fsys.isDirectory(entryName)) {
+            if (!FileSystemUtils.isDirectory(fsys, entryName)) {
                 logger.validationError(ErrorCode.E067, "Extension file '%s' is not a directory", entryName);
                 continue;
             }
 
-            ExtensionFileSystem sub = fsys.subFileSystem(entryName);
-            if (!sub.exists("config.json")) {
+            ReadOnlyFileSystem sub = FileSystemUtils.subRead(fsys, entryName);
+            if (!FileSystemUtils.exists(sub, "config.json")) {
                 continue;
             }
 
             Extension ext;
             try {
-                String content = sub.readString("config.json");
+                String content = FileSystemUtils.readString(sub, "config.json");
                 JsonNode root = MAPPER.readTree(content);
                 if (root.isObject() && (!root.has("extensionName") || root.get("extensionName").isNull())) {
                     ErrorCode code = (logger != null && logger.getVersion() == OcflVersion.V1_0) ? ErrorCode.E068 : ErrorCode.E000;

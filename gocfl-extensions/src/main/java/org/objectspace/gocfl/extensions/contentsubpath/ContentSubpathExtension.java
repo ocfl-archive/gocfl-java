@@ -26,7 +26,9 @@ import org.objectspace.gocfl.ocfl.extension.hook.ExtensionObjectChange;
 import org.objectspace.gocfl.ocfl.extension.hook.ExtensionObjectContentPath;
 import org.objectspace.gocfl.ocfl.extension.hook.ExtensionObjectExtractPath;
 import org.objectspace.gocfl.ocfl.extension.hook.ExtensionObjectStatePath;
-import org.objectspace.gocfl.ocfl.extension.io.ExtensionFileSystem;
+import org.objectspace.filesystem.ReadOnlyFileSystem;
+import org.objectspace.filesystem.WritableFileSystem;
+import org.objectspace.gocfl.ocfl.extension.io.FileSystemUtils;
 import org.objectspace.gocfl.ocfl.inventory.Inventory;
 import org.objectspace.gocfl.ocfl.logger.OcflLogger;
 
@@ -105,7 +107,7 @@ public class ContentSubpathExtension implements Extension,
     }
 
     @Override
-    public void load(JsonNode data, ExtensionFileSystem extFS) throws IOException {
+    public void load(JsonNode data, ReadOnlyFileSystem extFS) throws IOException {
         if (data != null && !data.isNull()) {
             this.config = MAPPER.treeToValue(data, ContentSubpathConfig.class);
         }
@@ -125,11 +127,11 @@ public class ContentSubpathExtension implements Extension,
     }
 
     @Override
-    public void writeConfig(ExtensionFileSystem fsys) throws IOException {
+    public void writeConfig(WritableFileSystem fsys) throws IOException {
         if (fsys == null) {
             return;
         }
-        try (Writer writer = fsys.createWriter("config.json")) {
+        try (Writer writer = FileSystemUtils.createWriter(fsys, "config.json")) {
             MAPPER.writerWithDefaultPrettyPrinter().writeValue(writer, config);
         }
     }
@@ -227,7 +229,7 @@ public class ContentSubpathExtension implements Extension,
     }
 
     @Override
-    public Map<String, Object> getMetadata(ExtensionFileSystem fsys, Object object) throws IOException {
+    public Map<String, Object> getMetadata(ReadOnlyFileSystem fsys, Object object) throws IOException {
         Map<String, Object> result = new HashMap<>();
         result.put("", config.getSubPath());
 

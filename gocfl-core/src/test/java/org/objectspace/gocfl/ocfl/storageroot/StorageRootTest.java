@@ -15,8 +15,10 @@
  */
 package org.objectspace.gocfl.ocfl.storageroot;
 
+import org.objectspace.filesystem.WritableFileSystem;
+import org.objectspace.filesystem.memory.MemoryFileSystem;
 import org.objectspace.gocfl.extensions.manager.GocflExtensionManager;
-import org.objectspace.gocfl.ocfl.extension.io.ExtensionFileSystem;
+import org.objectspace.gocfl.ocfl.extension.io.FileSystemUtils;
 import org.objectspace.gocfl.ocfl.inventory.DigestAlgorithm;
 import org.objectspace.gocfl.ocfl.object.StatInfo;
 import org.objectspace.gocfl.ocfl.storageroot.impl.v10.StorageRootV10;
@@ -43,24 +45,24 @@ public class StorageRootTest {
         @Test
         @DisplayName("Should initialize StorageRoot with Namaste declaration and specification")
         public void testInitStorageRoot() throws Exception {
-            ExtensionFileSystem fs = ExtensionFileSystem.inMemory();
+            WritableFileSystem fs = new MemoryFileSystem();
             StorageRoot sr = StorageRoot.forVersion(OcflVersion.V1_1)
                     .withWriteFS(fs)
                     .withExtensionManager(new GocflExtensionManager());
 
             sr.getInitializer().init();
 
-            assertThat(fs.exists("0=ocfl_1.1")).isTrue();
-            assertThat(fs.readString("0=ocfl_1.1").trim()).isEqualTo("ocfl_1.1");
-            assertThat(fs.exists("ocfl_spec_1.1.md")).isTrue();
+            assertThat(FileSystemUtils.exists(fs, "0=ocfl_1.1")).isTrue();
+            assertThat(FileSystemUtils.readString(fs, "0=ocfl_1.1").trim()).isEqualTo("ocfl_1.1");
+            assertThat(FileSystemUtils.exists(fs, "ocfl_spec_1.1.md")).isTrue();
             assertThat(sr.isModified()).isTrue();
         }
 
         @Test
         @DisplayName("Should fail initialization if storage root is not empty and already has declaration")
         public void testInitStorageRootNotEmpty() throws Exception {
-            ExtensionFileSystem fs = ExtensionFileSystem.inMemory();
-            fs.writeString("0=ocfl_1.1", "ocfl_1.1\n");
+            WritableFileSystem fs = new MemoryFileSystem();
+            FileSystemUtils.writeString(fs, "0=ocfl_1.1", "ocfl_1.1\n");
 
             StorageRoot sr = StorageRoot.forVersion(OcflVersion.V1_1).withWriteFS(fs);
 
@@ -76,7 +78,7 @@ public class StorageRootTest {
         @Test
         @DisplayName("Should load and verify an initialized StorageRoot")
         public void testLoadStorageRoot() throws Exception {
-            ExtensionFileSystem fs = ExtensionFileSystem.inMemory();
+            WritableFileSystem fs = new MemoryFileSystem();
             StorageRoot srInit = StorageRoot.forVersion(OcflVersion.V1_1)
                     .withWriteFS(fs)
                     .withExtensionManager(new GocflExtensionManager());
@@ -93,7 +95,7 @@ public class StorageRootTest {
         @Test
         @DisplayName("Should detect missing Namaste version file")
         public void testCheckMissingNamaste() throws Exception {
-            ExtensionFileSystem fs = ExtensionFileSystem.inMemory();
+            WritableFileSystem fs = new MemoryFileSystem();
             StorageRoot sr = StorageRoot.forVersion(OcflVersion.V1_1).withReadFS(fs);
 
             sr.checkDirectory();
@@ -108,16 +110,16 @@ public class StorageRootTest {
         @Test
         @DisplayName("Should find object folders in storage tree")
         public void testDiscoverObjectFolders() throws Exception {
-            ExtensionFileSystem fs = ExtensionFileSystem.inMemory();
+            WritableFileSystem fs = new MemoryFileSystem();
             // Storage root declaration
-            fs.writeString("0=ocfl_1.1", "ocfl_1.1\n");
+            FileSystemUtils.writeString(fs, "0=ocfl_1.1", "ocfl_1.1\n");
 
             // Object 1 at pair/tree/obj1
-            fs.writeString("pair/tree/obj1/0=ocfl_object_1.1", "ocfl_object_1.1\n");
-            fs.writeString("pair/tree/obj1/inventory.json", "{}");
+            FileSystemUtils.writeString(fs, "pair/tree/obj1/0=ocfl_object_1.1", "ocfl_object_1.1\n");
+            FileSystemUtils.writeString(fs, "pair/tree/obj1/inventory.json", "{}");
 
             // Object 2 at pair/tree/obj2
-            fs.writeString("pair/tree/obj2/0=ocfl_object_1.1", "ocfl_object_1.1\n");
+            FileSystemUtils.writeString(fs, "pair/tree/obj2/0=ocfl_object_1.1", "ocfl_object_1.1\n");
 
             StorageRoot sr = StorageRoot.forVersion(OcflVersion.V1_1).withReadFS(fs);
 
@@ -128,7 +130,7 @@ public class StorageRootTest {
         @Test
         @DisplayName("Should resolve object path using idToFolder")
         public void testIdToFolder() throws Exception {
-            ExtensionFileSystem fs = ExtensionFileSystem.inMemory();
+            WritableFileSystem fs = new MemoryFileSystem();
             StorageRoot sr = StorageRoot.forVersion(OcflVersion.V1_1).withReadFS(fs);
 
             String folder = sr.idToFolder("ark:/12345/bcd987");
@@ -138,8 +140,8 @@ public class StorageRootTest {
         @Test
         @DisplayName("Should verify objectExists")
         public void testObjectExists() throws Exception {
-            ExtensionFileSystem fs = ExtensionFileSystem.inMemory();
-            fs.writeString("obj1/0=ocfl_object_1.1", "ocfl_object_1.1\n");
+            WritableFileSystem fs = new MemoryFileSystem();
+            FileSystemUtils.writeString(fs, "obj1/0=ocfl_object_1.1", "ocfl_object_1.1\n");
 
             StorageRoot sr = StorageRoot.forVersion(OcflVersion.V1_1).withReadFS(fs);
 
@@ -171,7 +173,7 @@ public class StorageRootTest {
         @Test
         @DisplayName("Should write statistics to writer")
         public void testStat() throws Exception {
-            ExtensionFileSystem fs = ExtensionFileSystem.inMemory();
+            WritableFileSystem fs = new MemoryFileSystem();
             StorageRoot sr = StorageRoot.create()
                     .withWriteFS(fs)
                     .withDigestAlgorithm(DigestAlgorithm.SHA512)

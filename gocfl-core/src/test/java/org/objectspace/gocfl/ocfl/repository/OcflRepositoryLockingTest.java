@@ -16,13 +16,11 @@
 
 package org.objectspace.gocfl.ocfl.repository;
 
-import com.google.common.jimfs.Configuration;
-import com.google.common.jimfs.Jimfs;
+import org.objectspace.filesystem.WritableFileSystem;
+import org.objectspace.filesystem.memory.MemoryFileSystem;
 import org.objectspace.gocfl.ocfl.Ocfl;
-import org.objectspace.gocfl.ocfl.extension.io.ExtensionFileSystem;
 import org.objectspace.gocfl.ocfl.inventory.DigestAlgorithm;
 import org.objectspace.gocfl.ocfl.lock.DbObjectLock;
-import org.objectspace.gocfl.ocfl.lock.ObjectLock;
 import org.objectspace.gocfl.ocfl.version.OcflVersion;
 import org.h2.jdbcx.JdbcDataSource;
 import org.junit.jupiter.api.AfterEach;
@@ -32,23 +30,18 @@ import org.junit.jupiter.api.Test;
 
 import javax.sql.DataSource;
 import java.io.IOException;
-import java.nio.file.FileSystem;
-import java.nio.file.Path;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 class OcflRepositoryLockingTest {
 
-    private FileSystem jimfs;
-    private ExtensionFileSystem rootFS;
+    private WritableFileSystem rootFS;
     private DataSource dataSource;
 
     @BeforeEach
     void setUp() throws IOException {
-        jimfs = Jimfs.newFileSystem(Configuration.unix());
-        Path rootPath = jimfs.getPath("/repo-root");
-        rootFS = ExtensionFileSystem.of(rootPath);
+        rootFS = new MemoryFileSystem();
         Ocfl.initStorageRoot(rootFS, OcflVersion.V1_1, DigestAlgorithm.SHA512);
 
         JdbcDataSource ds = new JdbcDataSource();
@@ -60,8 +53,8 @@ class OcflRepositoryLockingTest {
 
     @AfterEach
     void tearDown() throws IOException {
-        if (jimfs != null) {
-            jimfs.close();
+        if (rootFS != null) {
+            rootFS.close();
         }
     }
 
@@ -81,23 +74,23 @@ class OcflRepositoryLockingTest {
             assertThat(repo.getObjectLock()).isEqualTo(dbLock);
 
             // Ingest v1
-            repo.updateObject("urn:book:001", VersionInfo.of("Version 1"), updater -> {
+            repo.updateObject("book-001", VersionInfo.of("Version 1"), updater -> {
                 updater.addData("Chapter 1: The Beginning", "content/ch1.txt");
             });
 
             // Update v2
-            repo.updateObject("urn:book:001", VersionInfo.of("Version 2"), updater -> {
+            repo.updateObject("book-001", VersionInfo.of("Version 2"), updater -> {
                 updater.addData("Chapter 2: The Journey", "content/ch2.txt");
             });
 
-            ObjectDetails details = repo.describeObject("urn:book:001");
+            ObjectDetails details = repo.describeObject("book-001");
             assertThat(details.versions()).hasSize(2);
-            assertThat(repo.readString("urn:book:001", "content/ch1.txt")).isEqualTo("Chapter 1: The Beginning");
-            assertThat(repo.readString("urn:book:001", "content/ch2.txt")).isEqualTo("Chapter 2: The Journey");
+            assertThat(repo.readString("book-001", "content/ch1.txt")).isEqualTo("Chapter 1: The Beginning");
+            assertThat(repo.readString("book-001", "content/ch2.txt")).isEqualTo("Chapter 2: The Journey");
 
             // Purge
-            repo.purgeObject("urn:book:001");
-            assertThat(repo.containsObject("urn:book:001")).isFalse();
+            repo.purgeObject("book-001");
+            assertThat(repo.containsObject("book-001")).isFalse();
         }
     }
 
@@ -110,12 +103,12 @@ class OcflRepositoryLockingTest {
 
             assertThat(repo.getObjectLock()).isNotNull();
 
-            repo.updateObject("urn:default:001", VersionInfo.of("v1"), updater -> {
+            repo.updateObject("default-001", VersionInfo.of("v1"), updater -> {
                 updater.addData("hello world", "test.txt");
             });
 
-            assertThat(repo.containsObject("urn:default:001")).isTrue();
-            assertThat(repo.readString("urn:default:001", "test.txt")).isEqualTo("hello world");
+            assertThat(repo.containsObject("default-001")).isTrue();
+            assertThat(repo.readString("default-001", "test.txt")).isEqualTo("hello world");
         }
     }
 }

@@ -10,9 +10,9 @@ Command line interface for `gocfl-java` built with [Picocli](https://picocli.inf
 
 - **Picocli 4.x Architecture:** Type-safe commands, subcommands, ANSI color output, and automatic `--help` and `--version` generation.
 - **TOML Configuration Parity:** Reads embedded `default.toml` and merges standard or custom `gocfl.toml` files with identical syntax to Go `gocfl`.
-- **Amazon S3 & S3-Compatible Cloud Storage:** Native support for AWS S3, MinIO, Ceph, and LocalStack via `aws-java-nio-spi-for-s3` (`s3://` and `s3x://` URIs).
+- **Amazon S3 & S3-Compatible Cloud Storage:** Native support for AWS S3, MinIO, Ceph, and LocalStack via `filesystem-s3` (`S3FileSystem`, `s3://` and `s3x://` URIs).
 - **Hybrid Cross-Filesystem Workflows:** Transparently ingest local files directly into S3 storage roots without disk staging.
-- **Java 21+ & NIO.2 Native:** Integrates seamlessly with virtual threads and NIO.2 filesystem providers.
+- **Java 21+ & `filesystem-java` Native:** Built on `ReadOnlyFileSystem` / `WritableFileSystem` (`filesystem-core`, `filesystem-s3`) and Java 21 virtual threads.
 - **Full OCFL Specification Support:** Compatible with OCFL 1.0 and 1.1 (with prepared experimental fragments for 2.0).
 
 ---

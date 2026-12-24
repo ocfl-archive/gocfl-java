@@ -17,10 +17,12 @@ package org.objectspace.gocfl.ocfl.storageroot.impl;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
+import org.objectspace.filesystem.ReadOnlyFileSystem;
+import org.objectspace.filesystem.WritableFileSystem;
 import org.objectspace.gocfl.ocfl.extension.Extension;
 import org.objectspace.gocfl.ocfl.extension.ExtensionFactory;
 import org.objectspace.gocfl.ocfl.extension.ExtensionManager;
-import org.objectspace.gocfl.ocfl.extension.io.ExtensionFileSystem;
+import org.objectspace.gocfl.ocfl.extension.io.FileSystemUtils;
 import org.objectspace.gocfl.ocfl.inventory.DigestAlgorithm;
 import org.objectspace.gocfl.ocfl.logger.OcflLogger;
 import org.objectspace.gocfl.ocfl.object.StatInfo;
@@ -47,8 +49,8 @@ public abstract class AbstractStorageRoot implements StorageRoot {
 
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper().enable(SerializationFeature.INDENT_OUTPUT);
 
-    protected ExtensionFileSystem sourceFS;
-    protected ExtensionFileSystem appendFS;
+    protected ReadOnlyFileSystem sourceFS;
+    protected WritableFileSystem appendFS;
     protected ExtensionFactory extensionFactory;
     protected ExtensionManager extensionManager;
     protected OcflLogger logger;
@@ -135,13 +137,13 @@ public abstract class AbstractStorageRoot implements StorageRoot {
     }
 
     @Override
-    public StorageRoot withReadFS(ExtensionFileSystem sourceFS) {
+    public StorageRoot withReadFS(ReadOnlyFileSystem sourceFS) {
         this.sourceFS = sourceFS;
         return this;
     }
 
     @Override
-    public ExtensionFileSystem getReadFS() {
+    public ReadOnlyFileSystem getReadFS() {
         if (sourceFS != null) {
             return sourceFS;
         }
@@ -152,7 +154,7 @@ public abstract class AbstractStorageRoot implements StorageRoot {
     }
 
     @Override
-    public StorageRoot withWriteFS(ExtensionFileSystem appendFS) {
+    public StorageRoot withWriteFS(WritableFileSystem appendFS) {
         this.appendFS = appendFS;
         if (this.sourceFS == null) {
             this.sourceFS = appendFS;
@@ -161,7 +163,7 @@ public abstract class AbstractStorageRoot implements StorageRoot {
     }
 
     @Override
-    public ExtensionFileSystem getWriteFS() {
+    public WritableFileSystem getWriteFS() {
         if (appendFS == null) {
             throw new IllegalStateException("Write virtual filesystem is not set on StorageRoot");
         }
@@ -199,13 +201,13 @@ public abstract class AbstractStorageRoot implements StorageRoot {
 
     @Override
     public List<String> getFolders() throws IOException {
-        ExtensionFileSystem fs = getReadFS();
-        return fs.listDirectories(".");
+        ReadOnlyFileSystem fs = getReadFS();
+        return FileSystemUtils.listDirectories(fs, "");
     }
 
     @Override
     public List<String> getObjectFolders() throws IOException {
-        ExtensionFileSystem fs = getReadFS();
+        ReadOnlyFileSystem fs = getReadFS();
         List<String> results = new ArrayList<>();
         List<String> topFolders = getFolders();
         for (String top : topFolders) {
@@ -217,14 +219,14 @@ public abstract class AbstractStorageRoot implements StorageRoot {
         return results;
     }
 
-    private void scanForObjectFolders(ExtensionFileSystem fs, String currentPath, List<String> results) throws IOException {
-        List<String> entries = fs.listEntries(currentPath);
+    private void scanForObjectFolders(ReadOnlyFileSystem fs, String currentPath, List<String> results) throws IOException {
+        List<String> entries = FileSystemUtils.listEntries(fs, currentPath);
         boolean hasFile = false;
         List<String> subDirs = new ArrayList<>();
 
         for (String entry : entries) {
             String fullPath = currentPath + "/" + entry;
-            if (fs.isDirectory(fullPath)) {
+            if (FileSystemUtils.isDirectory(fs, fullPath)) {
                 subDirs.add(fullPath);
             } else {
                 hasFile = true;
@@ -248,11 +250,11 @@ public abstract class AbstractStorageRoot implements StorageRoot {
             return false;
         }
         String folder = idToFolder(id);
-        ExtensionFileSystem fs = getReadFS();
-        if (!fs.exists(folder) || !fs.isDirectory(folder)) {
+        ReadOnlyFileSystem fs = getReadFS();
+        if (!FileSystemUtils.exists(fs, folder) || !FileSystemUtils.isDirectory(fs, folder)) {
             return false;
         }
-        List<String> entries = fs.listEntries(folder);
+        List<String> entries = FileSystemUtils.listEntries(fs, folder);
         return !entries.isEmpty();
     }
 
@@ -275,12 +277,12 @@ public abstract class AbstractStorageRoot implements StorageRoot {
 
     @Override
     public void checkDirectory() throws IOException {
-        ExtensionFileSystem fs = getReadFS();
-        List<String> entries = fs.listEntries(".");
+        ReadOnlyFileSystem fs = getReadFS();
+        List<String> entries = FileSystemUtils.listEntries(fs, "");
         OcflVersion foundVersion = null;
 
         for (String entry : entries) {
-            if (!fs.isDirectory(entry)) {
+            if (!FileSystemUtils.isDirectory(fs, entry)) {
                 Matcher matcher = OcflVersion.OCFL_STORAGE_ROOT_VERSION_NAMASTE_PATTERN.matcher(entry);
                 if (matcher.matches()) {
                     String verStr = matcher.group(1);

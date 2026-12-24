@@ -15,8 +15,9 @@
  */
 package org.objectspace.gocfl.ocfl.storageroot;
 
+import org.objectspace.filesystem.ReadOnlyFileSystem;
+import org.objectspace.filesystem.WritableFileSystem;
 import org.objectspace.gocfl.ocfl.extension.ExtensionManager;
-import org.objectspace.gocfl.ocfl.extension.io.ExtensionFileSystem;
 import org.objectspace.gocfl.ocfl.inventory.DigestAlgorithm;
 import org.objectspace.gocfl.ocfl.object.StatInfo;
 import org.objectspace.gocfl.ocfl.version.OcflVersion;
@@ -24,8 +25,6 @@ import org.objectspace.gocfl.ocfl.version.OcflVersion;
 import java.io.Closeable;
 import java.io.IOException;
 import java.io.Writer;
-import java.nio.file.FileSystem;
-import java.nio.file.Path;
 import java.util.List;
 
 /**
@@ -64,34 +63,14 @@ public interface StorageRoot extends Closeable {
      * @param sourceFS source virtual filesystem
      * @return this storage root instance for chaining
      */
-    StorageRoot withReadFS(ExtensionFileSystem sourceFS);
-
-    /**
-     * Sets the read-only filesystem from a standard Java NIO.2 {@link Path}.
-     *
-     * @param path source directory path
-     * @return this storage root instance for chaining
-     */
-    default StorageRoot withReadPath(java.nio.file.Path path) {
-        return withReadFS(ExtensionFileSystem.of(path));
-    }
-
-    /**
-     * Sets the read-only filesystem from a standard Java NIO.2 {@link java.nio.file.FileSystem}.
-     *
-     * @param fileSystem source filesystem
-     * @return this storage root instance for chaining
-     */
-    default StorageRoot withReadFS(java.nio.file.FileSystem fileSystem) {
-        return withReadFS(ExtensionFileSystem.of(fileSystem));
-    }
+    StorageRoot withReadFS(ReadOnlyFileSystem sourceFS);
 
     /**
      * Returns the read-only virtual filesystem.
      *
      * @return virtual filesystem
      */
-    ExtensionFileSystem getReadFS();
+    ReadOnlyFileSystem getReadFS();
 
     /**
      * Sets the writable virtual filesystem for the storage root.
@@ -99,34 +78,14 @@ public interface StorageRoot extends Closeable {
      * @param appendFS writable virtual filesystem
      * @return this storage root instance for chaining
      */
-    StorageRoot withWriteFS(ExtensionFileSystem appendFS);
-
-    /**
-     * Sets the writable filesystem from a standard Java NIO.2 {@link java.nio.file.Path}.
-     *
-     * @param path target directory path
-     * @return this storage root instance for chaining
-     */
-    default StorageRoot withWritePath(java.nio.file.Path path) {
-        return withWriteFS(ExtensionFileSystem.of(path));
-    }
-
-    /**
-     * Sets the writable filesystem from a standard Java NIO.2 {@link java.nio.file.FileSystem}.
-     *
-     * @param fileSystem target filesystem
-     * @return this storage root instance for chaining
-     */
-    default StorageRoot withWriteFS(java.nio.file.FileSystem fileSystem) {
-        return withWriteFS(ExtensionFileSystem.of(fileSystem));
-    }
+    StorageRoot withWriteFS(WritableFileSystem appendFS);
 
     /**
      * Returns the writable virtual filesystem.
      *
      * @return writable virtual filesystem
      */
-    ExtensionFileSystem getWriteFS();
+    WritableFileSystem getWriteFS();
 
     /**
      * Sets the extension manager for the storage root.

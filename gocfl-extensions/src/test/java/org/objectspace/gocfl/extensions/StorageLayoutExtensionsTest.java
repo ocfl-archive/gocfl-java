@@ -31,9 +31,11 @@ import org.objectspace.gocfl.extensions.layout0011.DirectCleanPathLayout0011Conf
 import org.objectspace.gocfl.extensions.layout0011.DirectCleanPathLayout0011Extension;
 import org.objectspace.gocfl.extensions.layout0012.HashAndNoPrefixIdNTupleStorageLayout0012Config;
 import org.objectspace.gocfl.extensions.layout0012.HashAndNoPrefixIdNTupleStorageLayout0012Extension;
+import org.objectspace.filesystem.WritableFileSystem;
+import org.objectspace.filesystem.memory.MemoryFileSystem;
 import org.objectspace.gocfl.ocfl.extension.Extension;
 import org.objectspace.gocfl.ocfl.extension.ExtensionFactory;
-import org.objectspace.gocfl.ocfl.extension.io.ExtensionFileSystem;
+import org.objectspace.gocfl.ocfl.extension.io.FileSystemUtils;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -56,9 +58,9 @@ public class StorageLayoutExtensionsTest {
         assertThat(ext.buildStorageRootPath(null, "my-obj-123")).isEqualTo("my-obj-123");
         assertThat(ext.buildStorageRootPath(null, "ark:/12345/bcd987")).isEqualTo("ark:/12345/bcd987");
 
-        ExtensionFileSystem fs = ExtensionFileSystem.inMemory();
+        WritableFileSystem fs = new MemoryFileSystem();
         ext.writeLayout(fs);
-        assertThat(fs.readString("ocfl_layout.json")).contains("0002-flat-direct-storage-layout");
+        assertThat(FileSystemUtils.readString(fs, "ocfl_layout.json")).contains("0002-flat-direct-storage-layout");
     }
 
     @Test

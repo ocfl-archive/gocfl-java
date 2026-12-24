@@ -42,10 +42,10 @@
             <artifactId>jte</artifactId>
         </dependency>
 
-        <!-- AWS S3 NIO SPI -->
+        <!-- Virtual FileSystem S3 backend -->
         <dependency>
-            <groupId>software.amazon.nio.s3</groupId>
-            <artifactId>aws-java-nio-spi-for-s3</artifactId>
+            <groupId>org.objectspace</groupId>
+            <artifactId>filesystem-s3</artifactId>
         </dependency>
 
         <!-- TOML & JSON Configuration -->
@@ -77,8 +77,8 @@
             <scope>test</scope>
         </dependency>
         <dependency>
-            <groupId>com.google.jimfs</groupId>
-            <artifactId>jimfs</artifactId>
+            <groupId>org.objectspace</groupId>
+            <artifactId>filesystem-memory</artifactId>
             <scope>test</scope>
         </dependency>
         <dependency>

@@ -22,10 +22,15 @@
             <artifactId>gocfl-utils</artifactId>
         </dependency>
 
-        <!-- In-Memory NIO.2 FileSystem -->
+        <!-- Virtual FileSystem -->
         <dependency>
-            <groupId>com.google.jimfs</groupId>
-            <artifactId>jimfs</artifactId>
+            <groupId>org.objectspace</groupId>
+            <artifactId>filesystem-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.objectspace</groupId>
+            <artifactId>filesystem-memory</artifactId>
+            <scope>test</scope>
         </dependency>
 
         <!-- JSON -->

@@ -113,7 +113,7 @@ sequenceDiagram
     Client->>Factory: newObject()
     Factory-->>Client: OcflObject bound to factory
 
-    Client->>Object: withWritePath(targetPath)
+    Client->>Object: withWriteFS(targetFS)
     Client->>Object: startUpdate("Initial commit", "Alice", "alice@example.org", false)
     Object->>Factory: newVersionWriter()
     Factory-->>Object: DefaultVersionWriter (configured with Logger & Extensions)

@@ -15,7 +15,7 @@
  */
 package org.objectspace.gocfl.ocfl.object;
 
-import org.objectspace.gocfl.ocfl.extension.io.ExtensionFileSystem;
+import org.objectspace.filesystem.WritableFileSystem;
 import org.objectspace.gocfl.ocfl.inventory.Metadata;
 import org.objectspace.gocfl.ocfl.inventory.VersionNumber;
 
@@ -52,7 +52,7 @@ public interface Extractor extends Closeable {
      * @param destFS destination filesystem
      * @return this extractor
      */
-    Extractor withDestFS(ExtensionFileSystem destFS);
+    Extractor withDestFS(WritableFileSystem destFS);
 
     /**
      * Opens an {@link InputStream} for a logical file in the object's HEAD state.

@@ -15,16 +15,20 @@
  */
 package org.objectspace.gocfl.cli.fs;
 
+import org.objectspace.filesystem.WritableFileSystem;
+import org.objectspace.filesystem.s3.S3FileSystem;
 import org.objectspace.gocfl.cli.config.S3Config;
-import org.objectspace.gocfl.ocfl.extension.io.ExtensionFileSystem;
+import org.objectspace.gocfl.ocfl.extension.io.FileSystemUtils;
 import picocli.CommandLine.ITypeConverter;
+import software.amazon.awssdk.auth.credentials.AwsBasicCredentials;
+import software.amazon.awssdk.auth.credentials.StaticCredentialsProvider;
+import software.amazon.awssdk.regions.Region;
+import software.amazon.awssdk.services.s3.S3Client;
+import software.amazon.awssdk.services.s3.S3ClientBuilder;
 
+import java.io.IOException;
 import java.net.URI;
-import java.nio.file.FileSystemNotFoundException;
-import java.nio.file.FileSystems;
 import java.nio.file.Path;
-import java.util.Collections;
-import java.util.Objects;
 
 /**
  * Universal path and file system resolver for gocfl-cli.
@@ -33,8 +37,8 @@ import java.util.Objects;
  * {@code file://} URIs, as well as Amazon S3 and S3-compatible storage URIs
  * ({@code s3://bucket/path}, {@code s3x://[key:secret@]endpoint/bucket/path}).</p>
  *
- * <p>Integrates with {@link S3Config} to inject S3 endpoints, credentials, and region
- * settings into the AWS Java NIO SPI provider.</p>
+ * <p>Integrates with {@link S3Config} to construct direct {@link S3FileSystem}
+ * instances using AWS SDK v2.</p>
  *
  * @author Juergen Enge
  */
@@ -76,49 +80,114 @@ public final class CliPathResolver implements ITypeConverter<Path> {
 
         String trimmed = input.trim();
 
-        if (!isWindowsDrivePath(trimmed) && (isS3Uri(trimmed) || isFileUri(trimmed))) {
+        if (!isWindowsDrivePath(trimmed) && isFileUri(trimmed)) {
             try {
-                URI uri = URI.create(trimmed);
-                try {
-                    return Path.of(uri);
-                } catch (FileSystemNotFoundException e) {
-                    try {
-                        FileSystems.newFileSystem(uri, Collections.emptyMap());
-                        return Path.of(uri);
-                    } catch (Exception ex) {
-                        throw new IllegalArgumentException("Failed to initialize file system for URI: " + trimmed, ex);
-                    }
-                }
-            } catch (IllegalArgumentException e) {
-                throw e;
+                return Path.of(URI.create(trimmed));
             } catch (Exception e) {
-                throw new IllegalArgumentException("Invalid URI: " + trimmed, e);
+                throw new IllegalArgumentException("Invalid file URI: " + trimmed, e);
             }
+        }
+
+        if (!isWindowsDrivePath(trimmed) && isS3Uri(trimmed)) {
+            throw new IllegalArgumentException("S3 URIs must be resolved via resolveFileSystem(): " + trimmed);
         }
 
         return Path.of(trimmed);
     }
 
     /**
-     * Resolves an input path or URI to an {@link ExtensionFileSystem}.
+     * Resolves an input path or URI to a {@link WritableFileSystem}.
      *
      * @param input local path string or URI
-     * @return ExtensionFileSystem rooted at the resolved path
+     * @return WritableFileSystem rooted at the resolved location
      */
-    public static ExtensionFileSystem resolveFileSystem(String input) {
+    public static WritableFileSystem resolveFileSystem(String input) {
         return resolveFileSystem(input, null);
     }
 
     /**
-     * Resolves an input path or URI to an {@link ExtensionFileSystem} with S3 configuration.
+     * Resolves an input path or URI to a {@link WritableFileSystem} with optional S3 configuration.
      *
-     * @param input local path string or URI
+     * @param input    local path string or URI
      * @param s3Config optional S3 configuration
-     * @return ExtensionFileSystem rooted at the resolved path
+     * @return WritableFileSystem rooted at the resolved location
      */
-    public static ExtensionFileSystem resolveFileSystem(String input, S3Config s3Config) {
-        Path path = resolvePath(input, s3Config);
-        return ExtensionFileSystem.of(path);
+    public static WritableFileSystem resolveFileSystem(String input, S3Config s3Config) {
+        if (input == null || input.isBlank()) {
+            throw new IllegalArgumentException("Path input cannot be null or empty");
+        }
+        if (s3Config != null) {
+            configureS3(s3Config);
+        }
+        String trimmed = input.trim();
+        if (!isWindowsDrivePath(trimmed) && isS3Uri(trimmed)) {
+            return createS3FileSystem(trimmed, s3Config);
+        }
+        Path path = resolvePath(trimmed, s3Config);
+        try {
+            return FileSystemUtils.openLocal(path);
+        } catch (IOException e) {
+            throw new IllegalArgumentException("Failed to open local filesystem for path: " + trimmed, e);
+        }
+    }
+
+    private static S3FileSystem createS3FileSystem(String s3Uri, S3Config s3Config) {
+        URI uri = URI.create(s3Uri);
+        String scheme = uri.getScheme();
+        String host = uri.getHost();
+        int port = uri.getPort();
+        String rawPath = uri.getPath() != null ? uri.getPath() : "";
+        while (rawPath.startsWith("/")) {
+            rawPath = rawPath.substring(1);
+        }
+
+        String endpoint = s3Config != null && s3Config.getEndpoint() != null && !s3Config.getEndpoint().isBlank()
+                ? s3Config.getEndpoint().trim()
+                : System.getProperty("aws.endpointUrl.s3");
+        String region = s3Config != null && s3Config.getRegion() != null && !s3Config.getRegion().isBlank()
+                ? s3Config.getRegion().trim()
+                : System.getProperty("aws.region", "us-east-1");
+        String accessKeyId = s3Config != null && s3Config.getAccessKeyId() != null && !s3Config.getAccessKeyId().isBlank()
+                ? s3Config.getAccessKeyId().trim()
+                : System.getProperty("aws.accessKeyId");
+        String secretKey = s3Config != null && s3Config.getAccessKey() != null && !s3Config.getAccessKey().isBlank()
+                ? s3Config.getAccessKey().trim()
+                : System.getProperty("aws.secretAccessKey");
+
+        String basePrefix;
+        if ("s3x".equalsIgnoreCase(scheme)) {
+            if (uri.getUserInfo() != null && !uri.getUserInfo().isBlank()) {
+                String[] parts = uri.getUserInfo().split(":", 2);
+                if (parts.length > 0 && !parts[0].isBlank()) {
+                    accessKeyId = parts[0];
+                }
+                if (parts.length > 1 && !parts[1].isBlank()) {
+                    secretKey = parts[1];
+                }
+            }
+            if (host != null && !host.isBlank()) {
+                endpoint = "https://" + host + (port >= 0 ? ":" + port : "");
+            }
+            basePrefix = rawPath;
+        } else {
+            if (host == null || host.isBlank()) {
+                throw new IllegalArgumentException("Missing S3 bucket name in URI: " + s3Uri);
+            }
+            basePrefix = rawPath.isEmpty() ? host : host + "/" + rawPath;
+        }
+
+        S3ClientBuilder builder = S3Client.builder()
+                .region(Region.of(region))
+                .forcePathStyle(true);
+        if (endpoint != null && !endpoint.isBlank()) {
+            builder.endpointOverride(URI.create(endpoint));
+        }
+        if (accessKeyId != null && !accessKeyId.isBlank() && secretKey != null && !secretKey.isBlank()) {
+            builder.credentialsProvider(StaticCredentialsProvider.create(
+                    AwsBasicCredentials.create(accessKeyId, secretKey)));
+        }
+
+        return new S3FileSystem(builder.build(), basePrefix, false, true);
     }
 
     /**

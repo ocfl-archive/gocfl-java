@@ -15,8 +15,10 @@
  */
 package org.objectspace.gocfl.ocfl.object.impl;
 
+import org.objectspace.filesystem.ReadOnlyFileSystem;
+import org.objectspace.filesystem.WritableFileSystem;
 import org.objectspace.gocfl.ocfl.extension.ExtensionManager;
-import org.objectspace.gocfl.ocfl.extension.io.ExtensionFileSystem;
+import org.objectspace.gocfl.ocfl.extension.io.FileSystemUtils;
 import org.objectspace.gocfl.ocfl.inventory.DigestAlgorithm;
 import org.objectspace.gocfl.ocfl.inventory.Fixity;
 import org.objectspace.gocfl.ocfl.inventory.Inventory;
@@ -134,18 +136,18 @@ public class DefaultVersionWriter implements VersionWriter {
     }
 
     @Override
-    public void addFolder(ExtensionFileSystem sourceFS, boolean checkDuplicate, String area) throws IOException {
+    public void addFolder(ReadOnlyFileSystem sourceFS, boolean checkDuplicate, String area) throws IOException {
         if (sourceFS == null) {
             throw new IllegalArgumentException("sourceFS must not be null");
         }
-        addFolderRecursive(sourceFS, ".", checkDuplicate, area);
+        addFolderRecursive(sourceFS, "", checkDuplicate, area);
     }
 
-    private void addFolderRecursive(ExtensionFileSystem sourceFS, String currentDir, boolean checkDuplicate, String area) throws IOException {
-        List<String> entries = sourceFS.listEntries(currentDir);
+    private void addFolderRecursive(ReadOnlyFileSystem sourceFS, String currentDir, boolean checkDuplicate, String area) throws IOException {
+        List<String> entries = FileSystemUtils.listEntries(sourceFS, currentDir);
         for (String entry : entries) {
-            String path = ".".equals(currentDir) ? entry : currentDir + "/" + entry;
-            if (sourceFS.isDirectory(path)) {
+            String path = currentDir.isEmpty() ? entry : currentDir + "/" + entry;
+            if (FileSystemUtils.isDirectory(sourceFS, path)) {
                 addFolderRecursive(sourceFS, path, checkDuplicate, area);
             } else {
                 addFile(sourceFS, path, checkDuplicate, area, false, false);
@@ -154,11 +156,11 @@ public class DefaultVersionWriter implements VersionWriter {
     }
 
     @Override
-    public void addFile(ExtensionFileSystem sourceFS, String path, boolean checkDuplicate, String area, boolean noExtensionHook, boolean isDir) throws IOException {
+    public void addFile(ReadOnlyFileSystem sourceFS, String path, boolean checkDuplicate, String area, boolean noExtensionHook, boolean isDir) throws IOException {
         if (sourceFS == null) {
             throw new IllegalArgumentException("sourceFS must not be null");
         }
-        try (InputStream in = sourceFS.openInputStream(path)) {
+        try (InputStream in = FileSystemUtils.openInputStream(sourceFS, path)) {
             addReader(in, List.of(path), area, noExtensionHook, isDir);
         }
     }
@@ -191,7 +193,7 @@ public class DefaultVersionWriter implements VersionWriter {
             object.getExtensionManager().addFileBefore(internalPath, area);
         }
 
-        ExtensionFileSystem writeFS = object.getWriteFS();
+        WritableFileSystem writeFS = object.getWriteFS();
 
         // Configure multi-digest calculation via ChecksumOutputStream
         DigestAlgorithm primaryAlg = inv.getDigestAlgorithm();
@@ -219,7 +221,7 @@ public class DefaultVersionWriter implements VersionWriter {
 
         // Stream into destination file while computing checksums
         Map<org.objectspace.gocfl.utils.checksum.DigestAlgorithm, String> calculatedDigests;
-        try (OutputStream fileOut = writeFS.openOutputStream(manifestPath);
+        try (OutputStream fileOut = FileSystemUtils.createOutputStream(writeFS, manifestPath);
              ChecksumOutputStream checksumOut = new ChecksumOutputStream(utilsAlgs, fileOut)) {
             input.transferTo(checksumOut);
             checksumOut.flush();
@@ -237,7 +239,7 @@ public class DefaultVersionWriter implements VersionWriter {
             if (existingFiles != null && !existingFiles.isEmpty() && !existingFiles.contains(manifestPath)) {
                 isDuplicate = true;
                 try {
-                    writeFS.delete(manifestPath);
+                    FileSystemUtils.delete(writeFS, manifestPath);
                 } catch (Exception ignored) {
                 }
             } else {
@@ -309,7 +311,7 @@ public class DefaultVersionWriter implements VersionWriter {
     }
 
     @Override
-    public ExtensionFileSystem getFS() {
+    public WritableFileSystem getFS() {
         return object != null ? object.getWriteFS() : null;
     }
 
@@ -357,7 +359,7 @@ public class DefaultVersionWriter implements VersionWriter {
             object.getExtensionManager().updateObjectBefore(this);
         }
 
-        ExtensionFileSystem writeFS = object.getWriteFS();
+        WritableFileSystem writeFS = object.getWriteFS();
 
         // 0. Handle Transparent Version Upgrade ("Upgrade on Write")
         OcflVersion targetVersion = object.getTargetVersion();
@@ -365,17 +367,17 @@ public class DefaultVersionWriter implements VersionWriter {
         if (targetVersion != null && currentVersion != null && targetVersion.isGreaterThan(currentVersion)) {
             // Delete old namaste file(s)
             String oldNamaste = currentVersion.getObjectNamasteFileName();
-            if (writeFS.exists(oldNamaste)) {
+            if (FileSystemUtils.exists(writeFS, oldNamaste)) {
                 try {
-                    writeFS.delete(oldNamaste);
+                    FileSystemUtils.delete(writeFS, oldNamaste);
                 } catch (Exception ignored) {
                 }
             }
             try {
-                List<String> entries = writeFS.listEntries(".");
+                List<String> entries = FileSystemUtils.listEntries(writeFS, "");
                 for (String entry : entries) {
-                    if (!writeFS.isDirectory(entry) && entry.startsWith("0=ocfl_object_") && !entry.equals(targetVersion.getObjectNamasteFileName())) {
-                        writeFS.delete(entry);
+                    if (!FileSystemUtils.isDirectory(writeFS, entry) && entry.startsWith("0=ocfl_object_") && !entry.equals(targetVersion.getObjectNamasteFileName())) {
+                        FileSystemUtils.delete(writeFS, entry);
                     }
                 }
             } catch (Exception ignored) {
@@ -383,7 +385,7 @@ public class DefaultVersionWriter implements VersionWriter {
 
             // Write new namaste declaration
             String newNamaste = targetVersion.getObjectNamasteFileName();
-            writeFS.writeString(newNamaste, targetVersion.getObjectNamasteContent() + "\n");
+            FileSystemUtils.writeString(writeFS, newNamaste, targetVersion.getObjectNamasteContent() + "\n");
 
             // Update inventory specification URL
             inv.setType(InventorySpec.fromVersion(targetVersion).getUrl());
@@ -400,12 +402,12 @@ public class DefaultVersionWriter implements VersionWriter {
 
         // 1. Write inventory in version folder (e.g. v1/inventory.json and v1/inventory.json.sha512)
         String vDir = versionNumber.toString();
-        writeFS.writeString(vDir + "/inventory.json", json);
-        writeFS.writeString(vDir + "/inventory.json" + sidecarExtension, sidecarDigest + " inventory.json\n");
+        FileSystemUtils.writeString(writeFS, vDir + "/inventory.json", json);
+        FileSystemUtils.writeString(writeFS, vDir + "/inventory.json" + sidecarExtension, sidecarDigest + " inventory.json\n");
 
         // 2. Write inventory in root folder (inventory.json and inventory.json.sha512)
-        writeFS.writeString("inventory.json", json);
-        writeFS.writeString("inventory.json" + sidecarExtension, sidecarDigest + " inventory.json\n");
+        FileSystemUtils.writeString(writeFS, "inventory.json", json);
+        FileSystemUtils.writeString(writeFS, "inventory.json" + sidecarExtension, sidecarDigest + " inventory.json\n");
 
         if (object.getExtensionManager() != null) {
             object.getExtensionManager().updateObjectAfter(this);

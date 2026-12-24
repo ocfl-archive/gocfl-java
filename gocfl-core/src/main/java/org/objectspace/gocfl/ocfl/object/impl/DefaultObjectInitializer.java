@@ -15,8 +15,9 @@
  */
 package org.objectspace.gocfl.ocfl.object.impl;
 
+import org.objectspace.filesystem.WritableFileSystem;
 import org.objectspace.gocfl.ocfl.extension.ExtensionManager;
-import org.objectspace.gocfl.ocfl.extension.io.ExtensionFileSystem;
+import org.objectspace.gocfl.ocfl.extension.io.FileSystemUtils;
 import org.objectspace.gocfl.ocfl.inventory.DigestAlgorithm;
 import org.objectspace.gocfl.ocfl.inventory.Fixity;
 import org.objectspace.gocfl.ocfl.inventory.Inventory;
@@ -85,13 +86,13 @@ public class DefaultObjectInitializer implements Initializer {
         if (id == null || id.isBlank()) {
             throw new IllegalArgumentException("Object ID must not be null or blank");
         }
-        ExtensionFileSystem writeFS = object.getWriteFS();
+        WritableFileSystem writeFS = object.getWriteFS();
         if (writeFS == null) {
             throw new IOException("OcflObject write filesystem is null");
         }
 
         // Check if directory already has files
-        List<String> entries = writeFS.listEntries(".");
+        List<String> entries = FileSystemUtils.listEntries(writeFS, "");
         for (String entry : entries) {
             if (entry.startsWith("0=ocfl_object_")) {
                 throw new IOException("Cannot initialize object: already contains conformance declaration " + entry);
@@ -106,12 +107,12 @@ public class DefaultObjectInitializer implements Initializer {
         // 1. Write Object Conformance Declaration (0=ocfl_object_1.x)
         String conformanceFileName = version.getObjectNamasteFileName();
         String conformanceContent = version.getObjectNamasteContent() + "\n";
-        writeFS.writeString(conformanceFileName, conformanceContent);
+        FileSystemUtils.writeString(writeFS, conformanceFileName, conformanceContent);
 
         // 2. Initialize Extensions
         ExtensionManager extensionManager = object.getExtensionManager();
         if (extensionManager != null) {
-            ExtensionFileSystem extFS = writeFS.subFileSystem("extensions");
+            WritableFileSystem extFS = FileSystemUtils.subWrite(writeFS, "extensions");
             extensionManager.writeConfig(extFS);
         }
 

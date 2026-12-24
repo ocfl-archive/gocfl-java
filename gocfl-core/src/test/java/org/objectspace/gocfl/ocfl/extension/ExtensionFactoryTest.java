@@ -16,10 +16,12 @@
 package org.objectspace.gocfl.ocfl.extension;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import org.objectspace.filesystem.ReadOnlyFileSystem;
+import org.objectspace.filesystem.WritableFileSystem;
+import org.objectspace.filesystem.memory.MemoryFileSystem;
 import org.objectspace.gocfl.extensions.initial.InitialExtensionImpl;
 import org.objectspace.gocfl.extensions.manager.GocflExtensionManager;
-import org.objectspace.gocfl.ocfl.extension.impl.DefaultExtensionFactory;
-import org.objectspace.gocfl.ocfl.extension.io.ExtensionFileSystem;
+import org.objectspace.gocfl.ocfl.extension.io.FileSystemUtils;
 import org.objectspace.gocfl.ocfl.logger.OcflLogger;
 import org.objectspace.gocfl.ocfl.validation.ErrorCode;
 import org.objectspace.gocfl.ocfl.validation.ValidationStatus;
@@ -51,7 +53,7 @@ public class ExtensionFactoryTest {
         }
 
         @Override
-        public void load(JsonNode data, ExtensionFileSystem extFS) {
+        public void load(JsonNode data, ReadOnlyFileSystem extFS) {
             if (data != null && data.has("customParam")) {
                 this.customParam = data.get("customParam").asText();
             }
@@ -61,8 +63,8 @@ public class ExtensionFactoryTest {
         public void setParams(Map<String, String> params) {}
 
         @Override
-        public void writeConfig(ExtensionFileSystem fsys) throws IOException {
-            fsys.writeString("config.json", "{\"extensionName\": \"" + name + "\", \"customParam\": \"" + customParam + "\"}");
+        public void writeConfig(WritableFileSystem fsys) throws IOException {
+            FileSystemUtils.writeString(fsys, "config.json", "{\"extensionName\": \"" + name + "\", \"customParam\": \"" + customParam + "\"}");
         }
 
         @Override
@@ -88,7 +90,7 @@ public class ExtensionFactoryTest {
     @DisplayName("Should load default manager and initial from empty filesystem")
     void testLoadEmptyDirectory() throws IOException {
         ExtensionFactory factory = ExtensionFactory.create();
-        ExtensionFileSystem fs = ExtensionFileSystem.inMemory();
+        WritableFileSystem fs = new MemoryFileSystem();
 
         ExtensionManager manager = factory.loadExtensionManager(fs);
 
@@ -105,9 +107,9 @@ public class ExtensionFactoryTest {
         ExtensionFactory factory = ExtensionFactory.create();
         factory.registerExtension("custom-extension-001", CustomExtension::new, "Custom Doc");
 
-        ExtensionFileSystem fs = ExtensionFileSystem.inMemory();
-        ExtensionFileSystem extSub = fs.subFileSystem("custom-extension-001");
-        extSub.writeString("config.json", "{\"extensionName\": \"custom-extension-001\", \"customParam\": \"val123\"}");
+        WritableFileSystem fs = new MemoryFileSystem();
+        WritableFileSystem extSub = FileSystemUtils.subWrite(fs, "custom-extension-001");
+        FileSystemUtils.writeString(extSub, "config.json", "{\"extensionName\": \"custom-extension-001\", \"customParam\": \"val123\"}");
 
         ExtensionManager manager = factory.loadExtensionManager(fs);
 
@@ -126,8 +128,8 @@ public class ExtensionFactoryTest {
         OcflLogger logger = OcflLogger.nop().withValidationStatus(status);
         ExtensionFactory factory = ExtensionFactory.create(Map.of(), logger);
 
-        ExtensionFileSystem fs = ExtensionFileSystem.inMemory();
-        fs.writeString("invalid_file.txt", "not a folder");
+        WritableFileSystem fs = new MemoryFileSystem();
+        FileSystemUtils.writeString(fs, "invalid_file.txt", "not a folder");
 
         factory.loadExtensionManager(fs);
 
@@ -155,9 +157,9 @@ public class ExtensionFactoryTest {
         ExtensionFactory factory = ExtensionFactory.create(Map.of(), logger);
         factory.registerExtension("custom-extension-001", CustomExtension::new, "Custom Doc");
 
-        ExtensionFileSystem fs = ExtensionFileSystem.inMemory();
-        ExtensionFileSystem extSub = fs.subFileSystem("custom-extension-001");
-        extSub.writeString("config.json", "{\"customParam\": \"val456\"}");
+        WritableFileSystem fs = new MemoryFileSystem();
+        WritableFileSystem extSub = FileSystemUtils.subWrite(fs, "custom-extension-001");
+        FileSystemUtils.writeString(extSub, "config.json", "{\"customParam\": \"val456\"}");
 
         ExtensionManager manager = factory.loadExtensionManager(fs);
 
@@ -177,9 +179,9 @@ public class ExtensionFactoryTest {
         ExtensionFactory factory = ExtensionFactory.create(Map.of(ExtensionFactory.PARAM_STRICT_EXTENSION_CONFIG, "true"), logger);
         factory.registerExtension("custom-extension-001", CustomExtension::new, "Custom Doc");
 
-        ExtensionFileSystem fs = ExtensionFileSystem.inMemory();
-        ExtensionFileSystem extSub = fs.subFileSystem("custom-extension-001");
-        extSub.writeString("config.json", "{\"customParam\": \"val456\"}");
+        WritableFileSystem fs = new MemoryFileSystem();
+        WritableFileSystem extSub = FileSystemUtils.subWrite(fs, "custom-extension-001");
+        FileSystemUtils.writeString(extSub, "config.json", "{\"customParam\": \"val456\"}");
 
         assertThatThrownBy(() -> factory.loadExtensionManager(fs))
                 .isInstanceOf(IOException.class)
@@ -196,9 +198,9 @@ public class ExtensionFactoryTest {
         ExtensionFactory factory = ExtensionFactory.create(Map.of(), logger);
         factory.registerExtension("custom-extension-001", CustomExtension::new, "Custom Doc");
 
-        ExtensionFileSystem fs = ExtensionFileSystem.inMemory();
-        ExtensionFileSystem extSub = fs.subFileSystem("custom-extension-001");
-        extSub.writeString("config.json", "{\"customParam\": \"val456\"}");
+        WritableFileSystem fs = new MemoryFileSystem();
+        WritableFileSystem extSub = FileSystemUtils.subWrite(fs, "custom-extension-001");
+        FileSystemUtils.writeString(extSub, "config.json", "{\"customParam\": \"val456\"}");
 
         ExtensionManager manager = factory.loadExtensionManager(fs);
 

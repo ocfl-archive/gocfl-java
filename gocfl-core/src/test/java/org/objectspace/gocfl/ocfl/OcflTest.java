@@ -15,7 +15,9 @@
  */
 package org.objectspace.gocfl.ocfl;
 
-import org.objectspace.gocfl.ocfl.extension.io.ExtensionFileSystem;
+import org.objectspace.filesystem.WritableFileSystem;
+import org.objectspace.filesystem.memory.MemoryFileSystem;
+import org.objectspace.gocfl.ocfl.extension.io.FileSystemUtils;
 import org.objectspace.gocfl.ocfl.inventory.DigestAlgorithm;
 import org.objectspace.gocfl.ocfl.inventory.Metadata;
 import org.objectspace.gocfl.ocfl.inventory.VersionNumber;
@@ -48,8 +50,8 @@ public class OcflTest {
         @Test
         @DisplayName("Should detect object version from Namaste file")
         void testDetectObjectVersion() throws IOException {
-            try (ExtensionFileSystem fs = ExtensionFileSystem.inMemory()) {
-                fs.writeString("0=ocfl_object_1.1", "ocfl_object_1.1\n");
+            try (WritableFileSystem fs = new MemoryFileSystem()) {
+                FileSystemUtils.writeString(fs, "0=ocfl_object_1.1", "ocfl_object_1.1\n");
                 Optional<OcflVersion> ver = Ocfl.detectObjectVersion(fs);
                 assertThat(ver).contains(OcflVersion.V1_1);
             }
@@ -58,8 +60,8 @@ public class OcflTest {
         @Test
         @DisplayName("Should detect storage root version from Namaste file")
         void testDetectStorageRootVersion() throws IOException {
-            try (ExtensionFileSystem fs = ExtensionFileSystem.inMemory()) {
-                fs.writeString("0=ocfl_1.1", "ocfl_1.1\n");
+            try (WritableFileSystem fs = new MemoryFileSystem()) {
+                FileSystemUtils.writeString(fs, "0=ocfl_1.1", "ocfl_1.1\n");
                 Optional<OcflVersion> ver = Ocfl.detectStorageRootVersion(fs);
                 assertThat(ver).contains(OcflVersion.V1_1);
             }
@@ -68,7 +70,7 @@ public class OcflTest {
         @Test
         @DisplayName("Should return empty when no Namaste file exists")
         void testDetectVersionEmpty() throws IOException {
-            try (ExtensionFileSystem fs = ExtensionFileSystem.inMemory()) {
+            try (WritableFileSystem fs = new MemoryFileSystem()) {
                 assertThat(Ocfl.detectObjectVersion(fs)).isEmpty();
                 assertThat(Ocfl.detectStorageRootVersion(fs)).isEmpty();
             }
@@ -82,11 +84,11 @@ public class OcflTest {
         @Test
         @DisplayName("Should initialize and load storage root in memory")
         void testInitAndLoadStorageRootInMemory() throws IOException {
-            try (ExtensionFileSystem fs = ExtensionFileSystem.inMemory()) {
+            try (WritableFileSystem fs = new MemoryFileSystem()) {
                 // 1. Initialize
                 StorageRoot sr = Ocfl.initStorageRoot(fs, OcflVersion.V1_1, DigestAlgorithm.SHA512, null, null, OcflLogger.nop());
                 assertThat(sr).isNotNull();
-                assertThat(fs.exists("0=ocfl_1.1")).isTrue();
+                assertThat(FileSystemUtils.exists(fs, "0=ocfl_1.1")).isTrue();
 
                 // 2. Load
                 StorageRoot loadedSr = Ocfl.loadStorageRoot(fs, null, null, OcflLogger.nop());
@@ -122,22 +124,22 @@ public class OcflTest {
         @Test
         @DisplayName("Should initialize, mutate, validate, extract metadata and files")
         void testCompleteObjectWorkflowInMemory() throws IOException {
-            try (ExtensionFileSystem objFS = ExtensionFileSystem.inMemory();
-                 ExtensionFileSystem exportFS = ExtensionFileSystem.inMemory()) {
+            try (WritableFileSystem objFS = new MemoryFileSystem();
+                 WritableFileSystem exportFS = new MemoryFileSystem()) {
 
                 // 1. Initialize Object
                 OcflObject obj = Ocfl.initObject(objFS, OcflVersion.V1_1, "urn:example:doc001", DigestAlgorithm.SHA512, null, null, OcflLogger.nop());
                 assertThat(obj).isNotNull();
-                assertThat(objFS.exists("0=ocfl_object_1.1")).isTrue();
+                assertThat(FileSystemUtils.exists(objFS, "0=ocfl_object_1.1")).isTrue();
 
                 // 2. Add files and commit v1
                 try (VersionWriter writer = obj.startUpdate("Initial version commit", "Alice", "alice@example.com", false)) {
                     writer.addData("Hello OCFL Java".getBytes(StandardCharsets.UTF_8), "data/sample.txt", true, "", false, false);
                 }
 
-                assertThat(objFS.exists("inventory.json")).isTrue();
-                assertThat(objFS.exists("inventory.json.sha512")).isTrue();
-                assertThat(objFS.exists("v1/content/data/sample.txt")).isTrue();
+                assertThat(FileSystemUtils.exists(objFS, "inventory.json")).isTrue();
+                assertThat(FileSystemUtils.exists(objFS, "inventory.json.sha512")).isTrue();
+                assertThat(FileSystemUtils.exists(objFS, "v1/content/data/sample.txt")).isTrue();
 
                 // 3. Load Object
                 OcflObject loadedObj = Ocfl.loadObject(objFS, OcflLogger.nop());
@@ -162,8 +164,8 @@ public class OcflTest {
 
                 // 6. Extract Files to Destination
                 Ocfl.extract(objFS, exportFS, VersionNumber.of(1), true, "content", OcflLogger.nop());
-                assertThat(exportFS.exists("data/sample.txt")).isTrue();
-                assertThat(exportFS.readString("data/sample.txt")).isEqualTo("Hello OCFL Java");
+                assertThat(FileSystemUtils.exists(exportFS, "data/sample.txt")).isTrue();
+                assertThat(FileSystemUtils.readString(exportFS, "data/sample.txt")).isEqualTo("Hello OCFL Java");
             }
         }
 

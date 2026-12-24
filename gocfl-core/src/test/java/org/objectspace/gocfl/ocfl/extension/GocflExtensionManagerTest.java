@@ -17,12 +17,15 @@ package org.objectspace.gocfl.ocfl.extension;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.objectspace.filesystem.ReadOnlyFileSystem;
+import org.objectspace.filesystem.WritableFileSystem;
+import org.objectspace.filesystem.memory.MemoryFileSystem;
 import org.objectspace.gocfl.ocfl.extension.config.ManagerConfig;
 import org.objectspace.gocfl.ocfl.extension.hook.ExtensionObjectContentPath;
 import org.objectspace.gocfl.ocfl.extension.hook.ExtensionStorageRootPath;
 import org.objectspace.gocfl.extensions.initial.InitialExtensionImpl;
 import org.objectspace.gocfl.extensions.manager.GocflExtensionManager;
-import org.objectspace.gocfl.ocfl.extension.io.ExtensionFileSystem;
+import org.objectspace.gocfl.ocfl.extension.io.FileSystemUtils;
 import org.objectspace.gocfl.ocfl.logger.OcflLogger;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -58,14 +61,14 @@ public class GocflExtensionManagerTest {
         }
 
         @Override
-        public void load(JsonNode data, ExtensionFileSystem extFS) {}
+        public void load(JsonNode data, ReadOnlyFileSystem extFS) {}
 
         @Override
         public void setParams(Map<String, String> params) {}
 
         @Override
-        public void writeConfig(ExtensionFileSystem fsys) throws IOException {
-            fsys.writeString("config.json", "{\"extensionName\": \"" + name + "\"}");
+        public void writeConfig(WritableFileSystem fsys) throws IOException {
+            FileSystemUtils.writeString(fsys, "config.json", "{\"extensionName\": \"" + name + "\"}");
         }
 
         @Override
@@ -111,14 +114,14 @@ public class GocflExtensionManagerTest {
         }
 
         @Override
-        public void load(JsonNode data, ExtensionFileSystem extFS) {}
+        public void load(JsonNode data, ReadOnlyFileSystem extFS) {}
 
         @Override
         public void setParams(Map<String, String> params) {}
 
         @Override
-        public void writeConfig(ExtensionFileSystem fsys) throws IOException {
-            fsys.writeString("config.json", "{\"extensionName\": \"" + name + "\"}");
+        public void writeConfig(WritableFileSystem fsys) throws IOException {
+            FileSystemUtils.writeString(fsys, "config.json", "{\"extensionName\": \"" + name + "\"}");
         }
 
         @Override
@@ -145,8 +148,8 @@ public class GocflExtensionManagerTest {
         }
 
         @Override
-        public void writeLayout(ExtensionFileSystem fsys) throws IOException {
-            fsys.writeString("ocfl_layout.json", "{\"extension\": \"" + name + "\"}");
+        public void writeLayout(WritableFileSystem fsys) throws IOException {
+            FileSystemUtils.writeString(fsys, "ocfl_layout.json", "{\"extension\": \"" + name + "\"}");
         }
     }
 
@@ -197,11 +200,11 @@ public class GocflExtensionManagerTest {
         manager.add(new DummyLayoutExtension("0002-flat-direct-storage-layout"));
         manager.finalizeManager();
 
-        ExtensionFileSystem fs = ExtensionFileSystem.inMemory();
+        WritableFileSystem fs = new MemoryFileSystem();
         manager.writeLayout(fs);
 
-        assertThat(fs.exists("ocfl_layout.json")).isTrue();
-        assertThat(fs.readString("ocfl_layout.json")).contains("0002-flat-direct-storage-layout");
+        assertThat(FileSystemUtils.exists(fs, "ocfl_layout.json")).isTrue();
+        assertThat(FileSystemUtils.readString(fs, "ocfl_layout.json")).contains("0002-flat-direct-storage-layout");
     }
 
     @Test
@@ -212,11 +215,11 @@ public class GocflExtensionManagerTest {
         manager.add(new DummyLayoutExtension("layout-2"));
         manager.finalizeManager();
 
-        ExtensionFileSystem fs = ExtensionFileSystem.inMemory();
+        WritableFileSystem fs = new MemoryFileSystem();
         manager.writeLayout(fs);
 
-        assertThat(fs.exists("ocfl_layout.json")).isTrue();
-        String json = fs.readString("ocfl_layout.json");
+        assertThat(FileSystemUtils.exists(fs, "ocfl_layout.json")).isTrue();
+        String json = FileSystemUtils.readString(fs, "ocfl_layout.json");
         assertThat(json).contains("NNNN-gocfl-extension-manager");
     }
 
@@ -227,12 +230,12 @@ public class GocflExtensionManagerTest {
         manager.setInitial(new InitialExtensionImpl());
         manager.add(new DummyContentPathExtension("ext-content"));
 
-        ExtensionFileSystem fs = ExtensionFileSystem.inMemory();
+        WritableFileSystem fs = new MemoryFileSystem();
         manager.writeConfig(fs);
 
-        assertThat(fs.exists("ext-content/config.json")).isTrue();
-        assertThat(fs.exists("initial/config.json")).isTrue();
-        assertThat(fs.exists("NNNN-gocfl-extension-manager/config.json")).isTrue();
+        assertThat(FileSystemUtils.exists(fs, "ext-content/config.json")).isTrue();
+        assertThat(FileSystemUtils.exists(fs, "initial/config.json")).isTrue();
+        assertThat(FileSystemUtils.exists(fs, "NNNN-gocfl-extension-manager/config.json")).isTrue();
     }
 
     @Test

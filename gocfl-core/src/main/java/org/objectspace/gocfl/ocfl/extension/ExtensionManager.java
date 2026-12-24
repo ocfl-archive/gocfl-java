@@ -15,7 +15,7 @@
  */
 package org.objectspace.gocfl.ocfl.extension;
 
-import org.objectspace.gocfl.ocfl.extension.io.ExtensionFileSystem;
+import org.objectspace.filesystem.WritableFileSystem;
 
 import java.io.IOException;
 import java.util.List;
@@ -84,7 +84,7 @@ public interface ExtensionManager extends Extension {
      * @param fsys virtual file system of the storage root
      * @throws IOException if writing fails
      */
-    void storeRootLayout(ExtensionFileSystem fsys) throws IOException;
+    void storeRootLayout(WritableFileSystem fsys) throws IOException;
 
     /**
      * Writes the top-level {@code ocfl_layout.json} configuration.
@@ -92,7 +92,7 @@ public interface ExtensionManager extends Extension {
      * @param fsys virtual file system of the storage root
      * @throws IOException if writing fails
      */
-    void writeLayout(ExtensionFileSystem fsys) throws IOException;
+    void writeLayout(WritableFileSystem fsys) throws IOException;
 
     /**
      * Builds the storage root folder path for the given object ID.

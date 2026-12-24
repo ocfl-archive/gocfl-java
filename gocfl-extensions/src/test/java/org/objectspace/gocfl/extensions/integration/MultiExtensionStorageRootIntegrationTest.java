@@ -15,8 +15,8 @@
  */
 package org.objectspace.gocfl.extensions.integration;
 
-import com.google.common.jimfs.Configuration;
-import com.google.common.jimfs.Jimfs;
+import org.objectspace.filesystem.WritableFileSystem;
+import org.objectspace.filesystem.memory.MemoryFileSystem;
 import org.objectspace.gocfl.extensions.GocflExtensions;
 import org.objectspace.gocfl.extensions.digest0009.DigestAlgorithms0009Extension;
 import org.objectspace.gocfl.extensions.layout0004.HashedNTupleStorageLayout0004Config;
@@ -25,6 +25,7 @@ import org.objectspace.gocfl.extensions.layout0011.DirectCleanPathLayout0011Conf
 import org.objectspace.gocfl.extensions.layout0011.DirectCleanPathLayout0011Extension;
 import org.objectspace.gocfl.ocfl.Ocfl;
 import org.objectspace.gocfl.ocfl.extension.ExtensionFactory;
+import org.objectspace.gocfl.ocfl.extension.io.FileSystemUtils;
 import org.objectspace.gocfl.ocfl.factory.OcflFactory;
 import org.objectspace.gocfl.ocfl.inventory.DigestAlgorithm;
 import org.objectspace.gocfl.ocfl.inventory.Fixity;
@@ -40,7 +41,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.DisabledIfEnvironmentVariable;
 import org.junit.jupiter.api.io.TempDir;
 
-import java.nio.file.FileSystem;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -49,7 +49,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * End-to-end integration test combining multiple extensions (layout 0004, fixity 0009, sanitization 0011)
- * across multi-version lifecycles, file deduplication, and Google Jimfs in-memory storage.
+ * across multi-version lifecycles, file deduplication, and {@link MemoryFileSystem} in-memory storage.
  *
  * @author Juergen Enge
  */
@@ -60,12 +60,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 public class MultiExtensionStorageRootIntegrationTest {
 
     @Test
-    @DisplayName("Should orchestrate multiple extensions with deduplication and in-memory Jimfs")
+    @DisplayName("Should orchestrate multiple extensions with deduplication and in-memory MemoryFileSystem")
     public void testMultiExtensionInMemoryE2E() throws Exception {
-        try (FileSystem fs = Jimfs.newFileSystem(Configuration.unix())) {
-            Path rootPath = fs.getPath("/ocfl-repo");
-            Files.createDirectories(rootPath);
-
+        try (WritableFileSystem rootFS = new MemoryFileSystem()) {
             // 1. Setup factory with combined extensions:
             // - StorageRoot default: 0004 Hashed N-Tuple layout
             // - Object default: 0009 Fixity Digest Algorithms (all 9 algorithms)
@@ -80,16 +77,15 @@ public class MultiExtensionStorageRootIntegrationTest {
 
             // 2. Initialize storage root
             StorageRoot sr = srFactory.newStorageRoot();
-            sr.withWritePath(rootPath).withReadPath(rootPath);
+            sr.withWriteFS(rootFS).withReadFS(rootFS);
             sr.getInitializer().init();
 
             String objectId = "ark:/12345/collection-item-99";
             String relFolder = sr.idToFolder(objectId);
-            Path objectPath = rootPath.resolve(relFolder);
-            Files.createDirectories(objectPath);
+            WritableFileSystem objectFS = FileSystemUtils.subWrite(rootFS, relFolder);
 
             OcflObject obj = objFactory.newObject();
-            obj.withWritePath(objectPath).withReadPath(objectPath);
+            obj.withWriteFS(objectFS).withReadFS(objectFS);
             obj.getInitializer().init(objectId, DigestAlgorithm.SHA512, List.of());
 
             String reusedContent = "Payload that will be created in v1, deleted in v2, and restored in v3";
@@ -113,8 +109,8 @@ public class MultiExtensionStorageRootIntegrationTest {
             }
 
             // 3. Verify deduplication: reused.txt should NOT exist in v3/content/
-            assertThat(Files.exists(objectPath.resolve("v3/content/common/reused.txt"))).isFalse();
-            assertThat(Files.exists(objectPath.resolve("v1/content/common/reused.txt"))).isTrue();
+            assertThat(FileSystemUtils.exists(objectFS, "v3/content/common/reused.txt")).isFalse();
+            assertThat(FileSystemUtils.exists(objectFS, "v1/content/common/reused.txt")).isTrue();
 
             // 4. Verify fixity block contains all 9 algorithms from 0009
             Fixity fixity = obj.getInventory().getFixity();
@@ -132,18 +128,17 @@ public class MultiExtensionStorageRootIntegrationTest {
             assertThat(discovered).containsExactly(relFolder);
 
             // 6. Validate object
-            ValidationStatus status = Ocfl.validateObject(objectPath);
+            ValidationStatus status = Ocfl.validateObject(objectFS);
             assertThat(status.isValid()).isTrue();
             assertThat(status.getErrors()).isEmpty();
 
             // 7. Extract Version 3 and verify content
-            Path exportPath = fs.getPath("/export/v3");
-            Files.createDirectories(exportPath);
-            Ocfl.extract(objectPath, exportPath, VersionNumber.of(3));
+            WritableFileSystem exportFS = new MemoryFileSystem();
+            Ocfl.extract(objectFS, exportFS, VersionNumber.of(3));
 
-            assertThat(Files.readString(exportPath.resolve("common/reused.txt"))).isEqualTo(reusedContent);
-            assertThat(Files.readString(exportPath.resolve("docs/manual.md"))).isEqualTo(docContent);
-            assertThat(Files.readString(exportPath.resolve("update.txt"))).isEqualTo("New update file");
+            assertThat(FileSystemUtils.readString(exportFS, "common/reused.txt")).isEqualTo(reusedContent);
+            assertThat(FileSystemUtils.readString(exportFS, "docs/manual.md")).isEqualTo(docContent);
+            assertThat(FileSystemUtils.readString(exportFS, "update.txt")).isEqualTo("New update file");
         }
     }
 
@@ -162,7 +157,8 @@ public class MultiExtensionStorageRootIntegrationTest {
         var objFactory = OcflFactory.createObjectFactory(OcflVersion.V1_1, extFactory, OcflLogger.nop());
 
         StorageRoot sr = srFactory.newStorageRoot();
-        sr.withWritePath(rootPath).withReadPath(rootPath);
+        WritableFileSystem rootFS = FileSystemUtils.openLocal(rootPath);
+        sr.withWriteFS(rootFS).withReadFS(rootFS);
         sr.getInitializer().init();
 
         String id = "urn:uuid:photo:2026:item?*1";
@@ -171,7 +167,8 @@ public class MultiExtensionStorageRootIntegrationTest {
         Files.createDirectories(objectPath);
 
         OcflObject obj = objFactory.newObject();
-        obj.withWritePath(objectPath).withReadPath(objectPath);
+        WritableFileSystem objectFS = FileSystemUtils.openLocal(objectPath);
+        obj.withWriteFS(objectFS).withReadFS(objectFS);
         obj.getInitializer().init(id, DigestAlgorithm.SHA512, List.of());
 
         try (VersionWriter writer = obj.startUpdate("v1", "Bob", "mailto:bob@example.org")) {
@@ -207,7 +204,8 @@ public class MultiExtensionStorageRootIntegrationTest {
         var objFactory = OcflFactory.createObjectFactory(OcflVersion.V1_1, extFactory, OcflLogger.nop());
 
         StorageRoot sr = srFactory.newStorageRoot();
-        sr.withWritePath(rootPath).withReadPath(rootPath);
+        WritableFileSystem rootFS = FileSystemUtils.openLocal(rootPath);
+        sr.withWriteFS(rootFS).withReadFS(rootFS);
         sr.getInitializer().init();
 
         String id = "uid:testing123";
@@ -215,7 +213,8 @@ public class MultiExtensionStorageRootIntegrationTest {
         Files.createDirectories(objectPath);
 
         OcflObject obj = objFactory.newObject();
-        obj.withWritePath(objectPath).withReadPath(objectPath);
+        WritableFileSystem objectFS = FileSystemUtils.openLocal(objectPath);
+        obj.withWriteFS(objectFS).withReadFS(objectFS);
         obj.getInitializer().init(id, DigestAlgorithm.SHA512, List.of());
 
         try (VersionWriter writer = obj.startUpdate("v1", "User", "mailto:user@example.org")) {

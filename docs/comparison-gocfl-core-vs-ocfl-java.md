@@ -14,7 +14,7 @@ Both libraries implement the [Oxford Common File Layout (OCFL)](https://ocfl.io)
 | **Primary Architectural Pattern** | Specification Primitives & Domain Engine (`OcflObject`, `StorageRoot`), complemented by an **optional High-Level Repository Facade** (`org.objectspace.gocfl.ocfl.repository.OcflRepository`) modeled after `ocfl-java`. | High-Level Repository Pattern (`OcflRepository`, `MutableOcflRepository`). |
 | **Java Baseline** | **Java 21+** (compatible with Java 25). | **Java 11+** (LTS baseline). |
 | **Modern Concurrency** | Java 21 Virtual Threads, non-blocking circular pipes (`gocfl-utils`). | `CompletableFuture`, classical thread pools (`ExecutorService`). |
-| **Storage Backends** | Generic NIO.2 `FileSystem` / `ExtensionFileSystem`, local disk, Jimfs, Amazon S3 (`software.amazon.nio.s3:aws-java-nio-spi-for-s3`). | Local FileSystem, native Amazon S3 (`ocfl-java-aws` via AWS SDK v2 & CRT). |
+| **Storage Backends** | `filesystem-java` (`ReadOnlyFileSystem` / `WritableFileSystem`): `LocalFileSystem`, `MemoryFileSystem` (tests), `S3FileSystem` (`filesystem-s3`, AWS SDK v2). | Local FileSystem, native Amazon S3 (`ocfl-java-aws` via AWS SDK v2 & CRT). |
 | **Ingest / Write Strategy** | **Direct-Write Streaming**: Multi-hash computation in a single pass without mandatory scratch staging. | **Staging in Work Directory**: Version assembled in `workDir` and moved atomically (`ATOMIC_MOVE`). |
 | **Distributed Locking** | **Built-in Modern Locking** (`org.objectspace.gocfl.ocfl.lock`): Virtual Thread `InMemoryObjectLock`, SQL Lease `DbObjectLock` (Postgres, MariaDB/MySQL, H2, SQLite, Oracle), and `RedisObjectLock`. | Built-in Database Locks (`DbObjectLock` for PostgreSQL, MariaDB, H2). |
 | **Caching & Metadata Layer** | **Pluggable Caching & Metadata Store** (`org.objectspace.gocfl.ocfl.cache`, `org.objectspace.gocfl.ocfl.metadata`): Virtual-Thread-safe LRU/TTL `InMemoryInventoryCache`, cluster-wide `RedisInventoryCache`, and DB-backed metadata store `DbObjectMetadataStore` (SQL); with OAIS guidance for Archivsystem integration. | In-memory Caffeine cache (`inventoryCache`) + Cloud DB metadata cache (`ObjectDetailsDatabase`). |
@@ -129,7 +129,7 @@ sequenceDiagram
     participant App1 as Application
     participant VW as VersionWriter
     participant CS as ChecksumOutputStream (gocfl-utils)
-    participant EFS as ExtensionFileSystem (Target Path)
+    participant EFS as WritableFileSystem (Target Storage)
     end
 
     App1->>VW: addData(stream, "data/file.bin")
@@ -167,10 +167,10 @@ sequenceDiagram
 ### Key Differences in Ingest & Storage:
 1. **Work Directory Dependency**:
    - `ocfl-java` strictly requires a `workDir`. On local filesystems, this `workDir` **must** reside on the exact same physical mount/partition as the OCFL storage root to enable `AtomicMoveNotSupportedException`-safe atomic renames (`Files.move(..., StandardCopyOption.ATOMIC_MOVE)`).
-   - `gocfl-core` does not require a scratch/work directory. Files are streamed directly into the destination object version directory via `ExtensionFileSystem`, computing cryptographic digests on the fly.
+   - `gocfl-core` does not require a scratch/work directory. Files are streamed directly into the destination object version directory via `WritableFileSystem` (`filesystem-java`), computing cryptographic digests on the fly.
 2. **Cloud Storage (Amazon S3)**:
    - `ocfl-java` provides production-grade, out-of-the-box Amazon S3 support via `ocfl-java-aws`. It integrates the AWS CRT (Common Runtime) HTTP client and S3 Transfer Manager for multipart uploads.
-   - `gocfl-core` leverages the standard Java NIO.2 `FileSystem` abstraction and natively integrates with the AWS S3 NIO.2 SPI (`software.amazon.nio.s3:aws-java-nio-spi-for-s3`). This enables direct, streaming read and write operations on `s3://` URIs across both the Java API and the `gocfl-cli` tool without mandatory staging directories or proprietary client wrappers.
+   - `gocfl-core` leverages `filesystem-java`'s compile-time RO/RW interfaces (`ReadOnlyFileSystem` / `WritableFileSystem`), and `gocfl-cli` integrates `filesystem-s3` (`S3FileSystem`, AWS SDK v2) for `s3://` and `s3x://` URIs without mandatory staging directories.
 3. **Stream Multiplexing & Virtual Threads**:
    - `gocfl-core` integrates `gocfl-utils`, featuring `ConcurrentWriter` built on **Java 21 Virtual Threads** and non-blocking circular buffer pipes. An incoming data stream can be broadcast concurrently to multiple digest engines and storage targets with near-zero memory footprint and no thread pool saturation.
 
@@ -228,7 +228,7 @@ classDiagram
 | **Object State Rewriting** | `ExtensionObjectStatePath` | Not supported |
 | **Extraction Path Manipulation** | `ExtensionObjectExtractPath` | Not supported |
 | **Object & Version Lifecycle Hooks** | `ExtensionNewVersion`, `ExtensionObjectChange`, `ExtensionContentChange` | Not supported |
-| **Virtual Filesystem Wrapping** | `ExtensionFileSystem` (can wrap storage per extension) | Internal `Storage` interface |
+| **Virtual Filesystem Wrapping** | `ReadOnlyFileSystem` / `WritableFileSystem` (`filesystem-java`) | Internal `Storage` interface |
 | **Mutable HEAD Extension (0005)** | Not implemented | **Fully implemented** via `MutableOcflRepository` |
 
 `gocfl-core` offers an extensible plugin SPI with 11 distinct hook interfaces that allow custom extensions to intercept every stage of the OCFL lifecycle. `ocfl-java` confines its extension SPI to storage layouts, while baking Mutable HEAD (0005) directly into the repository core.
@@ -320,7 +320,7 @@ graph LR
 - **Cross-Language Fidelity**: Consistent behavior and design with the reference Go implementation (`gocfl`).
 
 #### Disadvantages (Cons)
-- **NIO.2-Based S3 Integration**: Relies on standard Java NIO.2 S3 provider (`software.amazon.nio.s3:aws-java-nio-spi-for-s3`) rather than a proprietary, bespoke AWS CRT client module (like `ocfl-java-aws`).
+- **`filesystem-s3` Buffering**: `S3FileSystem.create()` buffers writes in memory before uploading via `PutObjectRequest` rather than using the AWS CRT Transfer Manager (like `ocfl-java-aws`).
 - **No Mutable HEAD (Extension 0005)**: Does not support staged draft commits; every version written must be immutable.
 - **Requires Java 21+**: Cannot be used in legacy runtimes restricted to Java 11 or Java 17.
 
@@ -360,19 +360,19 @@ flowchart TD
     
     DraftQ -- Yes --> ChoiceOcflJava
     
-    DraftQ -- No --> ChoiceGocfl["<b>Choose gocfl-core / gocfl-java</b><br/>• Java 21+ Virtual Threads & streaming pipes<br/>• Zero scratch-disk direct write streaming<br/>• Modern DB & Redis Locking (Postgres/MariaDB/SQLite/H2/Oracle/Redis)<br/>• S3 NIO.2 SPI support (s3://)<br/>• Cache & Metadata Stores + Archival Guidance<br/>• 11 Extension SPI hooks & 8 layouts<br/>• Full Validation Error Catalog & Turnkey CLI"]
+    DraftQ -- No --> ChoiceGocfl["<b>Choose gocfl-core / gocfl-java</b><br/>• Java 21+ Virtual Threads & streaming pipes<br/>• Zero scratch-disk direct write streaming<br/>• Modern DB & Redis Locking (Postgres/MariaDB/SQLite/H2/Oracle/Redis)<br/>• filesystem-java RO/RW & S3 support (s3://)<br/>• Cache & Metadata Stores + Archival Guidance<br/>• 11 Extension SPI hooks & 8 layouts<br/>• Full Validation Error Catalog & Turnkey CLI"]
 ```
 
 ### Choose `OCFL/ocfl-java` if:
 1. Your application runs on an existing **Java 11 or Java 17** LTS runtime.
 2. Your application workflows strictly require **staged draft changes / in-progress revisions** via the **Mutable HEAD** extension (Extension 0005).
-3. You specifically prefer a bespoke **AWS CRT and Transfer Manager client** integration (`ocfl-java-aws`) over standard NIO.2 S3 filesystem providers.
+3. You specifically prefer a bespoke **AWS CRT and Transfer Manager client** integration (`ocfl-java-aws`) over `filesystem-s3`.
 
 ### Choose `gocfl-core` (`gocfl-java`) if:
 1. You are developing on **Java 21+** and want to leverage **Virtual Threads** and non-blocking streaming concurrency (`gocfl-utils`).
 2. You need **direct streaming writes** without configuring and managing a secondary `workDir` on the same physical volume.
 3. You want **enterprise distributed locking** with broad database support (`PostgreSQL`, `MariaDB/MySQL`, `SQLite`, `H2`, `Oracle`) or **Redis** (`RedisObjectLock`).
-4. You need **S3 object storage support** (`s3://` URIs) via standard Java NIO.2 SPI without staging disk requirements.
+4. You need **S3 object storage support** (`s3://` / `s3x://` URIs) via `filesystem-s3` (`S3FileSystem`, AWS SDK v2) without staging disk requirements.
 5. You want **high-performance caching & cloud metadata stores** (`InMemoryInventoryCache`, `RedisInventoryCache`, `DbObjectMetadataStore`) aligned with OAIS archival catalog best practices.
 6. You need **advanced extension hooks** (stream transformation, content path rewriting, fixity injection, lifecycle events).
 7. You require advanced community layouts such as **`0010` (Differential N-Tuple)**, **`0011` (Direct Clean Path)**, or **`0012` (Hash & No-Prefix ID)**.

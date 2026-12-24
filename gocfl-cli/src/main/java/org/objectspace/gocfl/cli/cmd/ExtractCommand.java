@@ -24,7 +24,8 @@ import org.objectspace.gocfl.extensions.GocflExtensions;
 import org.objectspace.gocfl.ocfl.Ocfl;
 import org.objectspace.gocfl.ocfl.extension.Extension;
 import org.objectspace.gocfl.ocfl.extension.ExtensionFactory;
-import org.objectspace.gocfl.ocfl.extension.io.ExtensionFileSystem;
+import org.objectspace.filesystem.WritableFileSystem;
+import org.objectspace.gocfl.ocfl.extension.io.FileSystemUtils;
 import org.objectspace.gocfl.ocfl.inventory.VersionNumber;
 import org.objectspace.gocfl.ocfl.logger.OcflLogger;
 import org.objectspace.gocfl.ocfl.object.Extractor;
@@ -302,7 +303,7 @@ public class ExtractCommand implements Callable<Integer> {
                             Path extConfigFile = extDir.resolve("config.json");
                             if (Files.exists(extConfigFile)) {
                                 String json = Files.readString(extConfigFile);
-                                Extension ext = factory.loadExtensionData(json, ExtensionFileSystem.of(extDir));
+                                Extension ext = factory.loadExtensionData(json, FileSystemUtils.openLocal(extDir, true));
                                 if (ext != null) {
                                     factory.addObjectDefaultExtension(ext);
                                 }
@@ -374,7 +375,7 @@ public class ExtractCommand implements Callable<Integer> {
             return 1;
         }
 
-        try (ExtensionFileSystem destEFS = ExtensionFileSystem.of(resolvedDest);
+        try (WritableFileSystem destEFS = FileSystemUtils.openLocal(resolvedDest);
              Extractor extractor = object.getExtractor().withDestFS(destEFS)) {
             extractor.extract(targetVersion, effectiveManifest, effectiveArea);
         } catch (Exception e) {

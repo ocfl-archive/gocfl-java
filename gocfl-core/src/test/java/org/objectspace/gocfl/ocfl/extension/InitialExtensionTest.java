@@ -16,9 +16,11 @@
 package org.objectspace.gocfl.ocfl.extension;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.objectspace.filesystem.WritableFileSystem;
+import org.objectspace.filesystem.memory.MemoryFileSystem;
 import org.objectspace.gocfl.extensions.initial.InitialExtensionImpl;
 import org.objectspace.gocfl.ocfl.extension.config.InitialConfig;
-import org.objectspace.gocfl.ocfl.extension.io.ExtensionFileSystem;
+import org.objectspace.gocfl.ocfl.extension.io.FileSystemUtils;
 import org.objectspace.gocfl.ocfl.logger.OcflLogger;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -48,11 +50,11 @@ public class InitialExtensionTest {
     void testConfigSerialization() throws IOException {
         InitialExtension initial = new InitialExtensionImpl(new InitialConfig("custom-extension-manager"));
 
-        ExtensionFileSystem fs = ExtensionFileSystem.inMemory();
+        WritableFileSystem fs = new MemoryFileSystem();
         initial.writeConfig(fs);
 
-        assertThat(fs.exists("config.json")).isTrue();
-        String json = fs.readString("config.json");
+        assertThat(FileSystemUtils.exists(fs, "config.json")).isTrue();
+        String json = FileSystemUtils.readString(fs, "config.json");
         assertThat(json).contains("\"extensionName\" : \"initial\"");
         assertThat(json).contains("\"extension\" : \"custom-extension-manager\"");
 

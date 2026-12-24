@@ -32,8 +32,10 @@ import org.objectspace.gocfl.extensions.layout0011.DirectCleanPathLayout0011Exte
 import org.objectspace.gocfl.extensions.layout0012.HashAndNoPrefixIdNTupleStorageLayout0012Config;
 import org.objectspace.gocfl.extensions.layout0012.HashAndNoPrefixIdNTupleStorageLayout0012Extension;
 import org.objectspace.gocfl.ocfl.Ocfl;
+import org.objectspace.filesystem.WritableFileSystem;
 import org.objectspace.gocfl.ocfl.extension.Extension;
 import org.objectspace.gocfl.ocfl.extension.ExtensionFactory;
+import org.objectspace.gocfl.ocfl.extension.io.FileSystemUtils;
 import org.objectspace.gocfl.ocfl.factory.OcflFactory;
 import org.objectspace.gocfl.ocfl.inventory.DigestAlgorithm;
 import org.objectspace.gocfl.ocfl.logger.OcflLogger;
@@ -306,7 +308,8 @@ public class StorageLayoutIntegrationTest {
 
         var srFactory = OcflFactory.createStorageRootFactory(OcflVersion.V1_1, extFactory, OcflLogger.nop());
         StorageRoot sr = srFactory.newStorageRoot();
-        sr.withWritePath(rootPath).withReadPath(rootPath);
+        WritableFileSystem rootFS = FileSystemUtils.openLocal(rootPath);
+        sr.withWriteFS(rootFS).withReadFS(rootFS);
         sr.getInitializer().init();
         return sr;
     }

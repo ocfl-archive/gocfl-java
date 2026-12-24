@@ -12,10 +12,10 @@ classDiagram
         <<interface>>
         +getName() String
         +getConfig() Object
-        +load(JsonNode, ExtensionFileSystem)
+        +load(JsonNode, ReadOnlyFileSystem)
         +setParams(Map)
         +getExternalParams() List~ExternalParam~
-        +writeConfig(ExtensionFileSystem)
+        +writeConfig(WritableFileSystem)
         +isRegistered() boolean
         +terminate()
         +withLogger(OcflLogger) Extension
@@ -45,34 +45,37 @@ classDiagram
         +getConfigName(String) Object
         +setInitial(InitialExtension)
         +getInitial() InitialExtension
-        +storeRootLayout(ExtensionFileSystem)
-        +writeLayout(ExtensionFileSystem)
+        +storeRootLayout(WritableFileSystem)
+        +writeLayout(WritableFileSystem)
     }
 
     class ExtensionFactory {
         <<interface>>
         +registerExtension(String, Supplier, String)
         +addCreator(String, ExtensionCreator, String)
-        +loadExtensionFile(ExtensionFileSystem) Extension
-        +loadExtensionData(JsonNode, ExtensionFileSystem) Extension
-        +loadExtensionManager(ExtensionFileSystem) ExtensionManager
+        +loadExtensionFile(ReadOnlyFileSystem) Extension
+        +loadExtensionData(JsonNode, ReadOnlyFileSystem) Extension
+        +loadExtensionManager(ReadOnlyFileSystem) ExtensionManager
         +withStrictExtensionConfig(boolean) ExtensionFactory
         +getExtensionDocs() Map~String, String~
     }
 
-    class ExtensionFileSystem {
-        <<interface>>
-        +exists(String) boolean
-        +isDirectory(String) boolean
-        +listDirectories(String) List~String~
-        +listEntries(String) List~String~
-        +readString(String) String
-        +writeString(String, String)
-        +openReader(String) Reader
-        +createWriter(String) Writer
-        +openInputStream(String) InputStream
-        +createOutputStream(String) OutputStream
-        +subFileSystem(String) ExtensionFileSystem
+    class FileSystemUtils {
+        <<utility>>
+        +exists(ReadOnlyFileSystem, String) boolean
+        +isDirectory(ReadOnlyFileSystem, String) boolean
+        +listDirectories(ReadOnlyFileSystem, String) List~String~
+        +listEntries(ReadOnlyFileSystem, String) List~String~
+        +readString(ReadOnlyFileSystem, String) String
+        +writeString(WritableFileSystem, String, String)
+        +openReader(ReadOnlyFileSystem, String) BufferedReader
+        +createWriter(WritableFileSystem, String) BufferedWriter
+        +openInputStream(ReadOnlyFileSystem, String) InputStream
+        +createOutputStream(WritableFileSystem, String) OutputStream
+        +subRead(ReadOnlyFileSystem, String) ReadOnlyFileSystem
+        +subWrite(WritableFileSystem, String) WritableFileSystem
+        +openLocal(Path) WritableFileSystem
+        +openLocalReadOnly(Path) ReadOnlyFileSystem
     }
 
     class InitialExtensionImpl {
@@ -88,11 +91,11 @@ classDiagram
         +buildObjectStatePath(String, String) String
         +buildObjectExtractPath(String, String) String
         +getFixityDigests() List~DigestAlgorithm~
-        +getMetadata(ExtensionFileSystem, Object) Map
+        +getMetadata(ReadOnlyFileSystem, Object) Map
     }
 
     class DefaultExtensionFactory {
-        +loadExtensionManager(ExtensionFileSystem) ExtensionManager
+        +loadExtensionManager(ReadOnlyFileSystem) ExtensionManager
     }
 
     Extension <|-- InitialExtension
@@ -100,8 +103,8 @@ classDiagram
     InitialExtension <|.. InitialExtensionImpl
     ExtensionManager <|.. GocflExtensionManager
     ExtensionFactory <|.. DefaultExtensionFactory
-    ExtensionManager ..> ExtensionFileSystem : I/O
-    ExtensionFactory ..> ExtensionFileSystem : I/O
+    ExtensionManager ..> FileSystemUtils : I/O
+    ExtensionFactory ..> FileSystemUtils : I/O
 ```
 
 ---
@@ -113,7 +116,7 @@ sequenceDiagram
     autonumber
     participant App as Client / Loader
     participant Factory as ExtensionFactory
-    participant FS as ExtensionFileSystem
+    participant FS as ReadOnlyFileSystem
     participant Initial as InitialExtension (initial)
     participant Mgr as GocflExtensionManager
     participant Ext as Managed Extensions
@@ -142,9 +145,9 @@ sequenceDiagram
 The fundamental contract for all OCFL extensions.
 - **`getName()`**: Returns the unique extension name (e.g. `initial`, `NNNN-gocfl-extension-manager`).
 - **`getConfig()`**: Returns the extension's configuration model or properties map.
-- **`load(JsonNode, ExtensionFileSystem)`**: Initializes the extension from configuration data and an optional scoped file system.
+- **`load(JsonNode, ReadOnlyFileSystem)`**: Initializes the extension from configuration data and an optional scoped read-only file system.
 - **`setParams(Map<String, String>)`**: Configures CLI / runtime parameters.
-- **`writeConfig(ExtensionFileSystem)`**: Persists the extension's `config.json`.
+- **`writeConfig(WritableFileSystem)`**: Persists the extension's `config.json`.
 - **`terminate()`**: Performs resource cleanup on shutdown (supports `try-with-resources`).
 
 ### 2. `InitialExtension` (`initial`)
@@ -179,13 +182,11 @@ The orchestrator that collects, manages, sorts, and excludes active extensions a
 | `ExtensionStream` | `Stream` | Intercepts binary data streams for on-the-fly hashing or indexing. |
 | `ExtensionNewVersion` | `Version` | Evaluates if extra preservation/migration versions must be created. |
 
-### 5. `ExtensionFileSystem` (Standard Java NIO.2 Virtual File System)
-A fully native Java NIO.2 virtual filesystem interface and wrapper:
-- **`ExtensionFileSystem.of(Path)`**: Wraps any standard Java NIO.2 `Path` (local disk, cloud provider, etc.).
-- **`ExtensionFileSystem.of(FileSystem)`**: Wraps any standard Java NIO.2 `FileSystem` (e.g. ZipFileSystem, Jimfs, Cloud NIO.2).
-- **`ExtensionFileSystem.inMemory()`**: High-performance in-memory virtual filesystem powered by Google Jimfs (100% compliant with `java.nio.file.FileSystem`, `Path`, and `Files`).
-- **`ExtensionFileSystem.ofTempDirectory(prefix)`**: Temporary directory-backed virtual filesystem.
-- **NIO.2 Primitives**: Exposes `getRootPath()`, `getFileSystem()`, `getPath(...)`, `resolve(...)`, `walk(...)`, `list(...)`, `openByteChannel(...)`, and supports UTF-8 `Reader`/`Writer`, `InputStream`/`OutputStream`, and scoped `subFileSystem(subPath)`.
+### 5. `FileSystemUtils` (`filesystem-java` Integration)
+All extension I/O in `gocfl-core` uses `org.objectspace.filesystem.ReadOnlyFileSystem` and `org.objectspace.filesystem.WritableFileSystem` from `filesystem-java` (compile-time RO/RW separation):
+- **`FileSystemUtils.openLocal(Path)` / `openLocalReadOnly(Path)`**: Opens a `LocalFileSystem` rooted at a local directory (creating it if needed for write access).
+- **`new MemoryFileSystem()`** (`filesystem-memory`, test scope in core): Thread-safe in-memory `WritableFileSystem` for unit and integration tests.
+- **Helpers**: `exists`, `isDirectory`, `isRegularFile`, `size`, `list`, `listDirectories`, `listEntries`, `walk`, `walkFiles`, `readString`, `readAllBytes`, `writeString`, `writeBytes`, `openReader`, `createWriter`, `openInputStream`, `createOutputStream`, `copy`, `delete`, `deleteIfExists`, `subRead`, `subWrite`.
 
 ---
 
@@ -217,9 +218,11 @@ Implement `org.objectspace.gocfl.ocfl.extension.Extension` along with any specif
 package org.objectspace.gocfl.extensions.layout.pairtree;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import org.objectspace.filesystem.ReadOnlyFileSystem;
+import org.objectspace.filesystem.WritableFileSystem;
 import org.objectspace.gocfl.ocfl.extension.Extension;
 import org.objectspace.gocfl.ocfl.extension.hook.ExtensionStorageRootPath;
-import org.objectspace.gocfl.ocfl.extension.io.ExtensionFileSystem;
+import org.objectspace.gocfl.ocfl.extension.io.FileSystemUtils;
 import org.objectspace.gocfl.ocfl.logger.OcflLogger;
 
 import java.io.IOException;
@@ -243,15 +246,15 @@ public class PairTreeExtension implements Extension, ExtensionStorageRootPath {
     }
 
     @Override
-    public void load(JsonNode data, ExtensionFileSystem extFS) throws IOException {
+    public void load(JsonNode data, ReadOnlyFileSystem extFS) throws IOException {
         if (data != null && data.has("prefix")) {
             this.prefix = data.get("prefix").asText();
         }
     }
 
     @Override
-    public void writeConfig(ExtensionFileSystem fsys) throws IOException {
-        fsys.writeString("config.json", "{\"extensionName\": \"" + NAME + "\", \"prefix\": \"" + prefix + "\"}");
+    public void writeConfig(WritableFileSystem fsys) throws IOException {
+        FileSystemUtils.writeString(fsys, "config.json", "{\"extensionName\": \"" + NAME + "\", \"prefix\": \"" + prefix + "\"}");
     }
 
     @Override
@@ -283,8 +286,8 @@ public class PairTreeExtension implements Extension, ExtensionStorageRootPath {
     }
 
     @Override
-    public void writeLayout(ExtensionFileSystem fsys) throws IOException {
-        fsys.writeString("ocfl_layout.json", """
+    public void writeLayout(WritableFileSystem fsys) throws IOException {
+        FileSystemUtils.writeString(fsys, "ocfl_layout.json", """
         {
           "extension": "0002-layout-pairtree",
           "description": "PairTree Storage Root Layout"
@@ -393,19 +396,23 @@ In `gocfl-cli`, this parameter is automatically available as `--ext-NNNN-my-meta
 ### 1. Loading an Extension Manager from Virtual File System
 
 ```java
+import org.objectspace.filesystem.WritableFileSystem;
+import org.objectspace.filesystem.memory.MemoryFileSystem;
 import org.objectspace.gocfl.ocfl.extension.*;
-import org.objectspace.gocfl.ocfl.extension.io.ExtensionFileSystem;
+import org.objectspace.gocfl.ocfl.extension.io.FileSystemUtils;
 
 // 1. Create factory (built-ins 'initial' and 'NNNN-gocfl-extension-manager' are ready)
 ExtensionFactory factory = ExtensionFactory.create();
 
 // 2. Wrap virtual or physical directory
-ExtensionFileSystem fs = ExtensionFileSystem.inMemory();
-ExtensionFileSystem extDir = fs.subFileSystem("extensions");
+WritableFileSystem fs = new MemoryFileSystem();
+WritableFileSystem extDir = FileSystemUtils.subWrite(fs, "extensions");
 
 // Populate extension directory
-extDir.subFileSystem("NNNN-gocfl-extension-manager")
-      .writeString("config.json", """
+FileSystemUtils.writeString(
+      FileSystemUtils.subWrite(extDir, "NNNN-gocfl-extension-manager"),
+      "config.json",
+      """
       {
         "extensionName": "NNNN-gocfl-extension-manager",
         "sort": {
@@ -442,12 +449,14 @@ System.out.println("Registered doc: " + factory.getExtensionDocs().get("my-custo
 
 ### 3. Setting Initial Extensions for Storage Roots and Objects (CLI Equivalent)
 
-In `gocfl-cli`, default template folders are configured via `storagerootextensions` (in `[init]`) and `objectextensions` (in `[add]`). In Java code, the same templates are passed via `ExtensionFileSystem`:
+In `gocfl-cli`, default template folders are configured via `storagerootextensions` (in `[init]`) and `objectextensions` (in `[add]`). In Java code, the same templates are passed via `ReadOnlyFileSystem`:
 
 #### Storage-Root Extensions:
 ```java
+import org.objectspace.filesystem.ReadOnlyFileSystem;
+import org.objectspace.filesystem.WritableFileSystem;
 import org.objectspace.gocfl.ocfl.Ocfl;
-import org.objectspace.gocfl.ocfl.extension.io.ExtensionFileSystem;
+import org.objectspace.gocfl.ocfl.extension.io.FileSystemUtils;
 import org.objectspace.gocfl.ocfl.inventory.DigestAlgorithm;
 import org.objectspace.gocfl.ocfl.repository.OcflRepository;
 import org.objectspace.gocfl.ocfl.storageroot.StorageRoot;
@@ -456,7 +465,7 @@ import java.nio.file.Path;
 import java.util.Map;
 
 // Template folder containing storageroot extension configs
-ExtensionFileSystem rootExtFS = ExtensionFileSystem.of(Path.of("/path/to/storagerootextensions"));
+ReadOnlyFileSystem rootExtFS = FileSystemUtils.openLocalReadOnly(Path.of("/path/to/storagerootextensions"));
 
 StorageRoot storageRoot = Ocfl.initStorageRoot(
     Path.of("/data/archive"),
@@ -475,11 +484,11 @@ OcflRepository repo = OcflRepository.builder()
 #### Object Extensions:
 ```java
 // Template folder containing object extension configs
-ExtensionFileSystem objExtFS = ExtensionFileSystem.of(Path.of("/path/to/objectextensions"));
+ReadOnlyFileSystem objExtFS = FileSystemUtils.openLocalReadOnly(Path.of("/path/to/objectextensions"));
 
 String objectId = "urn:item:001";
 String relFolder = repo.getStorageRoot().idToFolder(objectId);
-ExtensionFileSystem objWriteFS = repo.getStorageRoot().getWriteFS().subFileSystem(relFolder);
+WritableFileSystem objWriteFS = FileSystemUtils.subWrite(repo.getStorageRoot().getWriteFS(), relFolder);
 
 Ocfl.initObject(
     objWriteFS,

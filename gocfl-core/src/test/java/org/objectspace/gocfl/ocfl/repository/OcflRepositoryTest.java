@@ -15,8 +15,9 @@
  */
 package org.objectspace.gocfl.ocfl.repository;
 
+import org.objectspace.filesystem.WritableFileSystem;
+import org.objectspace.filesystem.memory.MemoryFileSystem;
 import org.objectspace.gocfl.ocfl.Ocfl;
-import org.objectspace.gocfl.ocfl.extension.io.ExtensionFileSystem;
 import org.objectspace.gocfl.ocfl.inventory.DigestAlgorithm;
 import org.objectspace.gocfl.ocfl.inventory.VersionNumber;
 import org.objectspace.gocfl.ocfl.validation.ValidationStatus;
@@ -189,10 +190,10 @@ public class OcflRepositoryTest {
     @Test
     @DisplayName("In-Memory Virtual FileSystem Repository")
     public void testInMemoryRepository() throws Exception {
-        ExtensionFileSystem memFS = ExtensionFileSystem.inMemory();
+        WritableFileSystem memFS = new MemoryFileSystem();
         OcflRepository repo = Ocfl.createRepository(memFS, OcflVersion.V1_1, DigestAlgorithm.SHA512);
 
-        String id = "urn:mem:obj1";
+        String id = "mem-obj1";
         repo.updateObject(id, VersionInfo.of("Mem commit"), updater -> {
             updater.addData("Memory test data", "file.txt");
         });

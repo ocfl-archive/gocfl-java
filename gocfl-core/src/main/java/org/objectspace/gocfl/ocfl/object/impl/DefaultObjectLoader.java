@@ -15,10 +15,11 @@
  */
 package org.objectspace.gocfl.ocfl.object.impl;
 
+import org.objectspace.filesystem.ReadOnlyFileSystem;
 import org.objectspace.gocfl.ocfl.cache.InventoryCache;
 import org.objectspace.gocfl.ocfl.extension.ExtensionFactory;
 import org.objectspace.gocfl.ocfl.extension.ExtensionManager;
-import org.objectspace.gocfl.ocfl.extension.io.ExtensionFileSystem;
+import org.objectspace.gocfl.ocfl.extension.io.FileSystemUtils;
 import org.objectspace.gocfl.ocfl.inventory.Inventory;
 import org.objectspace.gocfl.ocfl.logger.OcflLogger;
 import org.objectspace.gocfl.ocfl.object.Loader;
@@ -62,7 +63,7 @@ public class DefaultObjectLoader implements Loader {
     }
 
     @Override
-    public ExtensionFileSystem getFS() {
+    public ReadOnlyFileSystem getFS() {
         return object != null ? object.getReadFS() : null;
     }
 
@@ -112,19 +113,19 @@ public class DefaultObjectLoader implements Loader {
         if (object == null) {
             throw new IllegalStateException("OcflObject must be set before load()");
         }
-        ExtensionFileSystem readFS = object.getReadFS();
+        ReadOnlyFileSystem readFS = object.getReadFS();
         if (readFS == null) {
             throw new IOException("OcflObject read filesystem is null");
         }
 
         // 1. Load Extension Manager if extensions folder exists
-        if (readFS.exists("extensions") && readFS.isDirectory("extensions")) {
+        if (FileSystemUtils.exists(readFS, "extensions") && FileSystemUtils.isDirectory(readFS, "extensions")) {
             ExtensionFactory factory = this.extensionFactory;
             if (factory == null && object instanceof AbstractOcflObject aoo) {
                 factory = aoo.getExtensionFactory();
             }
             if (factory != null) {
-                ExtensionFileSystem extFS = readFS.subFileSystem("extensions");
+                ReadOnlyFileSystem extFS = FileSystemUtils.subRead(readFS, "extensions");
                 try {
                     ExtensionManager manager = factory.loadExtensionManager(extFS);
                     if (manager != null) {
@@ -138,11 +139,11 @@ public class DefaultObjectLoader implements Loader {
 
         // 2. Load Root Inventory (inventory.json)
         String inventoryPath = findInventoryPath(readFS);
-        if (!readFS.exists(inventoryPath)) {
+        if (!FileSystemUtils.exists(readFS, inventoryPath)) {
             throw new IOException("Cannot find inventory file at '" + inventoryPath + "' in object root");
         }
 
-        String inventoryJson = readFS.readString(inventoryPath);
+        String inventoryJson = FileSystemUtils.readString(readFS, inventoryPath);
         Inventory inventory = Inventory.deserialize(inventoryJson);
         object.withInventory(inventory);
         if (inventoryCache != null && inventory != null) {
@@ -150,14 +151,14 @@ public class DefaultObjectLoader implements Loader {
         }
     }
 
-    private String findInventoryPath(ExtensionFileSystem fs) throws IOException {
-        if (fs.exists("inventory.json")) {
+    private String findInventoryPath(ReadOnlyFileSystem fs) throws IOException {
+        if (FileSystemUtils.exists(fs, "inventory.json")) {
             return "inventory.json";
         }
         // Fallback for OCFL 2.0 or nested root lookups: check latest version directory
         for (int v = 100; v >= 1; v--) {
             String vDir = "v" + v;
-            if (fs.exists(vDir) && fs.isDirectory(vDir) && fs.exists(vDir + "/inventory.json")) {
+            if (FileSystemUtils.exists(fs, vDir) && FileSystemUtils.isDirectory(fs, vDir) && FileSystemUtils.exists(fs, vDir + "/inventory.json")) {
                 return vDir + "/inventory.json";
             }
         }

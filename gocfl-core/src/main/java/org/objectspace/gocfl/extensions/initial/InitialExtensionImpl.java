@@ -17,12 +17,14 @@ package org.objectspace.gocfl.extensions.initial;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.objectspace.filesystem.ReadOnlyFileSystem;
+import org.objectspace.filesystem.WritableFileSystem;
 import org.objectspace.gocfl.ocfl.extension.Extension;
 import org.objectspace.gocfl.ocfl.extension.ExtensionFactory;
 import org.objectspace.gocfl.ocfl.extension.InitialExtension;
 import org.objectspace.gocfl.ocfl.extension.config.InitialConfig;
 import org.objectspace.gocfl.ocfl.extension.config.ManagerConfig;
-import org.objectspace.gocfl.ocfl.extension.io.ExtensionFileSystem;
+import org.objectspace.gocfl.ocfl.extension.io.FileSystemUtils;
 import org.objectspace.gocfl.ocfl.logger.OcflLogger;
 
 import java.io.IOException;
@@ -115,7 +117,7 @@ public class InitialExtensionImpl implements InitialExtension {
     }
 
     @Override
-    public void load(JsonNode data, ExtensionFileSystem extFS) throws IOException {
+    public void load(JsonNode data, ReadOnlyFileSystem extFS) throws IOException {
         if (data == null || data.isNull()) {
             return;
         }
@@ -142,11 +144,11 @@ public class InitialExtensionImpl implements InitialExtension {
     }
 
     @Override
-    public void writeConfig(ExtensionFileSystem fsys) throws IOException {
+    public void writeConfig(WritableFileSystem fsys) throws IOException {
         if (fsys == null) {
             return;
         }
-        try (Writer writer = fsys.createWriter("config.json")) {
+        try (Writer writer = FileSystemUtils.createWriter(fsys, "config.json")) {
             MAPPER.writerWithDefaultPrettyPrinter().writeValue(writer, config);
         }
     }

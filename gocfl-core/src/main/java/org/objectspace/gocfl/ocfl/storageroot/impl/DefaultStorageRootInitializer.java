@@ -15,8 +15,9 @@
  */
 package org.objectspace.gocfl.ocfl.storageroot.impl;
 
+import org.objectspace.filesystem.WritableFileSystem;
 import org.objectspace.gocfl.ocfl.extension.ExtensionManager;
-import org.objectspace.gocfl.ocfl.extension.io.ExtensionFileSystem;
+import org.objectspace.gocfl.ocfl.extension.io.FileSystemUtils;
 import org.objectspace.gocfl.ocfl.storageroot.StorageRoot;
 import org.objectspace.gocfl.ocfl.storageroot.StorageRootInitializer;
 import org.objectspace.gocfl.ocfl.version.OcflVersion;
@@ -61,13 +62,13 @@ public class DefaultStorageRootInitializer implements StorageRootInitializer {
         if (storageRoot == null) {
             throw new IllegalStateException("StorageRoot must be set before init()");
         }
-        ExtensionFileSystem writeFS = storageRoot.getWriteFS();
+        WritableFileSystem writeFS = storageRoot.getWriteFS();
         if (writeFS == null) {
             throw new IOException("StorageRoot write filesystem is null");
         }
 
         // Check if directory is empty or only contains non-conflicting entries
-        List<String> entries = writeFS.listEntries(".");
+        List<String> entries = FileSystemUtils.listEntries(writeFS, "");
         if (!entries.isEmpty()) {
             // Check if it already has root conformance declaration
             for (String entry : entries) {
@@ -85,12 +86,12 @@ public class DefaultStorageRootInitializer implements StorageRootInitializer {
         // 1. Write Root Conformance Declaration: 0=ocfl_1.x
         String conformanceFileName = version.getStorageRootNamasteFileName();
         String conformanceContent = version.getStorageRootNamasteContent() + "\n";
-        writeFS.writeString(conformanceFileName, conformanceContent);
+        FileSystemUtils.writeString(writeFS, conformanceFileName, conformanceContent);
 
         // 2. Initialize Extensions & Store Root Layout
         ExtensionManager extensionManager = storageRoot.getExtensionManager();
         if (extensionManager != null) {
-            ExtensionFileSystem extFS = writeFS.subFileSystem("extensions");
+            WritableFileSystem extFS = FileSystemUtils.subWrite(writeFS, "extensions");
             extensionManager.writeConfig(extFS);
             extensionManager.storeRootLayout(writeFS);
         }
@@ -99,7 +100,7 @@ public class DefaultStorageRootInitializer implements StorageRootInitializer {
         String specContent = version.getSpec().orElse(null);
         if (specContent != null && !specContent.isBlank()) {
             String specFileName = "ocfl_spec_" + version.getVersion() + ".md";
-            writeFS.writeString(specFileName, specContent);
+            FileSystemUtils.writeString(writeFS, specFileName, specContent);
         }
 
         storageRoot.setModified();

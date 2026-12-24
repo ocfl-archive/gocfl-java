@@ -15,7 +15,8 @@
  */
 package org.objectspace.gocfl.ocfl.object.impl;
 
-import org.objectspace.gocfl.ocfl.extension.io.ExtensionFileSystem;
+import org.objectspace.filesystem.ReadOnlyFileSystem;
+import org.objectspace.gocfl.ocfl.extension.io.FileSystemUtils;
 import org.objectspace.gocfl.ocfl.inventory.DigestAlgorithm;
 import org.objectspace.gocfl.ocfl.inventory.Fixity;
 import org.objectspace.gocfl.ocfl.inventory.Inventory;
@@ -91,7 +92,7 @@ public class DefaultObjectValidator implements Validator {
         if (object == null) {
             throw new IllegalStateException("OcflObject must be set before validate()");
         }
-        ExtensionFileSystem readFS = object.getReadFS();
+        ReadOnlyFileSystem readFS = object.getReadFS();
         if (readFS == null) {
             throw new IOException("OcflObject read filesystem is null");
         }
@@ -118,13 +119,13 @@ public class DefaultObjectValidator implements Validator {
         checkManifestFilesAndChecksums(readFS, inventory);
     }
 
-    private void checkRootNamaste(ExtensionFileSystem fs) throws IOException {
-        List<String> entries = fs.listEntries(".");
+    private void checkRootNamaste(ReadOnlyFileSystem fs) throws IOException {
+        List<String> entries = FileSystemUtils.listEntries(fs, "");
         int namasteCount = 0;
         String namasteFile = null;
 
         for (String entry : entries) {
-            if (!fs.isDirectory(entry) && entry.startsWith("0=ocfl_object_")) {
+            if (!FileSystemUtils.isDirectory(fs, entry) && entry.startsWith("0=ocfl_object_")) {
                 namasteCount++;
                 namasteFile = entry;
             }
@@ -140,7 +141,7 @@ public class DefaultObjectValidator implements Validator {
             if (!m.matches()) {
                 logger.validationError(ErrorCode.E004, "Invalid object conformance declaration file name: %s", namasteFile);
             } else {
-                String content = fs.readString(namasteFile).trim();
+                String content = FileSystemUtils.readString(fs, namasteFile).trim();
                 String expected = "ocfl_object_" + m.group(1);
                 if (!expected.equals(content)) {
                     logger.validationError(ErrorCode.E007, "Object conformance declaration content mismatch in %s: expected '%s' but found '%s'", namasteFile, expected, content);
@@ -149,10 +150,10 @@ public class DefaultObjectValidator implements Validator {
         }
     }
 
-    private void checkRootEntries(ExtensionFileSystem fs) throws IOException {
-        List<String> entries = fs.listEntries(".");
+    private void checkRootEntries(ReadOnlyFileSystem fs) throws IOException {
+        List<String> entries = FileSystemUtils.listEntries(fs, "");
         for (String entry : entries) {
-            if (fs.isDirectory(entry)) {
+            if (FileSystemUtils.isDirectory(fs, entry)) {
                 if ("extensions".equals(entry) || "logs".equals(entry)) {
                     continue;
                 }
@@ -168,20 +169,20 @@ public class DefaultObjectValidator implements Validator {
         }
     }
 
-    private void checkRootInventoryAndSidecar(ExtensionFileSystem fs, Inventory inventory) throws IOException {
-        if (!fs.exists("inventory.json")) {
+    private void checkRootInventoryAndSidecar(ReadOnlyFileSystem fs, Inventory inventory) throws IOException {
+        if (!FileSystemUtils.exists(fs, "inventory.json")) {
             logger.validationError(ErrorCode.E063, "Missing inventory.json in object root");
             return;
         }
 
         DigestAlgorithm alg = inventory.getDigestAlgorithm();
         String sidecarName = "inventory.json." + (alg != null ? alg.getIdentifier() : "sha512");
-        if (!fs.exists(sidecarName)) {
+        if (!FileSystemUtils.exists(fs, sidecarName)) {
             logger.validationError(ErrorCode.E058, "Missing inventory sidecar file in object root: %s", sidecarName);
             return;
         }
 
-        String sidecarContent = fs.readString(sidecarName).trim();
+        String sidecarContent = FileSystemUtils.readString(fs, sidecarName).trim();
         String[] parts = sidecarContent.split("\\s+", 2);
         if (parts.length < 1 || parts[0].isEmpty()) {
             logger.validationError(ErrorCode.E061, "Invalid sidecar file format in %s", sidecarName);
@@ -190,7 +191,7 @@ public class DefaultObjectValidator implements Validator {
 
         String expectedDigest = parts[0].trim();
         if (alg != null && alg.getStandardAlgorithmName() != null) {
-            byte[] invBytes = fs.readAllBytes("inventory.json");
+            byte[] invBytes = FileSystemUtils.readAllBytes(fs, "inventory.json");
             String actualDigest = alg.calculateChecksum(invBytes);
             if (!expectedDigest.equalsIgnoreCase(actualDigest)) {
                 logger.validationError(ErrorCode.E060, "Sidecar digest mismatch in %s: expected %s but calculated %s", sidecarName, expectedDigest, actualDigest);
@@ -198,7 +199,7 @@ public class DefaultObjectValidator implements Validator {
         }
     }
 
-    private void checkVersionSequence(ExtensionFileSystem fs, Inventory inventory) throws IOException {
+    private void checkVersionSequence(ReadOnlyFileSystem fs, Inventory inventory) throws IOException {
         Versions versions = inventory.getVersions();
         if (versions == null || versions.isEmpty()) {
             return;
@@ -213,14 +214,14 @@ public class DefaultObjectValidator implements Validator {
                 logger.validationError(ErrorCode.E010, "Version directory sequence gap: expected v%d but found %s", expected, vn);
             }
             String vDir = vn.toString();
-            if (!fs.exists(vDir) || !fs.isDirectory(vDir)) {
+            if (!FileSystemUtils.exists(fs, vDir) || !FileSystemUtils.isDirectory(fs, vDir)) {
                 logger.validationError(ErrorCode.E008, "Missing version directory on disk: %s", vDir);
             }
             expected++;
         }
     }
 
-    private void checkManifestFilesAndChecksums(ExtensionFileSystem fs, Inventory inventory) throws IOException {
+    private void checkManifestFilesAndChecksums(ReadOnlyFileSystem fs, Inventory inventory) throws IOException {
         Manifest manifest = inventory.getManifest();
         if (manifest == null) {
             return;
@@ -234,14 +235,14 @@ public class DefaultObjectValidator implements Validator {
             List<String> paths = entry.getValue();
 
             for (String path : paths) {
-                if (!fs.exists(path)) {
+                if (!FileSystemUtils.exists(fs, path)) {
                     logger.validationError(ErrorCode.E092, "Manifest file does not exist on disk: %s", path);
                     continue;
                 }
 
                 // Verify file content checksum if primary algorithm is supported
                 if (primaryAlg != null && primaryAlg.getStandardAlgorithmName() != null) {
-                    try (InputStream in = fs.openInputStream(path)) {
+                    try (InputStream in = FileSystemUtils.openInputStream(fs, path)) {
                         byte[] bytes = in.readAllBytes();
                         String actualDigest = primaryAlg.calculateChecksum(bytes);
                         if (!expectedDigest.equalsIgnoreCase(actualDigest)) {
@@ -257,7 +258,7 @@ public class DefaultObjectValidator implements Validator {
                         DigestAlgorithm fa = fixEntry.getKey();
                         String expectedFix = fixEntry.getValue();
                         if (fa != null && fa.getStandardAlgorithmName() != null) {
-                            try (InputStream in = fs.openInputStream(path)) {
+                            try (InputStream in = FileSystemUtils.openInputStream(fs, path)) {
                                 byte[] bytes = in.readAllBytes();
                                 String actualFix = fa.calculateChecksum(bytes);
                                 if (!expectedFix.equalsIgnoreCase(actualFix)) {

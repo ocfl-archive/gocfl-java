@@ -20,7 +20,9 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.objectspace.gocfl.extensions.ExtensionSpecLoader;
 import org.objectspace.gocfl.ocfl.extension.Extension;
 import org.objectspace.gocfl.ocfl.extension.hook.ExtensionStorageRootPath;
-import org.objectspace.gocfl.ocfl.extension.io.ExtensionFileSystem;
+import org.objectspace.filesystem.ReadOnlyFileSystem;
+import org.objectspace.filesystem.WritableFileSystem;
+import org.objectspace.gocfl.ocfl.extension.io.FileSystemUtils;
 import org.objectspace.gocfl.ocfl.logger.OcflLogger;
 import org.objectspace.gocfl.utils.checksum.DigestAlgorithm;
 
@@ -89,7 +91,7 @@ public class HashAndNoPrefixIdNTupleStorageLayout0012Extension implements Extens
     }
 
     @Override
-    public void load(JsonNode data, ExtensionFileSystem extFS) throws IOException {
+    public void load(JsonNode data, ReadOnlyFileSystem extFS) throws IOException {
         if (data != null && !data.isNull()) {
             this.config = MAPPER.treeToValue(data, HashAndNoPrefixIdNTupleStorageLayout0012Config.class);
         }
@@ -122,11 +124,11 @@ public class HashAndNoPrefixIdNTupleStorageLayout0012Extension implements Extens
     }
 
     @Override
-    public void writeConfig(ExtensionFileSystem fsys) throws IOException {
+    public void writeConfig(WritableFileSystem fsys) throws IOException {
         if (fsys == null) {
             return;
         }
-        try (Writer writer = fsys.createWriter("config.json")) {
+        try (Writer writer = FileSystemUtils.createWriter(fsys, "config.json")) {
             MAPPER.writerWithDefaultPrettyPrinter().writeValue(writer, config);
         }
     }
@@ -252,7 +254,7 @@ public class HashAndNoPrefixIdNTupleStorageLayout0012Extension implements Extens
     }
 
     @Override
-    public void writeLayout(ExtensionFileSystem fsys) throws IOException {
+    public void writeLayout(WritableFileSystem fsys) throws IOException {
         if (fsys == null) {
             return;
         }
@@ -260,7 +262,7 @@ public class HashAndNoPrefixIdNTupleStorageLayout0012Extension implements Extens
                 "extension", NAME,
                 "description", DESCRIPTION
         );
-        try (Writer writer = fsys.createWriter("ocfl_layout.json")) {
+        try (Writer writer = FileSystemUtils.createWriter(fsys, "ocfl_layout.json")) {
             MAPPER.writerWithDefaultPrettyPrinter().writeValue(writer, layout);
         }
     }

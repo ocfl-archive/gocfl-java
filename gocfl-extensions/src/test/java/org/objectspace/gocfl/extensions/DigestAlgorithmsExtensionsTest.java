@@ -35,7 +35,6 @@ import org.objectspace.gocfl.extensions.layout0012.HashAndNoPrefixIdNTupleStorag
 import org.objectspace.gocfl.ocfl.extension.Extension;
 import org.objectspace.gocfl.ocfl.extension.ExtensionFactory;
 import org.objectspace.gocfl.ocfl.extension.hook.ExtensionFixityDigest;
-import org.objectspace.gocfl.ocfl.extension.io.ExtensionFileSystem;
 import org.objectspace.gocfl.ocfl.inventory.DigestAlgorithm;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

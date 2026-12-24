@@ -15,8 +15,8 @@
  */
 package org.objectspace.gocfl.ocfl.extension.hook;
 
+import org.objectspace.filesystem.ReadOnlyFileSystem;
 import org.objectspace.gocfl.ocfl.extension.Extension;
-import org.objectspace.gocfl.ocfl.extension.io.ExtensionFileSystem;
 
 import java.io.IOException;
 import java.util.Map;
@@ -36,5 +36,5 @@ public interface ExtensionMetadata extends Extension {
      * @return map of metadata key to metadata object
      * @throws IOException if extraction fails
      */
-    Map<String, Object> getMetadata(ExtensionFileSystem fsys, Object object) throws IOException;
+    Map<String, Object> getMetadata(ReadOnlyFileSystem fsys, Object object) throws IOException;
 }

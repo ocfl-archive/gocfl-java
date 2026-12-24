@@ -15,7 +15,9 @@
  */
 package org.objectspace.gocfl.ocfl.object.impl;
 
-import org.objectspace.gocfl.ocfl.extension.io.ExtensionFileSystem;
+import org.objectspace.filesystem.ReadOnlyFileSystem;
+import org.objectspace.filesystem.WritableFileSystem;
+import org.objectspace.gocfl.ocfl.extension.io.FileSystemUtils;
 import org.objectspace.gocfl.ocfl.inventory.Inventory;
 import org.objectspace.gocfl.ocfl.inventory.Manifest;
 import org.objectspace.gocfl.ocfl.inventory.Metadata;
@@ -39,7 +41,7 @@ import java.util.Map;
 public class DefaultObjectExtractor implements Extractor {
 
     private OcflObject object;
-    private ExtensionFileSystem destFS;
+    private WritableFileSystem destFS;
 
     /**
      * Constructs a new unattached {@code DefaultObjectExtractor}.
@@ -63,7 +65,7 @@ public class DefaultObjectExtractor implements Extractor {
     }
 
     @Override
-    public Extractor withDestFS(ExtensionFileSystem destFS) {
+    public Extractor withDestFS(WritableFileSystem destFS) {
         this.destFS = destFS;
         return this;
     }
@@ -91,7 +93,7 @@ public class DefaultObjectExtractor implements Extractor {
         Version version = versions.getVersion(targetVersion);
         State state = version.getState();
         Manifest manifest = inventory.getManifest();
-        ExtensionFileSystem readFS = object.getReadFS();
+        ReadOnlyFileSystem readFS = object.getReadFS();
         org.objectspace.gocfl.ocfl.extension.ExtensionManager extManager = object.getExtensionManager();
 
         if (state != null && manifest != null) {
@@ -113,8 +115,8 @@ public class DefaultObjectExtractor implements Extractor {
                     if (destPath == null || destPath.isBlank()) {
                         continue;
                     }
-                    try (InputStream in = readFS.openInputStream(sourcePhysicalPath);
-                         OutputStream out = destFS.openOutputStream(destPath)) {
+                    try (InputStream in = FileSystemUtils.openInputStream(readFS, sourcePhysicalPath);
+                         OutputStream out = FileSystemUtils.createOutputStream(destFS, destPath)) {
                         in.transferTo(out);
                     }
                 }
@@ -147,7 +149,7 @@ public class DefaultObjectExtractor implements Extractor {
             if (digest != null) {
                 List<String> physicalPaths = manifest.getFiles(digest);
                 if (!physicalPaths.isEmpty()) {
-                    return object.getReadFS().openInputStream(physicalPaths.get(0));
+                    return FileSystemUtils.openInputStream(object.getReadFS(), physicalPaths.get(0));
                 }
             }
         }

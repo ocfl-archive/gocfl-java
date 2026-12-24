@@ -15,8 +15,9 @@
  */
 package org.objectspace.gocfl.ocfl.repository;
 
+import org.objectspace.filesystem.ReadOnlyFileSystem;
+import org.objectspace.filesystem.WritableFileSystem;
 import org.objectspace.gocfl.ocfl.cache.InventoryCache;
-import org.objectspace.gocfl.ocfl.extension.io.ExtensionFileSystem;
 import org.objectspace.gocfl.ocfl.inventory.DigestAlgorithm;
 import org.objectspace.gocfl.ocfl.inventory.VersionNumber;
 import org.objectspace.gocfl.ocfl.lock.ObjectLock;
@@ -113,7 +114,7 @@ public interface OcflRepository extends Closeable {
      * @param versionInfo metadata for the new version
      * @throws IOException if ingest fails
      */
-    void putObject(String objectId, ExtensionFileSystem sourceFS, VersionInfo versionInfo) throws IOException;
+    void putObject(String objectId, ReadOnlyFileSystem sourceFS, VersionInfo versionInfo) throws IOException;
 
     /**
      * Modifies an object by applying granular file additions, modifications, or deletions
@@ -154,7 +155,7 @@ public interface OcflRepository extends Closeable {
      * @param destFS   target virtual filesystem
      * @throws IOException if extraction fails
      */
-    default void getObject(String objectId, ExtensionFileSystem destFS) throws IOException {
+    default void getObject(String objectId, WritableFileSystem destFS) throws IOException {
         getObject(objectId, (VersionNumber) null, destFS);
     }
 
@@ -166,7 +167,7 @@ public interface OcflRepository extends Closeable {
      * @param destFS   target virtual filesystem
      * @throws IOException if extraction fails
      */
-    void getObject(String objectId, VersionNumber version, ExtensionFileSystem destFS) throws IOException;
+    void getObject(String objectId, VersionNumber version, WritableFileSystem destFS) throws IOException;
 
     /**
      * Opens an {@link InputStream} for reading a file in the object's HEAD state.
@@ -421,7 +422,7 @@ public interface OcflRepository extends Closeable {
     interface Builder {
         Builder withStorageRoot(StorageRoot storageRoot);
         Builder withPath(Path path) throws IOException;
-        Builder withFileSystem(ExtensionFileSystem fs) throws IOException;
+        Builder withFileSystem(WritableFileSystem fs) throws IOException;
         Builder withDefaultVersion(OcflVersion version);
         Builder withDefaultDigestAlgorithm(DigestAlgorithm algorithm);
         Builder withLogger(OcflLogger logger);

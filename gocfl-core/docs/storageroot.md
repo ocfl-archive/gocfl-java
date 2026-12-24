@@ -27,8 +27,8 @@ classDiagram
 
     class AbstractStorageRoot {
         <<abstract>>
-        #ExtensionFileSystem sourceFS
-        #ExtensionFileSystem appendFS
+        #ReadOnlyFileSystem sourceFS
+        #WritableFileSystem appendFS
         #ExtensionManager extensionManager
         #OcflVersion version
         #DigestAlgorithm digest
@@ -73,7 +73,7 @@ sequenceDiagram
     participant SR as StorageRoot
     participant Init as StorageRootInitializer
     participant ExtMgr as ExtensionManager
-    participant FS as ExtensionFileSystem
+    participant FS as WritableFileSystem
 
     App->>SR: StorageRoot.create().withWriteFS(fs)
     App->>Init: sr.getInitializer().init()
@@ -94,7 +94,7 @@ sequenceDiagram
 
 ### A. Initializing a Storage Root
 ```java
-ExtensionFileSystem fs = ExtensionFileSystem.of(Path.of("/var/ocfl-storage"));
+WritableFileSystem fs = FileSystemUtils.openLocal(Path.of("/var/ocfl-storage"));
 StorageRoot storageRoot = StorageRoot.forVersion(OcflVersion.V1_1)
         .withWriteFS(fs)
         .withExtensionManager(new GocflExtensionManager());
@@ -106,7 +106,7 @@ storageRoot.getInitializer().init();
 ### B. Discovering Objects and Checking Existence
 ```java
 StorageRoot storageRoot = StorageRoot.create()
-        .withReadFS(ExtensionFileSystem.of(Path.of("/var/ocfl-storage")));
+        .withReadFS(FileSystemUtils.openLocalReadOnly(Path.of("/var/ocfl-storage")));
 
 storageRoot.getLoader().load();
 

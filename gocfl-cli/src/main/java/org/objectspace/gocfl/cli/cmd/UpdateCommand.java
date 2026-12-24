@@ -24,7 +24,7 @@ import org.objectspace.gocfl.extensions.GocflExtensions;
 import org.objectspace.gocfl.ocfl.Ocfl;
 import org.objectspace.gocfl.ocfl.extension.Extension;
 import org.objectspace.gocfl.ocfl.extension.ExtensionFactory;
-import org.objectspace.gocfl.ocfl.extension.io.ExtensionFileSystem;
+import org.objectspace.gocfl.ocfl.extension.io.FileSystemUtils;
 import org.objectspace.gocfl.ocfl.inventory.DigestAlgorithm;
 import org.objectspace.gocfl.ocfl.logger.OcflLogger;
 import org.objectspace.gocfl.ocfl.object.OcflObject;
@@ -342,7 +342,7 @@ public class UpdateCommand implements Callable<Integer> {
                             Path extConfigFile = extDir.resolve("config.json");
                             if (Files.exists(extConfigFile)) {
                                 String json = Files.readString(extConfigFile);
-                                Extension ext = factory.loadExtensionData(json, ExtensionFileSystem.of(extDir));
+                                Extension ext = factory.loadExtensionData(json, FileSystemUtils.openLocal(extDir, true));
                                 if (ext != null) {
                                     factory.addObjectDefaultExtension(ext);
                                 }
@@ -403,10 +403,10 @@ public class UpdateCommand implements Callable<Integer> {
                 writer.withFixity(fixityAlgs);
             }
             if (Files.isDirectory(resolvedSource)) {
-                writer.addFolder(ExtensionFileSystem.of(resolvedSource), effectiveDeduplicate, "");
+                writer.addFolder(FileSystemUtils.openLocal(resolvedSource, true), effectiveDeduplicate, "");
             } else {
                 Path parent = resolvedSource.getParent() != null ? resolvedSource.getParent() : Path.of(".");
-                writer.addFile(ExtensionFileSystem.of(parent), resolvedSource.getFileName().toString(), effectiveDeduplicate, "", false, false);
+                writer.addFile(FileSystemUtils.openLocal(parent, true), resolvedSource.getFileName().toString(), effectiveDeduplicate, "", false, false);
             }
         } catch (Exception e) {
             System.err.println("Error updating object '" + objectId + "': " + e.getMessage());

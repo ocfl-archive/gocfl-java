@@ -15,7 +15,7 @@
  */
 package org.objectspace.gocfl.ocfl.object;
 
-import org.objectspace.gocfl.ocfl.extension.io.ExtensionFileSystem;
+import org.objectspace.filesystem.ReadOnlyFileSystem;
 
 import java.io.Closeable;
 import java.io.IOException;
@@ -33,7 +33,7 @@ public interface VersionFsMap extends Closeable {
      * @param baseFS base filesystem
      * @return this instance
      */
-    VersionFsMap withBaseFS(ExtensionFileSystem baseFS);
+    VersionFsMap withBaseFS(ReadOnlyFileSystem baseFS);
 
     /**
      * Obtains the virtual filesystem rooted at the specified version directory.
@@ -42,5 +42,5 @@ public interface VersionFsMap extends Closeable {
      * @return version virtual filesystem
      * @throws IOException if resolution fails
      */
-    ExtensionFileSystem getVersionFS(String version) throws IOException;
+    ReadOnlyFileSystem getVersionFS(String version) throws IOException;
 }

@@ -19,7 +19,9 @@ import org.objectspace.gocfl.extensions.GocflExtensions;
 import org.objectspace.gocfl.extensions.digest0001.DigestAlgorithms0001Extension;
 import org.objectspace.gocfl.extensions.digest0009.DigestAlgorithms0009Extension;
 import org.objectspace.gocfl.ocfl.Ocfl;
+import org.objectspace.filesystem.WritableFileSystem;
 import org.objectspace.gocfl.ocfl.extension.ExtensionFactory;
+import org.objectspace.gocfl.ocfl.extension.io.FileSystemUtils;
 import org.objectspace.gocfl.ocfl.factory.OcflFactory;
 import org.objectspace.gocfl.ocfl.inventory.DigestAlgorithm;
 import org.objectspace.gocfl.ocfl.inventory.Fixity;
@@ -79,7 +81,8 @@ public class FixityDigestIntegrationTest {
 
             var objFactory = OcflFactory.createObjectFactory(OcflVersion.V1_1, extFactory, OcflLogger.nop());
             OcflObject obj = objFactory.newObject();
-            obj.withWritePath(objectPath).withReadPath(objectPath);
+            WritableFileSystem objFS = FileSystemUtils.openLocal(objectPath);
+            obj.withWriteFS(objFS).withReadFS(objFS);
             obj.getInitializer().init("urn:uuid:0001-test-obj", DigestAlgorithm.SHA512, List.of());
 
             // 2. Commit Version 1 with multiple files
@@ -138,7 +141,8 @@ public class FixityDigestIntegrationTest {
 
             var objFactory = OcflFactory.createObjectFactory(OcflVersion.V1_1, extFactory, OcflLogger.nop());
             OcflObject obj = objFactory.newObject();
-            obj.withWritePath(objectPath).withReadPath(objectPath);
+            WritableFileSystem objFS = FileSystemUtils.openLocal(objectPath);
+            obj.withWriteFS(objFS).withReadFS(objFS);
 
             // Select only BLAKE2B-256 and SHA-256 for this object
             obj.getInitializer().init("urn:uuid:0001-subset", DigestAlgorithm.SHA512, List.of(
@@ -172,7 +176,8 @@ public class FixityDigestIntegrationTest {
 
             var objFactory = OcflFactory.createObjectFactory(OcflVersion.V1_1, extFactory, OcflLogger.nop());
             OcflObject obj = objFactory.newObject();
-            obj.withWritePath(objectPath).withReadPath(objectPath);
+            WritableFileSystem objFS = FileSystemUtils.openLocal(objectPath);
+            obj.withWriteFS(objFS).withReadFS(objFS);
 
             // 0001 does not allow SIZE
             assertThatThrownBy(() -> obj.getInitializer().init("urn:uuid:0001-forbidden", DigestAlgorithm.SHA512, List.of(DigestAlgorithm.SIZE)))
@@ -196,7 +201,8 @@ public class FixityDigestIntegrationTest {
 
             var objFactory = OcflFactory.createObjectFactory(OcflVersion.V1_1, extFactory, OcflLogger.nop());
             OcflObject obj = objFactory.newObject();
-            obj.withWritePath(objectPath).withReadPath(objectPath);
+            WritableFileSystem objFS = FileSystemUtils.openLocal(objectPath);
+            obj.withWriteFS(objFS).withReadFS(objFS);
             obj.getInitializer().init("urn:uuid:0009-test-obj", DigestAlgorithm.SHA512, List.of());
 
             String file1Content = "The quick brown fox jumps over the lazy dog";
@@ -265,7 +271,8 @@ public class FixityDigestIntegrationTest {
 
             var objFactory = OcflFactory.createObjectFactory(OcflVersion.V1_1, extFactory, OcflLogger.nop());
             OcflObject obj = objFactory.newObject();
-            obj.withWritePath(objectPath).withReadPath(objectPath);
+            WritableFileSystem objFS = FileSystemUtils.openLocal(objectPath);
+            obj.withWriteFS(objFS).withReadFS(objFS);
 
             // Select only MD5 and SIZE for this object
             obj.getInitializer().init("urn:uuid:0009-subset", DigestAlgorithm.SHA512, List.of(
@@ -308,7 +315,8 @@ public class FixityDigestIntegrationTest {
 
             var objFactory = OcflFactory.createObjectFactory(OcflVersion.V1_1, extFactory, OcflLogger.nop());
             OcflObject obj = objFactory.newObject();
-            obj.withWritePath(objectPath).withReadPath(objectPath);
+            WritableFileSystem objFS = FileSystemUtils.openLocal(objectPath);
+            obj.withWriteFS(objFS).withReadFS(objFS);
             obj.getInitializer().init("urn:uuid:test-" + algorithm.getIdentifier(), DigestAlgorithm.SHA512, List.of(algorithm));
 
             String testContent = "Test payload for algorithm " + algorithm.getIdentifier() + " with 1234567890 bytes.";
@@ -361,7 +369,8 @@ public class FixityDigestIntegrationTest {
 
             var objFactory = OcflFactory.createObjectFactory(OcflVersion.V1_1, extFactory, OcflLogger.nop());
             OcflObject obj = objFactory.newObject();
-            obj.withWritePath(objectPath).withReadPath(objectPath);
+            WritableFileSystem objFS = FileSystemUtils.openLocal(objectPath);
+            obj.withWriteFS(objFS).withReadFS(objFS);
             obj.getInitializer().init("urn:uuid:corrupt-" + algorithm.getIdentifier(), DigestAlgorithm.SHA512, List.of());
 
             try (VersionWriter writer = obj.startUpdate("v1", "User", "mailto:u@example.org")) {

@@ -19,7 +19,7 @@ graph TD
     end
 
     subgraph "Virtual File Systems & I/O"
-        LIFECYCLE --> EFS["ExtensionFileSystem<br/>(Java NIO.2 / Jimfs / Local Disk)"]
+        LIFECYCLE --> EFS["ReadOnlyFileSystem / WritableFileSystem<br/>(filesystem-java: Local / S3 / Memory)"]
         EXT --> EFS
     end
 
@@ -55,7 +55,7 @@ Optional<OcflVersion> rootVersion = Ocfl.detectStorageRootVersion(Path.of("/data
 
 ### 2. Loading Objects & Storage Roots (`loadObject`, `loadStorageRoot`)
 
-Loads an existing OCFL entity from disk, NIO.2 filesystem, or in-memory virtual filesystem with automatic version detection and extension resolution:
+Loads an existing OCFL entity from local disk, S3, or any `ReadOnlyFileSystem` backend with automatic version detection and extension resolution:
 
 ```mermaid
 sequenceDiagram
@@ -193,20 +193,21 @@ metadata.getVersions().forEach((vName, vMeta) -> {
 
 ### 6. Working with Virtual In-Memory Filesystems
 
-Every `Ocfl` method accepts virtual `ExtensionFileSystem` instances (backed by Google Jimfs), enabling fast in-memory execution for unit tests, cloud functions, and ephemeral processing:
+Every `Ocfl` method accepts `ReadOnlyFileSystem` / `WritableFileSystem` instances from `filesystem-java` (for example `MemoryFileSystem` from `filesystem-memory` in tests or ephemeral workflows):
 
 ```java
+import org.objectspace.filesystem.WritableFileSystem;
+import org.objectspace.filesystem.memory.MemoryFileSystem;
 import org.objectspace.gocfl.ocfl.Ocfl;
-import org.objectspace.gocfl.ocfl.extension.io.ExtensionFileSystem;
 import org.objectspace.gocfl.ocfl.inventory.DigestAlgorithm;
 import org.objectspace.gocfl.ocfl.object.OcflObject;
 import org.objectspace.gocfl.ocfl.object.VersionWriter;
 import org.objectspace.gocfl.ocfl.version.OcflVersion;
 import java.nio.charset.StandardCharsets;
 
-try (ExtensionFileSystem memFS = ExtensionFileSystem.inMemory()) {
+try (WritableFileSystem memFS = new MemoryFileSystem()) {
     // 1. Initialize object in memory
-    OcflObject obj = Ocfl.initObject(memFS, OcflVersion.V1_1, "urn:mem:obj01", DigestAlgorithm.SHA512, null, null, null);
+    OcflObject obj = Ocfl.initObject(memFS, OcflVersion.V1_1, "mem-obj01", DigestAlgorithm.SHA512, null, null, null);
 
     // 2. Add files and commit v1
     try (VersionWriter writer = obj.startUpdate("Initial version", "Alice", "alice@example.com", false)) {

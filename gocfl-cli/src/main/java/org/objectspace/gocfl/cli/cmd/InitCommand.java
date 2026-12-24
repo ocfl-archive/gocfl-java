@@ -24,7 +24,9 @@ import org.objectspace.gocfl.extensions.GocflExtensions;
 import org.objectspace.gocfl.ocfl.Ocfl;
 import org.objectspace.gocfl.ocfl.extension.Extension;
 import org.objectspace.gocfl.ocfl.extension.ExtensionFactory;
-import org.objectspace.gocfl.ocfl.extension.io.ExtensionFileSystem;
+import org.objectspace.filesystem.ReadOnlyFileSystem;
+import org.objectspace.filesystem.WritableFileSystem;
+import org.objectspace.gocfl.ocfl.extension.io.FileSystemUtils;
 import org.objectspace.gocfl.ocfl.factory.FactoryStorageRoot;
 import org.objectspace.gocfl.ocfl.factory.OcflFactory;
 import org.objectspace.gocfl.ocfl.inventory.DigestAlgorithm;
@@ -234,7 +236,8 @@ public class InitCommand implements Callable<Integer> {
 
                 FactoryStorageRoot srFactory = OcflFactory.createStorageRootFactory(version, extFactory, logger);
                 storageRoot = srFactory.newStorageRoot();
-                storageRoot.withWritePath(resolvedPath).withReadPath(resolvedPath);
+                WritableFileSystem rootFS = FileSystemUtils.openLocal(resolvedPath);
+                storageRoot.withWriteFS(rootFS).withReadFS(rootFS);
                 storageRoot.getInitializer().init();
             } else {
                 storageRoot = Ocfl.initStorageRoot(resolvedPath, version, digestAlgorithm, extParams, null, logger);
@@ -264,7 +267,7 @@ public class InitCommand implements Callable<Integer> {
                     Path configJson = entry.resolve("config.json");
                     if (Files.exists(configJson)) {
                         String json = Files.readString(configJson);
-                        ExtensionFileSystem extFS = ExtensionFileSystem.of(entry);
+                        ReadOnlyFileSystem extFS = FileSystemUtils.openLocal(entry, true);
                         Extension ext = extFactory.loadExtensionData(json, extFS);
                         if (ext != null) {
                             extFactory.addStorageRootDefaultExtension(ext);

@@ -15,8 +15,10 @@
  */
 package org.objectspace.gocfl.cli.fs;
 
+import org.objectspace.filesystem.LocalFileSystem;
+import org.objectspace.filesystem.WritableFileSystem;
+import org.objectspace.filesystem.s3.S3FileSystem;
 import org.objectspace.gocfl.cli.config.S3Config;
-import org.objectspace.gocfl.ocfl.extension.io.ExtensionFileSystem;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -95,15 +97,15 @@ public class CliPathResolverTest {
     }
 
     @Test
-    @DisplayName("Should resolve local Path and ExtensionFileSystem")
-    public void testResolveLocalPath(@TempDir Path tempDir) {
+    @DisplayName("Should resolve local Path and WritableFileSystem")
+    public void testResolveLocalPath(@TempDir Path tempDir) throws Exception {
         Path resolved = CliPathResolver.resolvePath(tempDir.toString());
         assertThat(resolved).isNotNull();
         assertThat(resolved.toAbsolutePath()).isEqualTo(tempDir.toAbsolutePath());
 
-        ExtensionFileSystem efs = CliPathResolver.resolveFileSystem(tempDir.toString());
-        assertThat(efs).isNotNull();
-        assertThat(efs.getRootPath().toAbsolutePath()).isEqualTo(tempDir.toAbsolutePath());
+        WritableFileSystem fs = CliPathResolver.resolveFileSystem(tempDir.toString());
+        assertThat(fs).isInstanceOf(LocalFileSystem.class);
+        assertThat(((LocalFileSystem) fs).fullPath("").toAbsolutePath()).isEqualTo(tempDir.toRealPath());
     }
 
     @Test
@@ -115,20 +117,20 @@ public class CliPathResolverTest {
     }
 
     @Test
-    @DisplayName("Should resolve file:// URI to local Path")
-    public void testResolveFileUri(@TempDir Path tempDir) {
+    @DisplayName("Should resolve file:// URI to local Path and WritableFileSystem")
+    public void testResolveFileUri(@TempDir Path tempDir) throws Exception {
         URI uri = tempDir.toUri();
         Path resolved = CliPathResolver.resolvePath(uri.toString());
         assertThat(resolved).isNotNull();
         assertThat(resolved.toAbsolutePath()).isEqualTo(tempDir.toAbsolutePath());
 
-        ExtensionFileSystem efs = CliPathResolver.resolveFileSystem(uri.toString());
-        assertThat(efs).isNotNull();
-        assertThat(efs.getRootPath().toAbsolutePath()).isEqualTo(tempDir.toAbsolutePath());
+        WritableFileSystem fs = CliPathResolver.resolveFileSystem(uri.toString());
+        assertThat(fs).isInstanceOf(LocalFileSystem.class);
+        assertThat(((LocalFileSystem) fs).fullPath("").toAbsolutePath()).isEqualTo(tempDir.toRealPath());
     }
 
     @Test
-    @DisplayName("Should resolve S3 URI to S3 NIO Path")
+    @DisplayName("Should resolve S3 URI to S3FileSystem")
     public void testResolveS3Uri() {
         S3Config s3Config = new S3Config();
         s3Config.setEndpoint("http://localhost:9000");
@@ -136,11 +138,11 @@ public class CliPathResolverTest {
         s3Config.setAccessKeyId("test-access-key");
         s3Config.setAccessKey("test-secret-key");
 
-        Path s3Path = CliPathResolver.resolvePath("s3://test-bucket/ocfl-root", s3Config);
-        assertThat(s3Path).isNotNull();
-        assertThat(s3Path.getFileSystem().provider().getScheme()).isEqualTo("s3");
-        assertThat(s3Path.toUri().toString()).contains("test-bucket", "ocfl-root");
-        assertThat(s3Path.toString()).contains("ocfl-root");
+        try (WritableFileSystem s3Fs = CliPathResolver.resolveFileSystem("s3://test-bucket/ocfl-root", s3Config)) {
+            assertThat(s3Fs).isInstanceOf(S3FileSystem.class);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
 
         // Verify system properties configured
         assertThat(System.getProperty("aws.endpointUrl.s3")).isEqualTo("http://localhost:9000");

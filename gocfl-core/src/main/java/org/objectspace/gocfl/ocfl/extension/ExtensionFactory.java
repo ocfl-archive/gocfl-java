@@ -16,12 +16,11 @@
 package org.objectspace.gocfl.ocfl.extension;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import org.objectspace.filesystem.ReadOnlyFileSystem;
 import org.objectspace.gocfl.ocfl.extension.impl.DefaultExtensionFactory;
-import org.objectspace.gocfl.ocfl.extension.io.ExtensionFileSystem;
 import org.objectspace.gocfl.ocfl.logger.OcflLogger;
 
 import java.io.IOException;
-import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
@@ -39,7 +38,7 @@ public interface ExtensionFactory {
      */
     @FunctionalInterface
     interface ExtensionCreator {
-        Extension create(JsonNode data, ExtensionFileSystem extFS) throws IOException;
+        Extension create(JsonNode data, ReadOnlyFileSystem extFS) throws IOException;
     }
 
     /**
@@ -133,7 +132,7 @@ public interface ExtensionFactory {
      * @return loaded extension instance
      * @throws IOException if reading or initialization fails
      */
-    Extension loadExtensionFile(ExtensionFileSystem fsys) throws IOException;
+    Extension loadExtensionFile(ReadOnlyFileSystem fsys) throws IOException;
 
     /**
      * Loads an extension from parsed JSON configuration data.
@@ -143,7 +142,7 @@ public interface ExtensionFactory {
      * @return loaded extension instance
      * @throws IOException if initialization fails
      */
-    Extension loadExtensionData(JsonNode data, ExtensionFileSystem extFS) throws IOException;
+    Extension loadExtensionData(JsonNode data, ReadOnlyFileSystem extFS) throws IOException;
 
     /**
      * Loads an extension from a JSON configuration string.
@@ -153,7 +152,7 @@ public interface ExtensionFactory {
      * @return loaded extension instance
      * @throws IOException if initialization fails
      */
-    Extension loadExtensionData(String jsonString, ExtensionFileSystem extFS) throws IOException;
+    Extension loadExtensionData(String jsonString, ReadOnlyFileSystem extFS) throws IOException;
 
     /**
      * Loads and initializes an {@link ExtensionManager} by inspecting the {@code extensions/} directory
@@ -163,18 +162,7 @@ public interface ExtensionFactory {
      * @return configured and finalized extension manager
      * @throws IOException if loading fails
      */
-    ExtensionManager loadExtensionManager(ExtensionFileSystem fsys) throws IOException;
-
-    /**
-     * Loads and initializes an {@link ExtensionManager} from a local directory path.
-     *
-     * @param extensionsDir path to the extensions directory
-     * @return configured and finalized extension manager
-     * @throws IOException if loading fails
-     */
-    default ExtensionManager loadExtensionManager(Path extensionsDir) throws IOException {
-        return loadExtensionManager(ExtensionFileSystem.of(extensionsDir));
-    }
+    ExtensionManager loadExtensionManager(ReadOnlyFileSystem fsys) throws IOException;
 
     /**
      * Creates an initialized {@link ExtensionManager} for storage roots containing default storage root extensions.

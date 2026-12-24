@@ -38,7 +38,7 @@ flowchart TD
     end
 
     subgraph StorageInfra ["Storage & Streaming Infrastructure"]
-        FS["<b>ExtensionFileSystem</b><br/><i>(NIO.2 / Local Disk / Jimfs Virtual FS)</i>"]
+        FS["<b>ReadOnlyFileSystem / WritableFileSystem</b><br/><i>(filesystem-java: Local / S3 / Memory)</i>"]
         Utils["<b>gocfl-utils</b><br/><i>(ConcurrentWriter & Multi-Hash Checksums)</i>"]
     end
 
@@ -250,11 +250,13 @@ Just as in `gocfl-cli` (where default extensions are specified via `storageroote
 
 #### A. Initializing Storage-Root Extensions (`storagerootextensions`)
 
-When creating a new OCFL storage root, pass the template configuration directory via `ExtensionFileSystem`:
+When creating a new OCFL storage root, pass the template configuration directory via `ReadOnlyFileSystem`:
 
 ```java
+import org.objectspace.filesystem.ReadOnlyFileSystem;
+import org.objectspace.filesystem.WritableFileSystem;
 import org.objectspace.gocfl.ocfl.Ocfl;
-import org.objectspace.gocfl.ocfl.extension.io.ExtensionFileSystem;
+import org.objectspace.gocfl.ocfl.extension.io.FileSystemUtils;
 import org.objectspace.gocfl.ocfl.inventory.DigestAlgorithm;
 import org.objectspace.gocfl.ocfl.repository.OcflRepository;
 import org.objectspace.gocfl.ocfl.storageroot.StorageRoot;
@@ -263,7 +265,7 @@ import java.nio.file.Path;
 import java.util.Map;
 
 // 1. Point to your storage root extensions template folder
-ExtensionFileSystem storageRootExtFS = ExtensionFileSystem.of(Path.of("/path/to/storagerootextensions"));
+ReadOnlyFileSystem storageRootExtFS = FileSystemUtils.openLocalReadOnly(Path.of("/path/to/storagerootextensions"));
 
 // 2. Initialize the storage root with layout and root extensions
 StorageRoot storageRoot = Ocfl.initStorageRoot(
@@ -290,10 +292,10 @@ String objectId = "urn:item:001";
 
 // 1. Obtain the write filesystem for the object folder within the storage root
 String relFolder = repo.getStorageRoot().idToFolder(objectId);
-ExtensionFileSystem objWriteFS = repo.getStorageRoot().getWriteFS().subFileSystem(relFolder);
+WritableFileSystem objWriteFS = FileSystemUtils.subWrite(repo.getStorageRoot().getWriteFS(), relFolder);
 
 // 2. Point to the object extensions template folder
-ExtensionFileSystem objExtFS = ExtensionFileSystem.of(Path.of("/path/to/objectextensions"));
+ReadOnlyFileSystem objExtFS = FileSystemUtils.openLocalReadOnly(Path.of("/path/to/objectextensions"));
 
 // 3. Initialize object extensions
 Ocfl.initObject(
@@ -475,7 +477,7 @@ sequenceDiagram
     participant Lock as ObjectLock
     participant Obj as OcflObject
     participant Writer as VersionWriter
-    participant Storage as Storage (ExtensionFileSystem)
+    participant Storage as Storage (WritableFileSystem)
 
     Caller->>Repo: updateObject("ark:/12345/d1", info, updater -> ...)
     Repo->>Lock: doInWriteLock("ark:/12345/d1")
@@ -655,9 +657,9 @@ flowchart TD
         S3["<b>StorageRoot / S3 Bucket</b>"]
     end
 
-    Repo -->|1. Fast Cached Reads| IC
-    Repo -->|2. O(1) Index & Streaming| MS
-    Repo -->|3. Storage Fallback / Writes| S3
+    Repo -->|"1. Fast Cached Reads"| IC
+    Repo -->|"2. O(1) Index & Streaming"| MS
+    Repo -->|"3. Storage Fallback / Writes"| S3
 ```
 
 ### Full Enterprise Repository Example (Locking + Caching + Metadata Index)

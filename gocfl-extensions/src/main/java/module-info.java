@@ -19,7 +19,6 @@
 open module org.objectspace.gocfl.extensions {
     requires transitive org.objectspace.gocfl;
     requires transitive org.objectspace.gocfl.utils;
-    requires com.google.common.jimfs;
     requires com.fasterxml.jackson.databind;
     requires com.fasterxml.jackson.core;
     requires org.slf4j;

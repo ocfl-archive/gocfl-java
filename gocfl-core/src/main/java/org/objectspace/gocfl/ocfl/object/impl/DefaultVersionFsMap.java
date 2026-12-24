@@ -15,7 +15,8 @@
  */
 package org.objectspace.gocfl.ocfl.object.impl;
 
-import org.objectspace.gocfl.ocfl.extension.io.ExtensionFileSystem;
+import org.objectspace.filesystem.ReadOnlyFileSystem;
+import org.objectspace.gocfl.ocfl.extension.io.FileSystemUtils;
 import org.objectspace.gocfl.ocfl.object.VersionFsMap;
 
 import java.io.IOException;
@@ -25,7 +26,7 @@ import java.io.IOException;
  */
 public class DefaultVersionFsMap implements VersionFsMap {
 
-    protected ExtensionFileSystem baseFS;
+    protected ReadOnlyFileSystem baseFS;
 
     /**
      * Constructs a new unattached {@code DefaultVersionFsMap}.
@@ -38,22 +39,22 @@ public class DefaultVersionFsMap implements VersionFsMap {
      *
      * @param baseFS base virtual filesystem of the object root
      */
-    public DefaultVersionFsMap(ExtensionFileSystem baseFS) {
+    public DefaultVersionFsMap(ReadOnlyFileSystem baseFS) {
         this.baseFS = baseFS;
     }
 
     @Override
-    public VersionFsMap withBaseFS(ExtensionFileSystem baseFS) {
+    public VersionFsMap withBaseFS(ReadOnlyFileSystem baseFS) {
         this.baseFS = baseFS;
         return this;
     }
 
     @Override
-    public ExtensionFileSystem getVersionFS(String version) throws IOException {
+    public ReadOnlyFileSystem getVersionFS(String version) throws IOException {
         if (baseFS == null) {
             throw new IllegalStateException("Base filesystem is null in VersionFsMap");
         }
-        return baseFS.subFileSystem(version);
+        return FileSystemUtils.subRead(baseFS, version);
     }
 
     @Override

@@ -15,10 +15,13 @@
  */
 package org.objectspace.gocfl.ocfl;
 
+import org.objectspace.filesystem.FileInfo;
+import org.objectspace.filesystem.ReadOnlyFileSystem;
+import org.objectspace.filesystem.WritableFileSystem;
 import org.objectspace.gocfl.ocfl.cache.InventoryCache;
 import org.objectspace.gocfl.ocfl.extension.ExtensionFactory;
 import org.objectspace.gocfl.ocfl.extension.ExtensionManager;
-import org.objectspace.gocfl.ocfl.extension.io.ExtensionFileSystem;
+import org.objectspace.gocfl.ocfl.extension.io.FileSystemUtils;
 import org.objectspace.gocfl.ocfl.factory.FactoryObject;
 import org.objectspace.gocfl.ocfl.factory.FactoryStorageRoot;
 import org.objectspace.gocfl.ocfl.factory.OcflFactory;
@@ -41,7 +44,6 @@ import org.objectspace.gocfl.ocfl.version.OcflVersion;
 import org.slf4j.Logger;
 
 import java.io.IOException;
-import java.nio.file.FileSystem;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
@@ -58,7 +60,7 @@ import java.util.Optional;
  *   <li><b>Initialization:</b> {@link #initObject(Path, String, DigestAlgorithm)}, {@link #initStorageRoot(Path, OcflVersion, DigestAlgorithm)}</li>
  *   <li><b>Validation:</b> {@link #validateObject(Path)}, {@link #validateObject(OcflObject)}</li>
  *   <li><b>Extraction:</b> {@link #extract(Path, Path, VersionNumber, boolean, String, OcflLogger)}, {@link #extractMetadata(Path)}</li>
- *   <li><b>Version Detection:</b> {@link #detectObjectVersion(ExtensionFileSystem)}, {@link #detectStorageRootVersion(ExtensionFileSystem)}</li>
+ *   <li><b>Version Detection:</b> {@link #detectObjectVersion(ReadOnlyFileSystem)}, {@link #detectStorageRootVersion(ReadOnlyFileSystem)}</li>
  * </ul>
  * Corresponds to the top-level functions in {@code pkg/ocfl} in the Go {@code gocfl} implementation.
  *
@@ -83,21 +85,21 @@ public final class Ocfl {
      * @param objectFS virtual filesystem scoped to the object root
      * @return {@link Optional} containing detected {@link OcflVersion}, or empty if not recognized
      */
-    public static Optional<OcflVersion> detectObjectVersion(ExtensionFileSystem objectFS) {
+    public static Optional<OcflVersion> detectObjectVersion(ReadOnlyFileSystem objectFS) {
         if (objectFS == null) {
             return Optional.empty();
         }
         try {
-            List<Path> entries = objectFS.list("");
-            for (Path entry : entries) {
-                String fileName = entry.getFileName() != null ? entry.getFileName().toString() : entry.toString();
+            List<FileInfo> entries = FileSystemUtils.list(objectFS, "");
+            for (FileInfo entry : entries) {
+                String fileName = entry.name();
                 if (fileName.startsWith("0=ocfl_object_")) {
                     Optional<OcflVersion> opt = OcflVersion.extractFromObjectNamaste(fileName);
                     if (opt.isPresent()) {
                         return opt;
                     }
                     try {
-                        String content = objectFS.readString(entry).trim();
+                        String content = FileSystemUtils.readString(objectFS, fileName).trim();
                         Optional<OcflVersion> contentOpt = OcflVersion.find(content);
                         if (contentOpt.isPresent()) {
                             return contentOpt;
@@ -121,7 +123,7 @@ public final class Ocfl {
         if (objectPath == null) {
             return Optional.empty();
         }
-        try (ExtensionFileSystem fs = ExtensionFileSystem.of(objectPath)) {
+        try (ReadOnlyFileSystem fs = FileSystemUtils.openLocal(objectPath, true)) {
             return detectObjectVersion(fs);
         } catch (Exception ignored) {
             return Optional.empty();
@@ -135,21 +137,21 @@ public final class Ocfl {
      * @param rootFS virtual filesystem scoped to the storage root
      * @return {@link Optional} containing detected {@link OcflVersion}, or empty if not recognized
      */
-    public static Optional<OcflVersion> detectStorageRootVersion(ExtensionFileSystem rootFS) {
+    public static Optional<OcflVersion> detectStorageRootVersion(ReadOnlyFileSystem rootFS) {
         if (rootFS == null) {
             return Optional.empty();
         }
         try {
-            List<Path> entries = rootFS.list("");
-            for (Path entry : entries) {
-                String fileName = entry.getFileName() != null ? entry.getFileName().toString() : entry.toString();
+            List<FileInfo> entries = FileSystemUtils.list(rootFS, "");
+            for (FileInfo entry : entries) {
+                String fileName = entry.name();
                 if (fileName.startsWith("0=ocfl_") && !fileName.startsWith("0=ocfl_object_")) {
                     Optional<OcflVersion> opt = OcflVersion.extractFromStorageRootNamaste(fileName);
                     if (opt.isPresent()) {
                         return opt;
                     }
                     try {
-                        String content = rootFS.readString(entry).trim();
+                        String content = FileSystemUtils.readString(rootFS, fileName).trim();
                         Optional<OcflVersion> contentOpt = OcflVersion.find(content);
                         if (contentOpt.isPresent()) {
                             return contentOpt;
@@ -173,7 +175,7 @@ public final class Ocfl {
         if (rootPath == null) {
             return Optional.empty();
         }
-        try (ExtensionFileSystem fs = ExtensionFileSystem.of(rootPath)) {
+        try (ReadOnlyFileSystem fs = FileSystemUtils.openLocal(rootPath, true)) {
             return detectStorageRootVersion(fs);
         } catch (Exception ignored) {
             return Optional.empty();
@@ -218,7 +220,7 @@ public final class Ocfl {
      */
     public static OcflObject loadObject(Path objectPath, ExtensionFactory extFactory, OcflLogger logger) throws IOException {
         Objects.requireNonNull(objectPath, "objectPath must not be null");
-        return loadObject(ExtensionFileSystem.of(objectPath), extFactory, logger);
+        return loadObject(FileSystemUtils.openLocal(objectPath), extFactory, logger);
     }
 
     /**
@@ -230,7 +232,7 @@ public final class Ocfl {
      * @return loaded {@link OcflObject}
      * @throws IOException if loading fails
      */
-    public static OcflObject loadObject(ExtensionFileSystem fsys, ExtensionFactory extFactory, OcflLogger logger) throws IOException {
+    public static OcflObject loadObject(ReadOnlyFileSystem fsys, ExtensionFactory extFactory, OcflLogger logger) throws IOException {
         Objects.requireNonNull(fsys, "fsys must not be null");
         if (logger == null) {
             logger = OcflLogger.nop();
@@ -246,8 +248,10 @@ public final class Ocfl {
         FactoryObject factory = OcflFactory.createObjectFactory(version, extFactory, logger);
 
         OcflObject obj = factory.newObject()
-                .withReadFS(fsys)
-                .withWriteFS(fsys);
+                .withReadFS(fsys);
+        if (fsys instanceof WritableFileSystem wfs) {
+            obj.withWriteFS(wfs);
+        }
 
         try (Loader loader = obj.getLoader()) {
             loader.load();
@@ -269,42 +273,25 @@ public final class Ocfl {
                                         Map<String, String> extensionParams,
                                         OcflLogger logger) throws IOException {
         Objects.requireNonNull(objectPath, "objectPath must not be null");
-        ExtensionFileSystem fs = ExtensionFileSystem.of(objectPath);
+        WritableFileSystem fs = FileSystemUtils.openLocal(objectPath);
         return loadObject(fs, extensionParams, logger);
     }
 
     /**
-     * Loads an existing OCFL object from a standard NIO.2 {@link FileSystem}.
-     *
-     * @param fileSystem      NIO.2 filesystem
-     * @param extensionParams optional extension configuration parameters map
-     * @param logger          target logger
-     * @return loaded {@link OcflObject}
-     * @throws IOException if loading fails
-     */
-    public static OcflObject loadObject(FileSystem fileSystem,
-                                        Map<String, String> extensionParams,
-                                        OcflLogger logger) throws IOException {
-        Objects.requireNonNull(fileSystem, "fileSystem must not be null");
-        ExtensionFileSystem fs = ExtensionFileSystem.of(fileSystem.getPath("/"));
-        return loadObject(fs, extensionParams, logger);
-    }
-
-    /**
-     * Loads an existing OCFL object from a virtual {@link ExtensionFileSystem} with logging.
+     * Loads an existing OCFL object from a virtual {@link ReadOnlyFileSystem} with logging.
      *
      * @param fsys   virtual filesystem scoped to the object root
      * @param logger target logger
      * @return loaded {@link OcflObject}
      * @throws IOException if loading fails
      */
-    public static OcflObject loadObject(ExtensionFileSystem fsys,
+    public static OcflObject loadObject(ReadOnlyFileSystem fsys,
                                         OcflLogger logger) throws IOException {
         return loadObject(fsys, (Map<String, String>) null, (InventoryCache) null, logger);
     }
 
     /**
-     * Loads an existing OCFL object from a virtual {@link ExtensionFileSystem} with an optional inventory cache.
+     * Loads an existing OCFL object from a virtual {@link ReadOnlyFileSystem} with an optional inventory cache.
      *
      * @param fsys            virtual filesystem scoped to the object root
      * @param cache           optional inventory cache
@@ -312,14 +299,14 @@ public final class Ocfl {
      * @return loaded {@link OcflObject}
      * @throws IOException if loading fails
      */
-    public static OcflObject loadObject(ExtensionFileSystem fsys,
+    public static OcflObject loadObject(ReadOnlyFileSystem fsys,
                                         InventoryCache cache,
                                         OcflLogger logger) throws IOException {
         return loadObject(fsys, (Map<String, String>) null, cache, logger);
     }
 
     /**
-     * Loads an existing OCFL object from a virtual {@link ExtensionFileSystem}.
+     * Loads an existing OCFL object from a virtual {@link ReadOnlyFileSystem}.
      *
      * @param fsys            virtual filesystem scoped to the object root
      * @param extensionParams optional extension configuration parameters map
@@ -327,14 +314,14 @@ public final class Ocfl {
      * @return loaded {@link OcflObject}
      * @throws IOException if loading fails
      */
-    public static OcflObject loadObject(ExtensionFileSystem fsys,
+    public static OcflObject loadObject(ReadOnlyFileSystem fsys,
                                         Map<String, String> extensionParams,
                                         OcflLogger logger) throws IOException {
         return loadObject(fsys, extensionParams, null, logger);
     }
 
     /**
-     * Loads an existing OCFL object from a virtual {@link ExtensionFileSystem} with extension parameters and cache.
+     * Loads an existing OCFL object from a virtual {@link ReadOnlyFileSystem} with extension parameters and cache.
      *
      * @param fsys            virtual filesystem scoped to the object root
      * @param extensionParams optional extension configuration parameters map
@@ -343,7 +330,7 @@ public final class Ocfl {
      * @return loaded {@link OcflObject}
      * @throws IOException if loading fails
      */
-    public static OcflObject loadObject(ExtensionFileSystem fsys,
+    public static OcflObject loadObject(ReadOnlyFileSystem fsys,
                                         Map<String, String> extensionParams,
                                         InventoryCache cache,
                                         OcflLogger logger) throws IOException {
@@ -358,7 +345,7 @@ public final class Ocfl {
         if (detectedVersion.isPresent()) {
             version = detectedVersion.get();
         } else {
-            logger.validationError(ErrorCode.E003, "No valid Namaste version file found in object root '%s'", fsys.getRootPath());
+            logger.validationError(ErrorCode.E003, "No valid Namaste version file found in object root '%s'", fsys);
             version = OcflVersion.DEFAULT;
         }
 
@@ -372,8 +359,10 @@ public final class Ocfl {
 
         // 4. Instantiate and load object
         OcflObject obj = factory.newObject()
-                .withReadFS(fsys)
-                .withWriteFS(fsys);
+                .withReadFS(fsys);
+        if (fsys instanceof WritableFileSystem wfs) {
+            obj.withWriteFS(wfs);
+        }
 
         try (Loader loader = obj.getLoader()) {
             if (loader instanceof DefaultObjectLoader dol && cache != null) {
@@ -423,7 +412,7 @@ public final class Ocfl {
      */
     public static StorageRoot loadStorageRoot(Path rootPath, ExtensionFactory extFactory, OcflLogger logger) throws IOException {
         Objects.requireNonNull(rootPath, "rootPath must not be null");
-        return loadStorageRoot(ExtensionFileSystem.of(rootPath), extFactory, logger);
+        return loadStorageRoot(FileSystemUtils.openLocal(rootPath), extFactory, logger);
     }
 
     /**
@@ -435,7 +424,7 @@ public final class Ocfl {
      * @return loaded {@link StorageRoot}
      * @throws IOException if loading fails
      */
-    public static StorageRoot loadStorageRoot(ExtensionFileSystem fsys, ExtensionFactory extFactory, OcflLogger logger) throws IOException {
+    public static StorageRoot loadStorageRoot(ReadOnlyFileSystem fsys, ExtensionFactory extFactory, OcflLogger logger) throws IOException {
         Objects.requireNonNull(fsys, "fsys must not be null");
         if (logger == null) {
             logger = OcflLogger.nop();
@@ -452,8 +441,10 @@ public final class Ocfl {
 
         StorageRoot sr = factory.newStorageRoot()
                 .withReadFS(fsys)
-                .withWriteFS(fsys)
                 .withDigestAlgorithm(DigestAlgorithm.SHA512);
+        if (fsys instanceof WritableFileSystem wfs) {
+            sr.withWriteFS(wfs);
+        }
 
         try (var loader = sr.getLoader()) {
             loader.load();
@@ -477,31 +468,12 @@ public final class Ocfl {
                                              Map<String, Object> config,
                                              OcflLogger logger) throws IOException {
         Objects.requireNonNull(rootPath, "rootPath must not be null");
-        ExtensionFileSystem fs = ExtensionFileSystem.of(rootPath);
+        WritableFileSystem fs = FileSystemUtils.openLocal(rootPath);
         return loadStorageRoot(fs, extensionParams, config, logger);
     }
 
     /**
-     * Loads an existing OCFL Storage Root from a standard NIO.2 {@link FileSystem}.
-     *
-     * @param fileSystem      NIO.2 filesystem
-     * @param extensionParams optional extension configuration parameters map
-     * @param config          optional storage root configuration map
-     * @param logger          target logger
-     * @return loaded {@link StorageRoot}
-     * @throws IOException if loading fails
-     */
-    public static StorageRoot loadStorageRoot(FileSystem fileSystem,
-                                             Map<String, String> extensionParams,
-                                             Map<String, Object> config,
-                                             OcflLogger logger) throws IOException {
-        Objects.requireNonNull(fileSystem, "fileSystem must not be null");
-        ExtensionFileSystem fs = ExtensionFileSystem.of(fileSystem.getPath("/"));
-        return loadStorageRoot(fs, extensionParams, config, logger);
-    }
-
-    /**
-     * Loads an existing OCFL Storage Root from a virtual {@link ExtensionFileSystem}.
+     * Loads an existing OCFL Storage Root from a virtual {@link ReadOnlyFileSystem}.
      *
      * @param fsys            virtual filesystem scoped to the storage root
      * @param extensionParams optional extension configuration parameters map
@@ -510,7 +482,7 @@ public final class Ocfl {
      * @return loaded {@link StorageRoot}
      * @throws IOException if loading fails
      */
-    public static StorageRoot loadStorageRoot(ExtensionFileSystem fsys,
+    public static StorageRoot loadStorageRoot(ReadOnlyFileSystem fsys,
                                              Map<String, String> extensionParams,
                                              Map<String, Object> config,
                                              OcflLogger logger) throws IOException {
@@ -525,7 +497,7 @@ public final class Ocfl {
         if (detectedVersion.isPresent()) {
             version = detectedVersion.get();
         } else {
-            logger.validationError(ErrorCode.E003, "No valid storage root Namaste file found in '%s'", fsys.getRootPath());
+            logger.validationError(ErrorCode.E003, "No valid storage root Namaste file found in '%s'", fsys);
             version = OcflVersion.DEFAULT;
         }
 
@@ -543,8 +515,10 @@ public final class Ocfl {
         // 4. Instantiate and load storage root
         StorageRoot sr = factory.newStorageRoot()
                 .withReadFS(fsys)
-                .withWriteFS(fsys)
                 .withDigestAlgorithm(DigestAlgorithm.SHA512);
+        if (fsys instanceof WritableFileSystem wfs) {
+            sr.withWriteFS(wfs);
+        }
 
         try (var loader = sr.getLoader()) {
             loader.load();
@@ -598,7 +572,7 @@ public final class Ocfl {
      * @return initialized {@link StorageRoot}
      * @throws IOException if initialization fails
      */
-    public static StorageRoot initStorageRoot(ExtensionFileSystem fsys,
+    public static StorageRoot initStorageRoot(WritableFileSystem fsys,
                                              OcflVersion version,
                                              DigestAlgorithm digest) throws IOException {
         return initStorageRoot(fsys, version, digest, null, null, OcflLogger.nop());
@@ -620,10 +594,10 @@ public final class Ocfl {
                                              OcflVersion version,
                                              DigestAlgorithm digest,
                                              Map<String, String> params,
-                                             ExtensionFileSystem extensionConfigFS,
+                                             ReadOnlyFileSystem extensionConfigFS,
                                              OcflLogger logger) throws IOException {
         Objects.requireNonNull(rootPath, "rootPath must not be null");
-        ExtensionFileSystem fs = ExtensionFileSystem.of(rootPath);
+        WritableFileSystem fs = FileSystemUtils.openLocal(rootPath);
         return initStorageRoot(fs, version, digest, params, extensionConfigFS, logger);
     }
 
@@ -639,11 +613,11 @@ public final class Ocfl {
      * @return initialized {@link StorageRoot}
      * @throws IOException if initialization fails
      */
-    public static StorageRoot initStorageRoot(ExtensionFileSystem fsys,
+    public static StorageRoot initStorageRoot(WritableFileSystem fsys,
                                              OcflVersion version,
                                              DigestAlgorithm digest,
                                              Map<String, String> params,
-                                             ExtensionFileSystem extensionConfigFS,
+                                             ReadOnlyFileSystem extensionConfigFS,
                                              OcflLogger logger) throws IOException {
         Objects.requireNonNull(fsys, "fsys must not be null");
         if (version == null) {
@@ -750,7 +724,7 @@ public final class Ocfl {
                                         ExtensionFactory extFactory,
                                         OcflLogger logger) throws IOException {
         Objects.requireNonNull(objectPath, "objectPath must not be null");
-        return initObject(ExtensionFileSystem.of(objectPath), id, version, digest, extFactory, logger);
+        return initObject(FileSystemUtils.openLocal(objectPath), id, version, digest, extFactory, logger);
     }
 
     /**
@@ -765,7 +739,7 @@ public final class Ocfl {
      * @return initialized {@link OcflObject}
      * @throws IOException if initialization fails
      */
-    public static OcflObject initObject(ExtensionFileSystem fsys,
+    public static OcflObject initObject(WritableFileSystem fsys,
                                         String id,
                                         OcflVersion version,
                                         DigestAlgorithm digest,
@@ -818,10 +792,10 @@ public final class Ocfl {
                                         String id,
                                         DigestAlgorithm digest,
                                         Map<String, String> extensionParams,
-                                        ExtensionFileSystem extensionConfigFS,
+                                        ReadOnlyFileSystem extensionConfigFS,
                                         OcflLogger logger) throws IOException {
         Objects.requireNonNull(objectPath, "objectPath must not be null");
-        ExtensionFileSystem fs = ExtensionFileSystem.of(objectPath);
+        WritableFileSystem fs = FileSystemUtils.openLocal(objectPath);
         return initObject(fs, version, id, digest, extensionParams, extensionConfigFS, logger);
     }
 
@@ -835,7 +809,7 @@ public final class Ocfl {
      * @return initialized {@link OcflObject}
      * @throws IOException if initialization fails
      */
-    public static OcflObject initObject(ExtensionFileSystem fsys,
+    public static OcflObject initObject(WritableFileSystem fsys,
                                         OcflVersion version,
                                         String id,
                                         DigestAlgorithm digest) throws IOException {
@@ -852,7 +826,7 @@ public final class Ocfl {
      * @return initialized {@link OcflObject}
      * @throws IOException if initialization fails
      */
-    public static OcflObject initObject(ExtensionFileSystem fsys,
+    public static OcflObject initObject(WritableFileSystem fsys,
                                         String id,
                                         OcflVersion version,
                                         DigestAlgorithm digest) throws IOException {
@@ -868,7 +842,7 @@ public final class Ocfl {
      * @return initialized {@link OcflObject}
      * @throws IOException if initialization fails
      */
-    public static OcflObject initObject(ExtensionFileSystem fsys,
+    public static OcflObject initObject(WritableFileSystem fsys,
                                         String id,
                                         DigestAlgorithm digest) throws IOException {
         return initObject(fsys, OcflVersion.DEFAULT, id, digest, null, null, OcflLogger.nop());
@@ -887,12 +861,12 @@ public final class Ocfl {
      * @return initialized {@link OcflObject}
      * @throws IOException if initialization fails
      */
-    public static OcflObject initObject(ExtensionFileSystem fsys,
+    public static OcflObject initObject(WritableFileSystem fsys,
                                         OcflVersion version,
                                         String id,
                                         DigestAlgorithm digest,
                                         Map<String, String> extensionParams,
-                                        ExtensionFileSystem extensionConfigFS,
+                                        ReadOnlyFileSystem extensionConfigFS,
                                         OcflLogger logger) throws IOException {
         Objects.requireNonNull(fsys, "fsys must not be null");
         Objects.requireNonNull(id, "id must not be null");
@@ -965,7 +939,7 @@ public final class Ocfl {
      */
     public static ValidationStatus validateObject(Path objectPath, ExtensionFactory extFactory, OcflLogger logger) throws IOException {
         Objects.requireNonNull(objectPath, "objectPath must not be null");
-        ExtensionFileSystem fs = ExtensionFileSystem.of(objectPath);
+        ReadOnlyFileSystem fs = FileSystemUtils.openLocal(objectPath, true);
         return validateObject(fs, extFactory, logger);
     }
 
@@ -977,7 +951,7 @@ public final class Ocfl {
      * @return {@link ValidationStatus} containing any discovered errors and warnings
      * @throws IOException if reading or validation fails
      */
-    public static ValidationStatus validateObject(ExtensionFileSystem objectFS, OcflLogger logger) throws IOException {
+    public static ValidationStatus validateObject(ReadOnlyFileSystem objectFS, OcflLogger logger) throws IOException {
         return validateObject(objectFS, (ExtensionFactory) null, logger);
     }
 
@@ -990,7 +964,7 @@ public final class Ocfl {
      * @return {@link ValidationStatus} containing any discovered errors and warnings
      * @throws IOException if reading or validation fails
      */
-    public static ValidationStatus validateObject(ExtensionFileSystem objectFS, ExtensionFactory extFactory, OcflLogger logger) throws IOException {
+    public static ValidationStatus validateObject(ReadOnlyFileSystem objectFS, ExtensionFactory extFactory, OcflLogger logger) throws IOException {
         if (logger == null) {
             logger = OcflLogger.nop();
         }
@@ -1011,7 +985,7 @@ public final class Ocfl {
                                                  Map<String, String> extensionParams,
                                                  OcflLogger logger) throws IOException {
         Objects.requireNonNull(objectPath, "objectPath must not be null");
-        ExtensionFileSystem fs = ExtensionFileSystem.of(objectPath);
+        ReadOnlyFileSystem fs = FileSystemUtils.openLocal(objectPath, true);
         return validateObject(fs, extensionParams, logger);
     }
 
@@ -1022,7 +996,7 @@ public final class Ocfl {
      * @return {@link ValidationStatus} containing any discovered errors and warnings
      * @throws IOException if reading or validation fails
      */
-    public static ValidationStatus validateObject(ExtensionFileSystem objectFS) throws IOException {
+    public static ValidationStatus validateObject(ReadOnlyFileSystem objectFS) throws IOException {
         return validateObject(objectFS, (ExtensionFactory) null, OcflLogger.nop());
     }
 
@@ -1035,7 +1009,7 @@ public final class Ocfl {
      * @return {@link ValidationStatus}
      * @throws IOException if reading or validation fails
      */
-    public static ValidationStatus validateObject(ExtensionFileSystem objectFS,
+    public static ValidationStatus validateObject(ReadOnlyFileSystem objectFS,
                                                  Map<String, String> extensionParams,
                                                  OcflLogger logger) throws IOException {
         if (logger == null) {
@@ -1146,8 +1120,8 @@ public final class Ocfl {
                                OcflLogger logger) throws IOException {
         Objects.requireNonNull(objectPath, "objectPath must not be null");
         Objects.requireNonNull(destPath, "destPath must not be null");
-        try (ExtensionFileSystem objectFS = ExtensionFileSystem.of(objectPath);
-             ExtensionFileSystem destFS = ExtensionFileSystem.of(destPath)) {
+        try (ReadOnlyFileSystem objectFS = FileSystemUtils.openLocal(objectPath, true);
+             WritableFileSystem destFS = FileSystemUtils.openLocal(destPath)) {
             extract(objectFS, destFS, version, withManifest, area, extFactory, logger);
         }
     }
@@ -1160,8 +1134,8 @@ public final class Ocfl {
      * @param version  target version (or null / {@link VersionNumber#LATEST} for head)
      * @throws IOException if extraction fails
      */
-    public static void extract(ExtensionFileSystem objectFS, Path destPath, VersionNumber version) throws IOException {
-        try (ExtensionFileSystem destFS = ExtensionFileSystem.of(destPath)) {
+    public static void extract(ReadOnlyFileSystem objectFS, Path destPath, VersionNumber version) throws IOException {
+        try (WritableFileSystem destFS = FileSystemUtils.openLocal(destPath)) {
             extract(objectFS, destFS, version, false, "", OcflLogger.nop());
         }
     }
@@ -1173,7 +1147,7 @@ public final class Ocfl {
      * @param destPath path to destination directory
      * @throws IOException if extraction fails
      */
-    public static void extract(ExtensionFileSystem objectFS, Path destPath) throws IOException {
+    public static void extract(ReadOnlyFileSystem objectFS, Path destPath) throws IOException {
         extract(objectFS, destPath, VersionNumber.LATEST);
     }
 
@@ -1185,8 +1159,8 @@ public final class Ocfl {
      * @param version  target version (or null / {@link VersionNumber#LATEST} for head)
      * @throws IOException if extraction fails
      */
-    public static void extract(ExtensionFileSystem objectFS,
-                               ExtensionFileSystem destFS,
+    public static void extract(ReadOnlyFileSystem objectFS,
+                               WritableFileSystem destFS,
                                VersionNumber version) throws IOException {
         extract(objectFS, destFS, version, false, "", OcflLogger.nop());
     }
@@ -1202,8 +1176,8 @@ public final class Ocfl {
      * @param logger       target logger
      * @throws IOException if extraction fails
      */
-    public static void extract(ExtensionFileSystem objectFS,
-                               ExtensionFileSystem destFS,
+    public static void extract(ReadOnlyFileSystem objectFS,
+                               WritableFileSystem destFS,
                                VersionNumber version,
                                boolean withManifest,
                                String area,
@@ -1223,8 +1197,8 @@ public final class Ocfl {
      * @param logger       target logger
      * @throws IOException if extraction fails
      */
-    public static void extract(ExtensionFileSystem objectFS,
-                               ExtensionFileSystem destFS,
+    public static void extract(ReadOnlyFileSystem objectFS,
+                               WritableFileSystem destFS,
                                VersionNumber version,
                                boolean withManifest,
                                String area,
@@ -1273,7 +1247,7 @@ public final class Ocfl {
      */
     public static Metadata extractMetadata(Path objectPath, OcflLogger logger) throws IOException {
         Objects.requireNonNull(objectPath, "objectPath must not be null");
-        try (ExtensionFileSystem fs = ExtensionFileSystem.of(objectPath)) {
+        try (ReadOnlyFileSystem fs = FileSystemUtils.openLocal(objectPath, true)) {
             return extractMetadata(fs, logger);
         }
     }
@@ -1285,7 +1259,7 @@ public final class Ocfl {
      * @return {@link Metadata}
      * @throws IOException if metadata extraction fails
      */
-    public static Metadata extractMetadata(ExtensionFileSystem objectFS) throws IOException {
+    public static Metadata extractMetadata(ReadOnlyFileSystem objectFS) throws IOException {
         return extractMetadata(objectFS, OcflLogger.nop());
     }
 
@@ -1297,12 +1271,12 @@ public final class Ocfl {
      * @return {@link Metadata}
      * @throws IOException if metadata extraction fails
      */
-    public static Metadata extractMetadata(ExtensionFileSystem objectFS, OcflLogger logger) throws IOException {
+    public static Metadata extractMetadata(ReadOnlyFileSystem objectFS, OcflLogger logger) throws IOException {
         Objects.requireNonNull(objectFS, "objectFS must not be null");
         if (logger == null) {
             logger = OcflLogger.nop();
         }
-        logger.debug("Extracting metadata from object at '%s'", objectFS.getRootPath());
+        logger.debug("Extracting metadata from object at '%s'", objectFS);
         OcflObject obj = loadObject(objectFS, logger);
         try (Extractor extractor = obj.getExtractor().withDestFS(null)) {
             return extractor.getMetadata();
@@ -1323,7 +1297,7 @@ public final class Ocfl {
      * @throws IOException if extension loading fails
      */
     public static ExtensionManager setupExtensionManager(Map<String, String> params,
-                                                        ExtensionFileSystem extensionConfigFS,
+                                                        ReadOnlyFileSystem extensionConfigFS,
                                                         OcflLogger logger) throws IOException {
         if (logger == null) {
             logger = OcflLogger.nop();
@@ -1419,7 +1393,7 @@ public final class Ocfl {
      * @return repository instance
      * @throws IOException if initialization fails
      */
-    public static OcflRepository createRepository(ExtensionFileSystem storageRootFS,
+    public static OcflRepository createRepository(WritableFileSystem storageRootFS,
                                                  OcflVersion version,
                                                  DigestAlgorithm digestAlgorithm) throws IOException {
         StorageRoot root = initStorageRoot(storageRootFS, version, digestAlgorithm);

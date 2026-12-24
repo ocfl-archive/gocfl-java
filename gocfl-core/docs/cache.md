@@ -54,7 +54,7 @@ flowchart TD
     end
 
     subgraph StorageLayer["Storage Backends"]
-        Storage["StorageRoot / ExtensionFileSystem<br/>(Local Disk, S3, Memory)"]
+        Storage["StorageRoot / ReadOnlyFileSystem & WritableFileSystem<br/>(Local Disk, S3, Memory)"]
     end
 
     App --> Repo
@@ -208,7 +208,7 @@ For batch processors, CLI commands, or custom ingest tools that operate directly
 
 ```java
 // Low-level load with cache population
-ExtensionFileSystem objFS = storageRoot.getReadFS().subFileSystem(relFolder);
+ReadOnlyFileSystem objFS = FileSystemUtils.subRead(storageRoot.getReadFS(), relFolder);
 OcflObject obj = Ocfl.loadObject(objFS, inventoryCache, logger);
 ```
 

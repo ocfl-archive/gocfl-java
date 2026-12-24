@@ -15,8 +15,8 @@
  */
 package org.objectspace.gocfl.ocfl.object;
 
+import org.objectspace.filesystem.ReadOnlyFileSystem;
 import org.objectspace.gocfl.ocfl.extension.ExtensionFactory;
-import org.objectspace.gocfl.ocfl.extension.io.ExtensionFileSystem;
 
 import java.io.Closeable;
 import java.io.IOException;
@@ -46,7 +46,7 @@ public interface Loader extends Closeable {
      *
      * @return virtual filesystem
      */
-    ExtensionFileSystem getFS();
+    ReadOnlyFileSystem getFS();
 
     /**
      * Sets the {@link ExtensionFactory} for extension loading.

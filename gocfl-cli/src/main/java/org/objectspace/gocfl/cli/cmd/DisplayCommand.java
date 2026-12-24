@@ -25,7 +25,9 @@ import org.objectspace.gocfl.extensions.GocflExtensions;
 import org.objectspace.gocfl.ocfl.Ocfl;
 import org.objectspace.gocfl.ocfl.extension.Extension;
 import org.objectspace.gocfl.ocfl.extension.ExtensionFactory;
-import org.objectspace.gocfl.ocfl.extension.io.ExtensionFileSystem;
+import org.objectspace.filesystem.FileInfo;
+import org.objectspace.filesystem.ReadOnlyFileSystem;
+import org.objectspace.gocfl.ocfl.extension.io.FileSystemUtils;
 import org.objectspace.gocfl.ocfl.logger.OcflLogger;
 import org.objectspace.gocfl.ocfl.object.OcflObject;
 import org.objectspace.gocfl.ocfl.storageroot.StorageRoot;
@@ -194,7 +196,7 @@ public class DisplayCommand implements Callable<Integer> {
         OcflObject singleObject = null;
 
         if (storageRootPath != null && !storageRootPath.isBlank()) {
-            ExtensionFileSystem fs = CliPathResolver.resolveFileSystem(storageRootPath, s3Config);
+            ReadOnlyFileSystem fs = CliPathResolver.resolveFileSystem(storageRootPath, s3Config);
 
             // Check if pointing to an object directly or a storage root
             if (isOcflObject(fs)) {
@@ -254,11 +256,10 @@ public class DisplayCommand implements Callable<Integer> {
         return displayServer;
     }
 
-    private boolean isOcflObject(ExtensionFileSystem fs) {
+    private boolean isOcflObject(ReadOnlyFileSystem fs) {
         try {
-            for (Path entry : fs.list("")) {
-                String file = entry.getFileName() != null ? entry.getFileName().toString() : entry.toString();
-                if (file.startsWith("0=ocfl_object_")) {
+            for (FileInfo entry : FileSystemUtils.list(fs, "")) {
+                if (entry.name().startsWith("0=ocfl_object_")) {
                     return true;
                 }
             }

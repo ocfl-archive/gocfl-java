@@ -16,7 +16,8 @@
 package org.objectspace.gocfl.ocfl.extension;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import org.objectspace.gocfl.ocfl.extension.io.ExtensionFileSystem;
+import org.objectspace.filesystem.ReadOnlyFileSystem;
+import org.objectspace.filesystem.WritableFileSystem;
 import org.objectspace.gocfl.ocfl.logger.OcflLogger;
 
 import java.io.IOException;
@@ -61,7 +62,7 @@ public interface Extension extends AutoCloseable {
      * @param extFS virtual file system scoped to the extension directory
      * @throws IOException if configuration or filesystem access fails
      */
-    void load(JsonNode data, ExtensionFileSystem extFS) throws IOException;
+    void load(JsonNode data, ReadOnlyFileSystem extFS) throws IOException;
 
     /**
      * Sets external CLI/environment parameters for this extension.
@@ -78,7 +79,7 @@ public interface Extension extends AutoCloseable {
      * @param fsys target virtual file system
      * @throws IOException if writing fails
      */
-    void writeConfig(ExtensionFileSystem fsys) throws IOException;
+    void writeConfig(WritableFileSystem fsys) throws IOException;
 
     /**
      * Checks whether this extension is properly registered in the system.

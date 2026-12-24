@@ -16,8 +16,9 @@
 
 package org.objectspace.gocfl.ocfl.cache;
 
+import org.objectspace.filesystem.WritableFileSystem;
 import org.objectspace.gocfl.ocfl.Ocfl;
-import org.objectspace.gocfl.ocfl.extension.io.ExtensionFileSystem;
+import org.objectspace.gocfl.ocfl.extension.io.FileSystemUtils;
 import org.objectspace.gocfl.ocfl.inventory.DigestAlgorithm;
 import org.objectspace.gocfl.ocfl.inventory.Inventory;
 import org.objectspace.gocfl.ocfl.object.OcflObject;
@@ -39,7 +40,7 @@ class LowLevelCachingTest {
     @DisplayName("Populates passed InventoryCache when loading an object via Ocfl.loadObject")
     void testLowLevelLoadObjectWithCache(@TempDir Path tempDir) throws Exception {
         Path objPath = tempDir.resolve("low-level-obj");
-        ExtensionFileSystem objFS = ExtensionFileSystem.of(objPath);
+        WritableFileSystem objFS = FileSystemUtils.openLocal(objPath);
 
         // 1. Create an object
         String objId = "urn:item:lowlevel:001";

@@ -15,7 +15,7 @@
  */
 package org.objectspace.gocfl.ocfl.repository;
 
-import org.objectspace.gocfl.ocfl.extension.io.ExtensionFileSystem;
+import org.objectspace.filesystem.ReadOnlyFileSystem;
 import org.objectspace.gocfl.ocfl.inventory.DigestAlgorithm;
 import org.objectspace.gocfl.ocfl.object.VersionWriter;
 
@@ -66,7 +66,7 @@ public class DefaultObjectUpdater implements ObjectUpdater {
     }
 
     @Override
-    public ObjectUpdater addFolder(ExtensionFileSystem sourceFS) throws IOException {
+    public ObjectUpdater addFolder(ReadOnlyFileSystem sourceFS) throws IOException {
         Objects.requireNonNull(sourceFS, "sourceFS must not be null");
         versionWriter.addFolder(sourceFS, true, "");
         return this;

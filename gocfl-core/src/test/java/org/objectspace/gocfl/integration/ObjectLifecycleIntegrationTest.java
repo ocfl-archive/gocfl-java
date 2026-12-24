@@ -16,7 +16,6 @@
 package org.objectspace.gocfl.integration;
 
 import org.objectspace.gocfl.ocfl.Ocfl;
-import org.objectspace.gocfl.ocfl.extension.io.ExtensionFileSystem;
 import org.objectspace.gocfl.ocfl.inventory.DigestAlgorithm;
 import org.objectspace.gocfl.ocfl.inventory.Inventory;
 import org.objectspace.gocfl.ocfl.inventory.Manifest;

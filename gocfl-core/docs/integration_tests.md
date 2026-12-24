@@ -7,7 +7,7 @@ The `gocfl-java` test suite incorporates comprehensive end-to-end integration te
 - **Object Mutation & Deduplication**: Multi-version mutations (add, modify, delete, rename, restore) with content-addressable storage.
 - **Cryptographic Streaming & Fixities**: Multi-digest calculation (SHA-512, SHA-256, MD5, SHA-1) using virtual threads and pipes.
 - **Specification Compliance & Fault Injection**: Negative testing of corrupted payloads, broken sidecars, missing declarations, and sequence gaps.
-- **Virtual File Systems (NIO.2 / Jimfs)**: Pure in-memory and cross-filesystem execution.
+- **Virtual File Systems (`filesystem-java`)**: Pure in-memory (`MemoryFileSystem`) and cross-filesystem execution.
 - **Extension SPI & Layout Hooks**: Dynamic extension registration, execution, and layout mapping.
 - **Concurrency & Virtual Threads**: Stress testing with Java 21 `Thread.ofVirtual()`.
 - **Metadata History & Anonymization**: Complete audit logging and GDPR-compliant UUID obfuscation.
@@ -26,7 +26,7 @@ graph TD
         IT2["2. StorageRootIntegrationTest<br/>(1.0/1.1 Roots & 2.0 Draft Stubs)"]
         IT3["3. FixityAndChecksumIntegrationTest<br/>(Multi-Digest Streaming & Fixity Validation)"]
         IT4["4. ValidationFaultInjectionIntegrationTest<br/>(Bitflip, Sidecar & Namaste Sabotage)"]
-        IT5["5. VirtualFileSystemIntegrationTest<br/>(Jimfs In-Memory & Cross-FS Export)"]
+        IT5["5. VirtualFileSystemIntegrationTest<br/>(MemoryFileSystem In-Memory & Cross-FS Export)"]
         IT6["6. ExtensionFrameworkIntegrationTest<br/>(PairTree SPI & ExtensionManager)"]
         IT7["7. ConcurrentWorkloadIntegrationTest<br/>(Java 21 Virtual Threads High-Concurrency)"]
         IT8["8. MetadataAndObfuscationIntegrationTest<br/>(File History & UUID Anonymization)"]
@@ -138,10 +138,10 @@ sequenceDiagram
 
 ### 5. `VirtualFileSystemIntegrationTest`
 **Location:** `org.objectspace.gocfl.integration.VirtualFileSystemIntegrationTest`  
-**Purpose:** Demonstrates serverless / in-memory execution using Java NIO.2 and Google Jimfs.
+**Purpose:** Demonstrates serverless / in-memory execution using `MemoryFileSystem` (`filesystem-memory`).
 
 #### Key Verifications:
-- **Pure In-Memory Lifecycle:** Creates a storage root and multiple objects inside `ExtensionFileSystem.inMemory()`, writes versions, commits inventories, and performs full validations without touching local storage disks.
+- **Pure In-Memory Lifecycle:** Creates a storage root and multiple objects inside `new MemoryFileSystem()`, writes versions, commits inventories, and performs full validations without touching local storage disks.
 - **Cross-FileSystem Extraction:** Streams and extracts files directly from an in-memory virtual filesystem to a physical disk directory (`Ocfl.extract(memFS, diskPath, version)`).
 
 ---

@@ -15,9 +15,10 @@
  */
 package org.objectspace.gocfl.ocfl.storageroot.impl;
 
+import org.objectspace.filesystem.ReadOnlyFileSystem;
 import org.objectspace.gocfl.ocfl.extension.ExtensionFactory;
 import org.objectspace.gocfl.ocfl.extension.ExtensionManager;
-import org.objectspace.gocfl.ocfl.extension.io.ExtensionFileSystem;
+import org.objectspace.gocfl.ocfl.extension.io.FileSystemUtils;
 import org.objectspace.gocfl.ocfl.logger.OcflLogger;
 import org.objectspace.gocfl.ocfl.storageroot.StorageRoot;
 import org.objectspace.gocfl.ocfl.storageroot.StorageRootLoader;
@@ -94,7 +95,7 @@ public class DefaultStorageRootLoader implements StorageRootLoader {
         if (storageRoot == null) {
             throw new IllegalStateException("StorageRoot must be set before load()");
         }
-        ExtensionFileSystem sourceFS = storageRoot.getReadFS();
+        ReadOnlyFileSystem sourceFS = storageRoot.getReadFS();
         if (sourceFS == null) {
             throw new IOException("StorageRoot read filesystem is null");
         }
@@ -103,13 +104,13 @@ public class DefaultStorageRootLoader implements StorageRootLoader {
         storageRoot.checkDirectory();
 
         // Load extensions if folder exists and factory is set
-        if (sourceFS.exists("extensions") && sourceFS.isDirectory("extensions")) {
+        if (FileSystemUtils.exists(sourceFS, "extensions") && FileSystemUtils.isDirectory(sourceFS, "extensions")) {
             ExtensionFactory factory = this.extensionFactory;
             if (factory == null && storageRoot instanceof AbstractStorageRoot asr) {
                 factory = asr.getExtensionFactory();
             }
             if (factory != null) {
-                ExtensionFileSystem extFS = sourceFS.subFileSystem("extensions");
+                ReadOnlyFileSystem extFS = FileSystemUtils.subRead(sourceFS, "extensions");
                 try {
                     ExtensionManager manager = factory.loadExtensionManager(extFS);
                     if (manager != null) {

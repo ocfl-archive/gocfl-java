@@ -20,8 +20,10 @@ import org.objectspace.gocfl.extensions.manager.GocflExtensionManager;
 import org.objectspace.gocfl.ocfl.extension.Extension;
 import org.objectspace.gocfl.ocfl.extension.ExtensionFactory;
 import org.objectspace.gocfl.ocfl.extension.ExtensionManager;
+import org.objectspace.filesystem.ReadOnlyFileSystem;
+import org.objectspace.filesystem.WritableFileSystem;
 import org.objectspace.gocfl.ocfl.extension.hook.ExtensionStorageRootPath;
-import org.objectspace.gocfl.ocfl.extension.io.ExtensionFileSystem;
+import org.objectspace.gocfl.ocfl.extension.io.FileSystemUtils;
 import org.objectspace.gocfl.ocfl.logger.OcflLogger;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -75,15 +77,15 @@ public class ExtensionFrameworkIntegrationTest {
         }
 
         @Override
-        public void load(JsonNode data, ExtensionFileSystem extFS) throws IOException {
+        public void load(JsonNode data, ReadOnlyFileSystem extFS) throws IOException {
             if (data != null && data.has("prefix")) {
                 this.prefix = data.get("prefix").asText();
             }
         }
 
         @Override
-        public void writeConfig(ExtensionFileSystem fsys) throws IOException {
-            fsys.writeString("config.json", "{\"extensionName\": \"" + NAME + "\", \"prefix\": \"" + prefix + "\"}");
+        public void writeConfig(WritableFileSystem fsys) throws IOException {
+            FileSystemUtils.writeString(fsys, "config.json", "{\"extensionName\": \"" + NAME + "\", \"prefix\": \"" + prefix + "\"}");
         }
 
         @Override
@@ -119,8 +121,8 @@ public class ExtensionFrameworkIntegrationTest {
         }
 
         @Override
-        public void writeLayout(ExtensionFileSystem fsys) throws IOException {
-            fsys.writeString("ocfl_layout.json", """
+        public void writeLayout(WritableFileSystem fsys) throws IOException {
+            FileSystemUtils.writeString(fsys, "ocfl_layout.json", """
             {
               "extension": "0002-layout-pairtree",
               "description": "PairTree Storage Root Layout"
@@ -144,15 +146,15 @@ public class ExtensionFrameworkIntegrationTest {
         assertThat(factory.getExtensionDocs()).containsKey(PairTreeLayoutExtension.NAME);
 
         // 2. Initialize Extension in Storage Root FileSystem
-        ExtensionFileSystem rootFS = ExtensionFileSystem.of(tempDir);
+        WritableFileSystem rootFS = FileSystemUtils.openLocal(tempDir);
         PairTreeLayoutExtension layoutExt = new PairTreeLayoutExtension("urn:pairtree:");
 
-        ExtensionFileSystem extFS = rootFS.subFileSystem("extensions/" + PairTreeLayoutExtension.NAME);
+        WritableFileSystem extFS = FileSystemUtils.subWrite(rootFS, "extensions/" + PairTreeLayoutExtension.NAME);
         layoutExt.writeConfig(extFS);
         layoutExt.writeLayout(rootFS);
 
-        assertThat(rootFS.exists("ocfl_layout.json")).isTrue();
-        assertThat(rootFS.exists("extensions/0002-layout-pairtree/config.json")).isTrue();
+        assertThat(FileSystemUtils.exists(rootFS, "ocfl_layout.json")).isTrue();
+        assertThat(FileSystemUtils.exists(rootFS, "extensions/0002-layout-pairtree/config.json")).isTrue();
 
         // 3. Load extension via Factory
         Extension loadedExt = factory.loadExtensionFile(extFS);

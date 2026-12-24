@@ -17,6 +17,8 @@ package org.objectspace.gocfl.extensions.manager;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.objectspace.filesystem.ReadOnlyFileSystem;
+import org.objectspace.filesystem.WritableFileSystem;
 import org.objectspace.gocfl.ocfl.extension.Extension;
 import org.objectspace.gocfl.ocfl.extension.ExtensionFactory;
 import org.objectspace.gocfl.ocfl.extension.ExtensionManager;
@@ -33,7 +35,7 @@ import org.objectspace.gocfl.ocfl.extension.hook.ExtensionObjectExtractPath;
 import org.objectspace.gocfl.ocfl.extension.hook.ExtensionObjectStatePath;
 import org.objectspace.gocfl.ocfl.extension.hook.ExtensionStorageRootPath;
 import org.objectspace.gocfl.ocfl.extension.hook.ExtensionStream;
-import org.objectspace.gocfl.ocfl.extension.io.ExtensionFileSystem;
+import org.objectspace.gocfl.ocfl.extension.io.FileSystemUtils;
 import org.objectspace.gocfl.ocfl.inventory.DigestAlgorithm;
 import org.objectspace.gocfl.ocfl.logger.OcflLogger;
 
@@ -270,7 +272,7 @@ public class GocflExtensionManager implements ExtensionManager {
     }
 
     @Override
-    public void storeRootLayout(ExtensionFileSystem fsys) throws IOException {
+    public void storeRootLayout(WritableFileSystem fsys) throws IOException {
         if (fsys == null) {
             return;
         }
@@ -280,7 +282,7 @@ public class GocflExtensionManager implements ExtensionManager {
     }
 
     @Override
-    public void writeLayout(ExtensionFileSystem fsys) throws IOException {
+    public void writeLayout(WritableFileSystem fsys) throws IOException {
         if (fsys == null || storageRootPath.isEmpty()) {
             return;
         }
@@ -289,7 +291,7 @@ public class GocflExtensionManager implements ExtensionManager {
             return;
         }
 
-        try (Writer writer = fsys.createWriter("ocfl_layout.json")) {
+        try (Writer writer = FileSystemUtils.createWriter(fsys, "ocfl_layout.json")) {
             Map<String, String> layoutDoc = new LinkedHashMap<>();
             layoutDoc.put("extension", NAME);
             layoutDoc.put("description", DESCRIPTION);
@@ -298,32 +300,32 @@ public class GocflExtensionManager implements ExtensionManager {
     }
 
     @Override
-    public void writeConfig(ExtensionFileSystem fsys) throws IOException {
+    public void writeConfig(WritableFileSystem fsys) throws IOException {
         if (fsys == null || extensions.isEmpty()) {
             return;
         }
 
         // Write config for each managed extension
         for (Extension ext : extensions) {
-            ExtensionFileSystem sub = fsys.subFileSystem(ext.getName());
+            WritableFileSystem sub = FileSystemUtils.subWrite(fsys, ext.getName());
             ext.writeConfig(sub);
         }
 
         // Write initial config
         if (initial != null) {
-            ExtensionFileSystem initSub = fsys.subFileSystem(initial.getName());
+            WritableFileSystem initSub = FileSystemUtils.subWrite(fsys, initial.getName());
             initial.writeConfig(initSub);
         }
 
         // Write manager config
-        ExtensionFileSystem managerSub = fsys.subFileSystem(getName());
-        try (Writer writer = managerSub.createWriter("config.json")) {
+        WritableFileSystem managerSub = FileSystemUtils.subWrite(fsys, getName());
+        try (Writer writer = FileSystemUtils.createWriter(managerSub, "config.json")) {
             MAPPER.writerWithDefaultPrettyPrinter().writeValue(writer, config);
         }
     }
 
     @Override
-    public void load(JsonNode data, ExtensionFileSystem extFS) throws IOException {
+    public void load(JsonNode data, ReadOnlyFileSystem extFS) throws IOException {
         if (data == null || data.isNull()) {
             return;
         }
@@ -532,7 +534,7 @@ public class GocflExtensionManager implements ExtensionManager {
         return new ArrayList<>(set);
     }
 
-    public Map<String, Object> getMetadata(ExtensionFileSystem fsys, Object object) throws IOException {
+    public Map<String, Object> getMetadata(ReadOnlyFileSystem fsys, Object object) throws IOException {
         Map<String, Object> combined = new HashMap<>();
         for (ExtensionMetadata md : metadata) {
             Map<String, Object> data = md.getMetadata(fsys, object);

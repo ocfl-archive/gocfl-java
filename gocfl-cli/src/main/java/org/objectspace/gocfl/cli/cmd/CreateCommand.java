@@ -24,7 +24,8 @@ import org.objectspace.gocfl.extensions.GocflExtensions;
 import org.objectspace.gocfl.ocfl.Ocfl;
 import org.objectspace.gocfl.ocfl.extension.Extension;
 import org.objectspace.gocfl.ocfl.extension.ExtensionFactory;
-import org.objectspace.gocfl.ocfl.extension.io.ExtensionFileSystem;
+import org.objectspace.filesystem.ReadOnlyFileSystem;
+import org.objectspace.gocfl.ocfl.extension.io.FileSystemUtils;
 import org.objectspace.gocfl.ocfl.factory.FactoryStorageRoot;
 import org.objectspace.gocfl.ocfl.factory.OcflFactory;
 import org.objectspace.gocfl.ocfl.inventory.DigestAlgorithm;
@@ -422,9 +423,10 @@ public class CreateCommand implements Callable<Integer> {
         try {
             if (effectiveStorageRootExtensions != null && Files.isDirectory(effectiveStorageRootExtensions)) {
                 FactoryStorageRoot srFactory = OcflFactory.createStorageRootFactory(version, factory, logger);
+                var rootFS = FileSystemUtils.openLocal(resolvedStorageRoot);
                 storageRoot = srFactory.newStorageRoot()
-                        .withWritePath(resolvedStorageRoot)
-                        .withReadPath(resolvedStorageRoot)
+                        .withWriteFS(rootFS)
+                        .withReadFS(rootFS)
                         .withDigestAlgorithm(primaryDigest);
                 storageRoot.getInitializer().init();
             } else {
@@ -467,10 +469,10 @@ public class CreateCommand implements Callable<Integer> {
                 writer.withFixity(fixityAlgs);
             }
             if (Files.isDirectory(resolvedSource)) {
-                writer.addFolder(ExtensionFileSystem.of(resolvedSource), effectiveDeduplicate, "");
+                writer.addFolder(FileSystemUtils.openLocal(resolvedSource, true), effectiveDeduplicate, "");
             } else {
                 Path parent = resolvedSource.getParent() != null ? resolvedSource.getParent() : Path.of(".");
-                writer.addFile(ExtensionFileSystem.of(parent), resolvedSource.getFileName().toString(), effectiveDeduplicate, "", false, false);
+                writer.addFile(FileSystemUtils.openLocal(parent, true), resolvedSource.getFileName().toString(), effectiveDeduplicate, "", false, false);
             }
         } catch (Exception e) {
             System.err.println("Error adding files to object '" + objectId + "': " + e.getMessage());
@@ -495,7 +497,7 @@ public class CreateCommand implements Callable<Integer> {
                     Path configJson = entry.resolve("config.json");
                     if (Files.exists(configJson)) {
                         String json = Files.readString(configJson);
-                        ExtensionFileSystem extFS = ExtensionFileSystem.of(entry);
+                        ReadOnlyFileSystem extFS = FileSystemUtils.openLocal(entry, true);
                         Extension ext = extFactory.loadExtensionData(json, extFS);
                         if (ext != null) {
                             extFactory.addStorageRootDefaultExtension(ext);
@@ -513,7 +515,7 @@ public class CreateCommand implements Callable<Integer> {
                     Path configJson = entry.resolve("config.json");
                     if (Files.exists(configJson)) {
                         String json = Files.readString(configJson);
-                        ExtensionFileSystem extFS = ExtensionFileSystem.of(entry);
+                        ReadOnlyFileSystem extFS = FileSystemUtils.openLocal(entry, true);
                         Extension ext = extFactory.loadExtensionData(json, extFS);
                         if (ext != null) {
                             extFactory.addObjectDefaultExtension(ext);

@@ -25,9 +25,10 @@ import gg.jte.output.StringOutput;
 import gg.jte.resolve.DirectoryCodeResolver;
 import gg.jte.resolve.ResourceCodeResolver;
 import org.objectspace.gocfl.cli.display.model.*;
+import org.objectspace.filesystem.ReadOnlyFileSystem;
 import org.objectspace.gocfl.ocfl.extension.Extension;
 import org.objectspace.gocfl.ocfl.extension.hook.ExtensionMetadata;
-import org.objectspace.gocfl.ocfl.extension.io.ExtensionFileSystem;
+import org.objectspace.gocfl.ocfl.extension.io.FileSystemUtils;
 import org.objectspace.gocfl.ocfl.inventory.Inventory;
 import org.objectspace.gocfl.ocfl.inventory.Version;
 import org.objectspace.gocfl.ocfl.inventory.VersionNumber;
@@ -321,7 +322,7 @@ public class DisplayServer implements Closeable {
         if (folder == null || folder.isBlank()) {
             return null;
         }
-        ExtensionFileSystem objFs = storageRoot.getReadFS().subFileSystem(folder);
+        ReadOnlyFileSystem objFs = FileSystemUtils.subRead(storageRoot.getReadFS(), folder);
         OcflObject obj = OcflObject.create().withReadFS(objFs);
         try {
             obj.getLoader().load();
@@ -336,7 +337,7 @@ public class DisplayServer implements Closeable {
         if (storageRoot == null) {
             return null;
         }
-        ExtensionFileSystem objFs = storageRoot.getReadFS().subFileSystem(folder);
+        ReadOnlyFileSystem objFs = FileSystemUtils.subRead(storageRoot.getReadFS(), folder);
         OcflObject obj = OcflObject.create().withReadFS(objFs);
         try {
             obj.getLoader().load();
@@ -575,13 +576,13 @@ public class DisplayServer implements Closeable {
         }
 
         String storagePath = paths.get(0);
-        ExtensionFileSystem fs = obj.getReadFS();
-        if (!fs.exists(storagePath)) {
+        ReadOnlyFileSystem fs = obj.getReadFS();
+        if (!FileSystemUtils.exists(fs, storagePath)) {
             send404(exchange, "Storage file not found: " + storagePath);
             return;
         }
 
-        try (InputStream is = fs.openInputStream(storagePath)) {
+        try (InputStream is = FileSystemUtils.openInputStream(fs, storagePath)) {
             byte[] bytes = is.readAllBytes();
             String mime = determineMimeType(storagePath);
             exchange.getResponseHeaders().set("Content-Type", mime);
@@ -618,13 +619,13 @@ public class DisplayServer implements Closeable {
         }
 
         String storagePath = manifestPaths.get(0);
-        ExtensionFileSystem fs = obj.getReadFS();
-        if (!fs.exists(storagePath)) {
+        ReadOnlyFileSystem fs = obj.getReadFS();
+        if (!FileSystemUtils.exists(fs, storagePath)) {
             send404(exchange, "Physical file not found: " + storagePath);
             return;
         }
 
-        try (InputStream is = fs.openInputStream(storagePath)) {
+        try (InputStream is = FileSystemUtils.openInputStream(fs, storagePath)) {
             byte[] bytes = is.readAllBytes();
             String mime = determineMimeType(name);
             exchange.getResponseHeaders().set("Content-Type", mime);

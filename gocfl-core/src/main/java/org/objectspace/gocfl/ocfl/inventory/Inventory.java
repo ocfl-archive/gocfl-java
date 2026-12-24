@@ -566,9 +566,9 @@ public interface Inventory extends Serializable {
      * @param fsys target virtual filesystem
      * @throws Exception if writing fails
      */
-    default void write(org.objectspace.gocfl.ocfl.extension.io.ExtensionFileSystem fsys) throws Exception {
+    default void write(org.objectspace.filesystem.WritableFileSystem fsys) throws Exception {
         if (fsys != null) {
-            fsys.writeString("inventory.json", asJson());
+            org.objectspace.gocfl.ocfl.extension.io.FileSystemUtils.writeString(fsys, "inventory.json", asJson());
             writeSidecar(fsys);
         }
     }
@@ -579,12 +579,12 @@ public interface Inventory extends Serializable {
      * @param fsys target virtual filesystem
      * @throws Exception if writing fails
      */
-    default void writeSidecar(org.objectspace.gocfl.ocfl.extension.io.ExtensionFileSystem fsys) throws Exception {
+    default void writeSidecar(org.objectspace.filesystem.WritableFileSystem fsys) throws Exception {
         if (fsys != null) {
             DigestAlgorithm alg = getDigestAlgorithm();
             String digest = calculateSidecarDigest(alg);
             String sidecarFilename = "inventory.json." + (alg != null ? alg.getIdentifier() : "sha512");
-            fsys.writeString(sidecarFilename, digest + "\tinventory.json\n");
+            org.objectspace.gocfl.ocfl.extension.io.FileSystemUtils.writeString(fsys, sidecarFilename, digest + "\tinventory.json\n");
         }
     }
 

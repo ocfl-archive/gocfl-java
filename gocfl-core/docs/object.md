@@ -26,8 +26,8 @@ classDiagram
 
     class AbstractOcflObject {
         <<abstract>>
-        #ExtensionFileSystem readFS
-        #ExtensionFileSystem writeFS
+        #ReadOnlyFileSystem readFS
+        #WritableFileSystem writeFS
         #Inventory inventory
         #ExtensionManager extensionManager
         #OcflVersion version
@@ -91,7 +91,7 @@ sequenceDiagram
     participant App as Application
     participant VW as VersionWriter
     participant CS as ChecksumOutputStream (gocfl-utils)
-    participant FS as ExtensionFileSystem
+    participant FS as WritableFileSystem
     participant Inv as Inventory
 
     App->>VW: addData(bytes, "data/file.txt")
@@ -114,7 +114,7 @@ sequenceDiagram
 
 ### A. Creating an Object and Writing Versions
 ```java
-ExtensionFileSystem fs = ExtensionFileSystem.of(Path.of("/var/ocfl-storage/obj1"));
+WritableFileSystem fs = FileSystemUtils.openLocal(Path.of("/var/ocfl-storage/obj1"));
 OcflObject obj = OcflObject.forVersion(OcflVersion.V1_1).withWriteFS(fs);
 
 // Bootstrap object root
@@ -134,7 +134,7 @@ try (VersionWriter vw2 = obj.startUpdate("Rename and add", "Bob", "bob@example.o
 
 ### B. Extracting and Reading Content
 ```java
-OcflObject obj = OcflObject.create().withReadFS(ExtensionFileSystem.of(Path.of("/var/ocfl-storage/obj1")));
+OcflObject obj = OcflObject.create().withReadFS(FileSystemUtils.openLocalReadOnly(Path.of("/var/ocfl-storage/obj1")));
 obj.getLoader().load();
 
 // Read latest file stream directly
@@ -143,13 +143,13 @@ try (InputStream in = obj.getExtractor().getFileReader("README.txt")) {
 }
 
 // Extract complete version 1 snapshot into target folder
-ExtensionFileSystem exportFS = ExtensionFileSystem.of(Path.of("/tmp/export"));
+WritableFileSystem exportFS = FileSystemUtils.openLocal(Path.of("/tmp/export"));
 obj.getExtractor().withDestFS(exportFS).extract(VersionNumber.V1, false, "");
 ```
 
 ### C. Validating an Object
 ```java
-OcflObject obj = OcflObject.create().withReadFS(ExtensionFileSystem.of(Path.of("/var/ocfl-storage/obj1")));
+OcflObject obj = OcflObject.create().withReadFS(FileSystemUtils.openLocalReadOnly(Path.of("/var/ocfl-storage/obj1")));
 obj.getLoader().load();
 
 Validator validator = obj.getValidator();

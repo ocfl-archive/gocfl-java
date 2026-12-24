@@ -15,8 +15,9 @@
  */
 package org.objectspace.gocfl.ocfl.object;
 
+import org.objectspace.filesystem.ReadOnlyFileSystem;
+import org.objectspace.filesystem.WritableFileSystem;
 import org.objectspace.gocfl.ocfl.extension.ExtensionManager;
-import org.objectspace.gocfl.ocfl.extension.io.ExtensionFileSystem;
 import org.objectspace.gocfl.ocfl.inventory.DigestAlgorithm;
 import org.objectspace.gocfl.ocfl.inventory.Inventory;
 import org.objectspace.gocfl.ocfl.version.OcflVersion;
@@ -24,8 +25,6 @@ import org.objectspace.gocfl.ocfl.version.OcflVersion;
 import java.io.Closeable;
 import java.io.IOException;
 import java.io.Writer;
-import java.nio.file.FileSystem;
-import java.nio.file.Path;
 import java.util.List;
 
 /**
@@ -125,34 +124,14 @@ public interface OcflObject extends Closeable {
      * @param fsys virtual filesystem
      * @return this object for chaining
      */
-    OcflObject withReadFS(ExtensionFileSystem fsys);
-
-    /**
-     * Sets the read-only filesystem from a standard Java NIO.2 {@link java.nio.file.Path}.
-     *
-     * @param path source directory path
-     * @return this object for chaining
-     */
-    default OcflObject withReadPath(java.nio.file.Path path) {
-        return withReadFS(ExtensionFileSystem.of(path));
-    }
-
-    /**
-     * Sets the read-only filesystem from a standard Java NIO.2 {@link java.nio.file.FileSystem}.
-     *
-     * @param fileSystem source filesystem
-     * @return this object for chaining
-     */
-    default OcflObject withReadFS(java.nio.file.FileSystem fileSystem) {
-        return withReadFS(ExtensionFileSystem.of(fileSystem));
-    }
+    OcflObject withReadFS(ReadOnlyFileSystem fsys);
 
     /**
      * Returns the read-only virtual filesystem of the object.
      *
      * @return virtual filesystem
      */
-    ExtensionFileSystem getReadFS();
+    ReadOnlyFileSystem getReadFS();
 
     /**
      * Sets the writable virtual filesystem for the object.
@@ -160,34 +139,14 @@ public interface OcflObject extends Closeable {
      * @param fsys writable virtual filesystem
      * @return this object for chaining
      */
-    OcflObject withWriteFS(ExtensionFileSystem fsys);
-
-    /**
-     * Sets the writable filesystem from a standard Java NIO.2 {@link java.nio.file.Path}.
-     *
-     * @param path target directory path
-     * @return this object for chaining
-     */
-    default OcflObject withWritePath(java.nio.file.Path path) {
-        return withWriteFS(ExtensionFileSystem.of(path));
-    }
-
-    /**
-     * Sets the writable filesystem from a standard Java NIO.2 {@link java.nio.file.FileSystem}.
-     *
-     * @param fileSystem target filesystem
-     * @return this object for chaining
-     */
-    default OcflObject withWriteFS(java.nio.file.FileSystem fileSystem) {
-        return withWriteFS(ExtensionFileSystem.of(fileSystem));
-    }
+    OcflObject withWriteFS(WritableFileSystem fsys);
 
     /**
      * Returns the writable virtual filesystem of the object.
      *
      * @return writable virtual filesystem
      */
-    ExtensionFileSystem getWriteFS();
+    WritableFileSystem getWriteFS();
 
     /**
      * Returns the object ID.

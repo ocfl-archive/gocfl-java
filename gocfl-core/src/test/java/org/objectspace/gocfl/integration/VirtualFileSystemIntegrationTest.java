@@ -15,8 +15,10 @@
  */
 package org.objectspace.gocfl.integration;
 
+import org.objectspace.filesystem.WritableFileSystem;
+import org.objectspace.filesystem.memory.MemoryFileSystem;
 import org.objectspace.gocfl.ocfl.Ocfl;
-import org.objectspace.gocfl.ocfl.extension.io.ExtensionFileSystem;
+import org.objectspace.gocfl.ocfl.extension.io.FileSystemUtils;
 import org.objectspace.gocfl.ocfl.inventory.DigestAlgorithm;
 import org.objectspace.gocfl.ocfl.inventory.Inventory;
 import org.objectspace.gocfl.ocfl.inventory.VersionNumber;
@@ -37,7 +39,7 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Integration test verifying full lifecycle execution in virtual / in-memory file systems (Google Jimfs):
+ * Integration test verifying full lifecycle execution in virtual / in-memory file systems ({@link MemoryFileSystem}):
  * <ul>
  *     <li>Storage Root initialization and object hosting purely in RAM without physical disk access</li>
  *     <li>Multi-version commits and deduplication in-memory</li>
@@ -54,15 +56,15 @@ public class VirtualFileSystemIntegrationTest {
     @Test
     @DisplayName("Should run complete multi-object lifecycle and validation entirely in-memory")
     public void testPureInMemoryLifecycle() throws IOException {
-        try (ExtensionFileSystem memFS = ExtensionFileSystem.inMemory()) {
+        try (WritableFileSystem memFS = new MemoryFileSystem()) {
 
             // 1. Initialize Storage Root in memory
             StorageRoot sr = Ocfl.initStorageRoot(memFS, OcflVersion.V1_1, DigestAlgorithm.SHA512);
             assertThat(sr).isNotNull();
-            assertThat(memFS.exists("0=ocfl_1.1")).isTrue();
+            assertThat(FileSystemUtils.exists(memFS, "0=ocfl_1.1")).isTrue();
 
             // 2. Initialize and write Object in subfolder
-            ExtensionFileSystem objFS = memFS.subFileSystem("objects/obj-01");
+            WritableFileSystem objFS = FileSystemUtils.subWrite(memFS, "objects/obj-01");
             OcflObject obj = Ocfl.initObject(objFS, OcflVersion.V1_1, "urn:mem:obj01", DigestAlgorithm.SHA512);
 
             try (VersionWriter writer = obj.startUpdate("v1 memory commit", "MemoryAdmin", "mem@example.org")) {
@@ -71,11 +73,11 @@ public class VirtualFileSystemIntegrationTest {
             }
 
             // Verify in-memory files exist
-            assertThat(objFS.exists("0=ocfl_object_1.1")).isTrue();
-            assertThat(objFS.exists("inventory.json")).isTrue();
-            assertThat(objFS.exists("inventory.json.sha512")).isTrue();
-            assertThat(objFS.exists("v1/content/data.txt")).isTrue();
-            assertThat(objFS.exists("v1/content/meta/config.json")).isTrue();
+            assertThat(FileSystemUtils.exists(objFS, "0=ocfl_object_1.1")).isTrue();
+            assertThat(FileSystemUtils.exists(objFS, "inventory.json")).isTrue();
+            assertThat(FileSystemUtils.exists(objFS, "inventory.json.sha512")).isTrue();
+            assertThat(FileSystemUtils.exists(objFS, "v1/content/data.txt")).isTrue();
+            assertThat(FileSystemUtils.exists(objFS, "v1/content/meta/config.json")).isTrue();
 
             // 3. Commit v2 in memory
             try (VersionWriter writer = obj.startUpdate("v2 memory update", "MemoryAdmin", "mem@example.org")) {
@@ -101,7 +103,7 @@ public class VirtualFileSystemIntegrationTest {
     public void testCrossFileSystemExtraction(@TempDir Path tempDir) throws IOException {
         Path physicalExportDir = tempDir.resolve("physical-export");
 
-        try (ExtensionFileSystem memFS = ExtensionFileSystem.inMemory()) {
+        try (WritableFileSystem memFS = new MemoryFileSystem()) {
             // 1. Build object in memory
             OcflObject obj = Ocfl.initObject(memFS, OcflVersion.V1_1, "urn:mem:export-test", DigestAlgorithm.SHA512);
             try (VersionWriter writer = obj.startUpdate("Exportable content", "Exporter", "exp@example.org")) {

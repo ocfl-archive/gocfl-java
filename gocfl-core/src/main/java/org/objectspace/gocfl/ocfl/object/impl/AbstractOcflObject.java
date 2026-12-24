@@ -17,10 +17,11 @@ package org.objectspace.gocfl.ocfl.object.impl;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
+import org.objectspace.filesystem.ReadOnlyFileSystem;
+import org.objectspace.filesystem.WritableFileSystem;
 import org.objectspace.gocfl.ocfl.extension.Extension;
 import org.objectspace.gocfl.ocfl.extension.ExtensionFactory;
 import org.objectspace.gocfl.ocfl.extension.ExtensionManager;
-import org.objectspace.gocfl.ocfl.extension.io.ExtensionFileSystem;
 import org.objectspace.gocfl.ocfl.inventory.DigestAlgorithm;
 import org.objectspace.gocfl.ocfl.inventory.Fixity;
 import org.objectspace.gocfl.ocfl.inventory.Inventory;
@@ -55,8 +56,8 @@ public abstract class AbstractOcflObject implements OcflObject {
 
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper().enable(SerializationFeature.INDENT_OUTPUT);
 
-    protected ExtensionFileSystem readFS;
-    protected ExtensionFileSystem writeFS;
+    protected ReadOnlyFileSystem readFS;
+    protected WritableFileSystem writeFS;
     protected Inventory inventory;
     protected ExtensionFactory extensionFactory;
     protected ExtensionManager extensionManager;
@@ -168,13 +169,13 @@ public abstract class AbstractOcflObject implements OcflObject {
     }
 
     @Override
-    public OcflObject withReadFS(ExtensionFileSystem fsys) {
+    public OcflObject withReadFS(ReadOnlyFileSystem fsys) {
         this.readFS = fsys;
         return this;
     }
 
     @Override
-    public ExtensionFileSystem getReadFS() {
+    public ReadOnlyFileSystem getReadFS() {
         if (readFS != null) {
             return readFS;
         }
@@ -185,7 +186,7 @@ public abstract class AbstractOcflObject implements OcflObject {
     }
 
     @Override
-    public OcflObject withWriteFS(ExtensionFileSystem fsys) {
+    public OcflObject withWriteFS(WritableFileSystem fsys) {
         this.writeFS = fsys;
         if (this.readFS == null) {
             this.readFS = fsys;
@@ -194,7 +195,7 @@ public abstract class AbstractOcflObject implements OcflObject {
     }
 
     @Override
-    public ExtensionFileSystem getWriteFS() {
+    public WritableFileSystem getWriteFS() {
         if (writeFS == null) {
             throw new IllegalStateException("Write virtual filesystem is not configured on OcflObject");
         }

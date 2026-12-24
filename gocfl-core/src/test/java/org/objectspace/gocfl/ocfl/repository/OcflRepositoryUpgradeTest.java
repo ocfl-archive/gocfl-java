@@ -15,8 +15,9 @@
  */
 package org.objectspace.gocfl.ocfl.repository;
 
+import org.objectspace.filesystem.WritableFileSystem;
 import org.objectspace.gocfl.ocfl.Ocfl;
-import org.objectspace.gocfl.ocfl.extension.io.ExtensionFileSystem;
+import org.objectspace.gocfl.ocfl.extension.io.FileSystemUtils;
 import org.objectspace.gocfl.ocfl.inventory.DigestAlgorithm;
 import org.objectspace.gocfl.ocfl.inventory.VersionNumber;
 import org.objectspace.gocfl.ocfl.object.OcflObject;
@@ -49,7 +50,7 @@ public class OcflRepositoryUpgradeTest {
         // 2. Bootstrap an initial OCFL 1.0 object manually in this storage root
         String objId = "item-legacy-001";
         String relFolder = storageRoot.idToFolder(objId);
-        ExtensionFileSystem objFS = storageRoot.getWriteFS().subFileSystem(relFolder);
+        WritableFileSystem objFS = FileSystemUtils.subWrite(storageRoot.getWriteFS(), relFolder);
 
         OcflObject legacyObj = Ocfl.initObject(objFS, OcflVersion.V1_0, objId, DigestAlgorithm.SHA512, null, null, null);
         try (VersionWriter writer = legacyObj.startUpdate("v1 initial in OCFL 1.0", "Legacy Author", "legacy@example.org")) {
@@ -58,11 +59,11 @@ public class OcflRepositoryUpgradeTest {
         storageRoot.setModified();
 
         // Verify initial state: object root has 0=ocfl_object_1.0 and inventory type 1.0
-        assertThat(objFS.exists("0=ocfl_object_1.0")).isTrue();
-        assertThat(objFS.exists("0=ocfl_object_1.1")).isFalse();
-        String rootInvV1 = objFS.readString("inventory.json");
+        assertThat(FileSystemUtils.exists(objFS, "0=ocfl_object_1.0")).isTrue();
+        assertThat(FileSystemUtils.exists(objFS, "0=ocfl_object_1.1")).isFalse();
+        String rootInvV1 = FileSystemUtils.readString(objFS, "inventory.json");
         assertThat(rootInvV1).contains("https://ocfl.io/1.0/spec/#inventory");
-        String v1Inv = objFS.readString("v1/inventory.json");
+        String v1Inv = FileSystemUtils.readString(objFS, "v1/inventory.json");
         assertThat(v1Inv).contains("https://ocfl.io/1.0/spec/#inventory");
 
         // 3. Create repository with upgradeObjectsOnWrite = true
@@ -88,20 +89,20 @@ public class OcflRepositoryUpgradeTest {
         // 5. Verify upgraded state:
         // - Root namaste is now 0=ocfl_object_1.1
         // - Old 0=ocfl_object_1.0 is removed
-        assertThat(objFS.exists("0=ocfl_object_1.1")).isTrue();
-        assertThat(objFS.exists("0=ocfl_object_1.0")).isFalse();
-        assertThat(objFS.readString("0=ocfl_object_1.1").trim()).isEqualTo("ocfl_object_1.1");
+        assertThat(FileSystemUtils.exists(objFS, "0=ocfl_object_1.1")).isTrue();
+        assertThat(FileSystemUtils.exists(objFS, "0=ocfl_object_1.0")).isFalse();
+        assertThat(FileSystemUtils.readString(objFS, "0=ocfl_object_1.1").trim()).isEqualTo("ocfl_object_1.1");
 
         // - Root inventory is updated to 1.1 spec
-        String rootInvV2 = objFS.readString("inventory.json");
+        String rootInvV2 = FileSystemUtils.readString(objFS, "inventory.json");
         assertThat(rootInvV2).contains("https://ocfl.io/1.1/spec/#inventory");
 
         // - v2 inventory has 1.1 spec
-        String v2Inv = objFS.readString("v2/inventory.json");
+        String v2Inv = FileSystemUtils.readString(objFS, "v2/inventory.json");
         assertThat(v2Inv).contains("https://ocfl.io/1.1/spec/#inventory");
 
         // - Historical v1 inventory remains strictly untouched as 1.0 (spec conformance!)
-        String v1InvAfter = objFS.readString("v1/inventory.json");
+        String v1InvAfter = FileSystemUtils.readString(objFS, "v1/inventory.json");
         assertThat(v1InvAfter).contains("https://ocfl.io/1.0/spec/#inventory");
 
         // - describeObject now reports OCFL 1.1 and Head = v2
@@ -125,7 +126,7 @@ public class OcflRepositoryUpgradeTest {
 
         String objId = "item-legacy-002";
         String relFolder = storageRoot.idToFolder(objId);
-        ExtensionFileSystem objFS = storageRoot.getWriteFS().subFileSystem(relFolder);
+        WritableFileSystem objFS = FileSystemUtils.subWrite(storageRoot.getWriteFS(), relFolder);
 
         OcflObject legacyObj = Ocfl.initObject(objFS, OcflVersion.V1_0, objId, DigestAlgorithm.SHA512, null, null, null);
         try (VersionWriter writer = legacyObj.startUpdate("v1 initial in OCFL 1.0", "Legacy Author", "legacy@example.org")) {
@@ -148,10 +149,10 @@ public class OcflRepositoryUpgradeTest {
         });
 
         // Verify that object remains OCFL 1.0
-        assertThat(objFS.exists("0=ocfl_object_1.0")).isTrue();
-        assertThat(objFS.exists("0=ocfl_object_1.1")).isFalse();
+        assertThat(FileSystemUtils.exists(objFS, "0=ocfl_object_1.0")).isTrue();
+        assertThat(FileSystemUtils.exists(objFS, "0=ocfl_object_1.1")).isFalse();
 
-        String rootInv = objFS.readString("inventory.json");
+        String rootInv = FileSystemUtils.readString(objFS, "inventory.json");
         assertThat(rootInv).contains("https://ocfl.io/1.0/spec/#inventory");
 
         ObjectDetails details = repo.describeObject(objId);

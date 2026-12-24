@@ -15,8 +15,9 @@
  */
 package org.objectspace.gocfl.integration;
 
+import org.objectspace.filesystem.WritableFileSystem;
 import org.objectspace.gocfl.ocfl.Ocfl;
-import org.objectspace.gocfl.ocfl.extension.io.ExtensionFileSystem;
+import org.objectspace.gocfl.ocfl.extension.io.FileSystemUtils;
 import org.objectspace.gocfl.ocfl.inventory.DigestAlgorithm;
 import org.objectspace.gocfl.ocfl.inventory.Fixity;
 import org.objectspace.gocfl.ocfl.inventory.Inventory;
@@ -125,7 +126,7 @@ public class FixityAndChecksumIntegrationTest {
         fixity.addFile("v1/content/data/file.txt", DigestAlgorithm.SHA1, sha1Fixity);
 
         // Write updated inventory and sidecar
-        ExtensionFileSystem fs = ExtensionFileSystem.of(objectDir);
+        WritableFileSystem fs = FileSystemUtils.openLocal(objectDir);
         inv.writeSidecar(fs);
         inv.write(fs);
 

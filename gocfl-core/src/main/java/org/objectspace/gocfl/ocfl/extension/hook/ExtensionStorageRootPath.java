@@ -15,8 +15,8 @@
  */
 package org.objectspace.gocfl.ocfl.extension.hook;
 
+import org.objectspace.filesystem.WritableFileSystem;
 import org.objectspace.gocfl.ocfl.extension.Extension;
-import org.objectspace.gocfl.ocfl.extension.io.ExtensionFileSystem;
 
 import java.io.IOException;
 
@@ -43,5 +43,5 @@ public interface ExtensionStorageRootPath extends Extension {
      * @param fsys virtual file system of the storage root
      * @throws IOException if writing fails
      */
-    void writeLayout(ExtensionFileSystem fsys) throws IOException;
+    void writeLayout(WritableFileSystem fsys) throws IOException;
 }

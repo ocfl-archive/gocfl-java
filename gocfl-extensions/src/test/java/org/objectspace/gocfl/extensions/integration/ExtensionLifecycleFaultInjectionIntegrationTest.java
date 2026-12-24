@@ -23,9 +23,11 @@ import org.objectspace.gocfl.extensions.layout0004.HashedNTupleStorageLayout0004
 import org.objectspace.gocfl.extensions.layout0004.HashedNTupleStorageLayout0004Extension;
 import org.objectspace.gocfl.extensions.layout0007.NTupleOmitPrefixStorageLayout0007Config;
 import org.objectspace.gocfl.extensions.layout0007.NTupleOmitPrefixStorageLayout0007Extension;
+import org.objectspace.filesystem.WritableFileSystem;
+import org.objectspace.filesystem.memory.MemoryFileSystem;
 import org.objectspace.gocfl.ocfl.extension.Extension;
 import org.objectspace.gocfl.ocfl.extension.ExtensionFactory;
-import org.objectspace.gocfl.ocfl.extension.io.ExtensionFileSystem;
+import org.objectspace.gocfl.ocfl.extension.io.FileSystemUtils;
 import org.objectspace.gocfl.ocfl.factory.OcflFactory;
 import org.objectspace.gocfl.ocfl.inventory.DigestAlgorithm;
 import org.objectspace.gocfl.ocfl.logger.OcflLogger;
@@ -63,7 +65,8 @@ public class ExtensionLifecycleFaultInjectionIntegrationTest {
         ExtensionFactory extFactory = GocflExtensions.createFactory();
         var srFactory = OcflFactory.createStorageRootFactory(OcflVersion.V1_1, extFactory, OcflLogger.nop());
         StorageRoot sr = srFactory.newStorageRoot();
-        sr.withWritePath(rootPath).withReadPath(rootPath);
+        WritableFileSystem rootFS = FileSystemUtils.openLocal(rootPath);
+        sr.withWriteFS(rootFS).withReadFS(rootFS);
         sr.getInitializer().init();
 
         // When no layout extension is configured, idToFolder must return id unchanged
@@ -118,9 +121,9 @@ public class ExtensionLifecycleFaultInjectionIntegrationTest {
     }
 
     @Test
-    @DisplayName("Should write and reload extension configs via ExtensionFileSystem")
+    @DisplayName("Should write and reload extension configs via MemoryFileSystem")
     public void testExtensionFileSystemRoundTrip() throws Exception {
-        ExtensionFileSystem fs = ExtensionFileSystem.inMemory();
+        WritableFileSystem fs = new MemoryFileSystem();
 
         HashedNTupleStorageLayout0004Config config = new HashedNTupleStorageLayout0004Config(
                 HashedNTupleStorageLayout0004Extension.NAME, "sha512", 2, 4, true
@@ -128,9 +131,9 @@ public class ExtensionLifecycleFaultInjectionIntegrationTest {
         HashedNTupleStorageLayout0004Extension ext = new HashedNTupleStorageLayout0004Extension(config);
 
         ext.writeConfig(fs);
-        assertThat(fs.exists("config.json")).isTrue();
+        assertThat(FileSystemUtils.exists(fs, "config.json")).isTrue();
 
-        String json = fs.readString("config.json");
+        String json = FileSystemUtils.readString(fs, "config.json");
         assertThat(json).contains("0004-hashed-n-tuple-storage-layout");
         assertThat(json).contains("sha512");
 

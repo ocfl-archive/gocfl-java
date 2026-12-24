@@ -15,7 +15,7 @@
  */
 package org.objectspace.gocfl.ocfl.repository;
 
-import org.objectspace.gocfl.ocfl.extension.io.ExtensionFileSystem;
+import org.objectspace.filesystem.ReadOnlyFileSystem;
 import org.objectspace.gocfl.ocfl.inventory.DigestAlgorithm;
 
 import java.io.IOException;
@@ -54,7 +54,7 @@ public interface ObjectUpdater {
      * @return this updater for chaining
      * @throws IOException if reading files fails
      */
-    ObjectUpdater addFolder(ExtensionFileSystem sourceFS) throws IOException;
+    ObjectUpdater addFolder(ReadOnlyFileSystem sourceFS) throws IOException;
 
     /**
      * Adds raw byte data as a file into the object's version state.

@@ -15,10 +15,12 @@
  */
 package org.objectspace.gocfl.ocfl.repository;
 
+import org.objectspace.filesystem.ReadOnlyFileSystem;
+import org.objectspace.filesystem.WritableFileSystem;
 import org.objectspace.gocfl.ocfl.Ocfl;
 import org.objectspace.gocfl.ocfl.cache.InventoryCache;
 import org.objectspace.gocfl.ocfl.extension.ExtensionFactory;
-import org.objectspace.gocfl.ocfl.extension.io.ExtensionFileSystem;
+import org.objectspace.gocfl.ocfl.extension.io.FileSystemUtils;
 import org.objectspace.gocfl.ocfl.inventory.DigestAlgorithm;
 import org.objectspace.gocfl.ocfl.inventory.Inventory;
 import org.objectspace.gocfl.ocfl.inventory.State;
@@ -41,7 +43,6 @@ import org.objectspace.gocfl.ocfl.version.OcflVersion;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -182,7 +183,7 @@ public class DefaultOcflRepository implements OcflRepository {
 
         // 3. Storage Load
         String relFolder = storageRoot.idToFolder(objectId);
-        ExtensionFileSystem objFS = storageRoot.getReadFS().subFileSystem(relFolder);
+        ReadOnlyFileSystem objFS = FileSystemUtils.subRead(storageRoot.getReadFS(), relFolder);
         OcflObject obj = Ocfl.loadObject(objFS, inventoryCache, logger);
 
         Inventory inv = obj.getInventory();
@@ -248,7 +249,7 @@ public class DefaultOcflRepository implements OcflRepository {
     }
 
     @Override
-    public void putObject(String objectId, ExtensionFileSystem sourceFS, VersionInfo versionInfo) throws IOException {
+    public void putObject(String objectId, ReadOnlyFileSystem sourceFS, VersionInfo versionInfo) throws IOException {
         Objects.requireNonNull(sourceFS, "sourceFS must not be null");
         updateObject(objectId, versionInfo, updater -> updater.addFolder(sourceFS));
     }
@@ -265,7 +266,7 @@ public class DefaultOcflRepository implements OcflRepository {
 
         objectLock.doInWriteLock(objectId, () -> {
             String relFolder = storageRoot.idToFolder(objectId);
-            ExtensionFileSystem objWriteFS = storageRoot.getWriteFS().subFileSystem(relFolder);
+            WritableFileSystem objWriteFS = FileSystemUtils.subWrite(storageRoot.getWriteFS(), relFolder);
 
             OcflObject obj;
             if (!storageRoot.objectExists(objectId)) {
@@ -296,12 +297,12 @@ public class DefaultOcflRepository implements OcflRepository {
     @Override
     public void getObject(String objectId, VersionNumber version, Path destinationDirectory) throws IOException {
         Objects.requireNonNull(destinationDirectory, "destinationDirectory must not be null");
-        ExtensionFileSystem destFS = ExtensionFileSystem.of(destinationDirectory);
+        WritableFileSystem destFS = FileSystemUtils.openLocal(destinationDirectory);
         getObject(objectId, version, destFS);
     }
 
     @Override
-    public void getObject(String objectId, VersionNumber version, ExtensionFileSystem destFS) throws IOException {
+    public void getObject(String objectId, VersionNumber version, WritableFileSystem destFS) throws IOException {
         Objects.requireNonNull(objectId, "objectId must not be null");
         Objects.requireNonNull(destFS, "destFS must not be null");
         if (!containsObject(objectId)) {
@@ -309,7 +310,7 @@ public class DefaultOcflRepository implements OcflRepository {
         }
 
         String relFolder = storageRoot.idToFolder(objectId);
-        ExtensionFileSystem objFS = storageRoot.getReadFS().subFileSystem(relFolder);
+        ReadOnlyFileSystem objFS = FileSystemUtils.subRead(storageRoot.getReadFS(), relFolder);
         OcflObject obj = Ocfl.loadObject(objFS, inventoryCache, logger);
 
         try (Extractor extractor = obj.getExtractor().withDestFS(destFS)) {
@@ -326,7 +327,7 @@ public class DefaultOcflRepository implements OcflRepository {
         }
 
         String relFolder = storageRoot.idToFolder(objectId);
-        ExtensionFileSystem objFS = storageRoot.getReadFS().subFileSystem(relFolder);
+        ReadOnlyFileSystem objFS = FileSystemUtils.subRead(storageRoot.getReadFS(), relFolder);
         OcflObject obj = Ocfl.loadObject(objFS, inventoryCache, logger);
 
         if (version == null || version.isLatest()) {
@@ -362,7 +363,7 @@ public class DefaultOcflRepository implements OcflRepository {
             throw new FileNotFoundException("Physical file not found in manifest for digest: " + digest);
         }
 
-        return obj.getReadFS().openInputStream(physicalPaths.get(0));
+        return FileSystemUtils.openInputStream(obj.getReadFS(), physicalPaths.get(0));
     }
 
     @Override
@@ -372,11 +373,11 @@ public class DefaultOcflRepository implements OcflRepository {
         }
 
         List<String> folders = storageRoot.getObjectFolders();
-        ExtensionFileSystem readFS = storageRoot.getReadFS();
+        ReadOnlyFileSystem readFS = storageRoot.getReadFS();
         return folders.stream()
                 .map(folder -> {
                     try {
-                        ExtensionFileSystem objFS = readFS.subFileSystem(folder);
+                        ReadOnlyFileSystem objFS = FileSystemUtils.subRead(readFS, folder);
                         OcflObject obj = Ocfl.loadObject(objFS, inventoryCache, OcflLogger.nop());
                         if (obj != null && obj.getInventory() != null && obj.getInventory().getId() != null) {
                             return obj.getInventory().getId();
@@ -397,7 +398,7 @@ public class DefaultOcflRepository implements OcflRepository {
         }
 
         String relFolder = storageRoot.idToFolder(objectId);
-        ExtensionFileSystem objFS = storageRoot.getReadFS().subFileSystem(relFolder);
+        ReadOnlyFileSystem objFS = FileSystemUtils.subRead(storageRoot.getReadFS(), relFolder);
         return Ocfl.validateObject(objFS, (ExtensionFactory) null, logger);
     }
 
@@ -421,7 +422,7 @@ public class DefaultOcflRepository implements OcflRepository {
                     .map(folder -> executor.submit(() -> {
                         ValidationStatus itemStatus = new ValidationStatus();
                         try {
-                            ExtensionFileSystem objFS = storageRoot.getReadFS().subFileSystem(folder);
+                            ReadOnlyFileSystem objFS = FileSystemUtils.subRead(storageRoot.getReadFS(), folder);
                             return Ocfl.validateObject(objFS, (ExtensionFactory) null, logger);
                         } catch (Exception e) {
                             itemStatus.add(ErrorCode.E001, "Error validating object at " + folder + ": " + e.getMessage());
@@ -459,15 +460,13 @@ public class DefaultOcflRepository implements OcflRepository {
             }
 
             String relFolder = storageRoot.idToFolder(objectId);
-            ExtensionFileSystem writeFS = storageRoot.getWriteFS();
-            Path folderPath = writeFS.resolve(relFolder);
+            WritableFileSystem writeFS = storageRoot.getWriteFS();
 
-            if (Files.exists(folderPath)) {
-                try (Stream<Path> walk = Files.walk(folderPath)) {
-                    List<Path> paths = walk.sorted(Comparator.reverseOrder()).toList();
-                    for (Path p : paths) {
-                        Files.delete(p);
-                    }
+            if (FileSystemUtils.exists(writeFS, relFolder)) {
+                List<String> paths = FileSystemUtils.walk(writeFS, relFolder);
+                paths.sort(Comparator.reverseOrder());
+                for (String p : paths) {
+                    FileSystemUtils.delete(writeFS, p);
                 }
                 storageRoot.setModified();
             }
@@ -560,7 +559,7 @@ public class DefaultOcflRepository implements OcflRepository {
         }
 
         @Override
-        public Builder withFileSystem(ExtensionFileSystem fs) throws IOException {
+        public Builder withFileSystem(WritableFileSystem fs) throws IOException {
             Objects.requireNonNull(fs, "fs must not be null");
             this.storageRoot = Ocfl.loadStorageRoot(fs, null, logger);
             return this;

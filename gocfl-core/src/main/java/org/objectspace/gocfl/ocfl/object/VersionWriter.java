@@ -15,7 +15,8 @@
  */
 package org.objectspace.gocfl.ocfl.object;
 
-import org.objectspace.gocfl.ocfl.extension.io.ExtensionFileSystem;
+import org.objectspace.filesystem.ReadOnlyFileSystem;
+import org.objectspace.filesystem.WritableFileSystem;
 
 import java.io.Closeable;
 import java.io.IOException;
@@ -66,7 +67,7 @@ public interface VersionWriter extends Closeable {
      * @param area           extension area name (e.g. "" or "data")
      * @throws IOException if adding fails
      */
-    void addFolder(ExtensionFileSystem sourceFS, boolean checkDuplicate, String area) throws IOException;
+    void addFolder(ReadOnlyFileSystem sourceFS, boolean checkDuplicate, String area) throws IOException;
 
     /**
      * Adds a single file from a source filesystem into the current version state.
@@ -79,7 +80,7 @@ public interface VersionWriter extends Closeable {
      * @param isDir           whether the path is a directory
      * @throws IOException if adding fails
      */
-    void addFile(ExtensionFileSystem sourceFS, String path, boolean checkDuplicate, String area, boolean noExtensionHook, boolean isDir) throws IOException;
+    void addFile(ReadOnlyFileSystem sourceFS, String path, boolean checkDuplicate, String area, boolean noExtensionHook, boolean isDir) throws IOException;
 
     /**
      * Adds raw byte data as a file into the current version state.
@@ -181,7 +182,7 @@ public interface VersionWriter extends Closeable {
      *
      * @return virtual filesystem
      */
-    ExtensionFileSystem getFS();
+    WritableFileSystem getFS();
 
     /**
      * Begins an extension area scope.

@@ -15,11 +15,11 @@
  */
 open module org.objectspace.gocfl {
     requires transitive org.objectspace.gocfl.utils;
+    requires transitive org.objectspace.filesystem;
     requires transitive java.sql;
     requires java.naming;
     requires com.fasterxml.jackson.databind;
     requires org.slf4j;
-    requires com.google.common.jimfs;
 
     exports org.objectspace.gocfl.ocfl;
     exports org.objectspace.gocfl.ocfl.repository;

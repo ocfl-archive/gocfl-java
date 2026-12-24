@@ -15,8 +15,10 @@
  */
 package org.objectspace.gocfl.ocfl.object;
 
+import org.objectspace.filesystem.WritableFileSystem;
+import org.objectspace.filesystem.memory.MemoryFileSystem;
 import org.objectspace.gocfl.extensions.manager.GocflExtensionManager;
-import org.objectspace.gocfl.ocfl.extension.io.ExtensionFileSystem;
+import org.objectspace.gocfl.ocfl.extension.io.FileSystemUtils;
 import org.objectspace.gocfl.ocfl.inventory.DigestAlgorithm;
 import org.objectspace.gocfl.ocfl.inventory.Metadata;
 import org.objectspace.gocfl.ocfl.inventory.VersionNumber;
@@ -48,15 +50,15 @@ public class OcflObjectTest {
         @Test
         @DisplayName("Should initialize object with Namaste declaration, extensions, and initial inventory")
         public void testInitObject() throws Exception {
-            ExtensionFileSystem fs = ExtensionFileSystem.inMemory();
+            WritableFileSystem fs = new MemoryFileSystem();
             OcflObject obj = OcflObject.forVersion(OcflVersion.V1_1)
                     .withWriteFS(fs)
                     .withExtensionManager(new GocflExtensionManager());
 
             obj.getInitializer().init("ark:/12345/bcd987", DigestAlgorithm.SHA512, List.of(DigestAlgorithm.SHA1, DigestAlgorithm.MD5));
 
-            assertThat(fs.exists("0=ocfl_object_1.1")).isTrue();
-            assertThat(fs.readString("0=ocfl_object_1.1").trim()).isEqualTo("ocfl_object_1.1");
+            assertThat(FileSystemUtils.exists(fs, "0=ocfl_object_1.1")).isTrue();
+            assertThat(FileSystemUtils.readString(fs, "0=ocfl_object_1.1").trim()).isEqualTo("ocfl_object_1.1");
             assertThat(obj.getId()).isEqualTo("ark:/12345/bcd987");
             assertThat(obj.getDigestAlgorithm()).isEqualTo(DigestAlgorithm.SHA512);
         }
@@ -64,7 +66,7 @@ public class OcflObjectTest {
         @Test
         @DisplayName("Should reject blank object ID")
         public void testInitBlankId() {
-            ExtensionFileSystem fs = ExtensionFileSystem.inMemory();
+            WritableFileSystem fs = new MemoryFileSystem();
             OcflObject obj = OcflObject.forVersion(OcflVersion.V1_1).withWriteFS(fs);
 
             assertThatThrownBy(() -> obj.getInitializer().init("", DigestAlgorithm.SHA512, List.of()))
@@ -79,7 +81,7 @@ public class OcflObjectTest {
         @Test
         @DisplayName("Should create v1 and v2, add files, rename, delete and write inventories")
         public void testVersionWriterMultiVersion() throws Exception {
-            ExtensionFileSystem fs = ExtensionFileSystem.inMemory();
+            WritableFileSystem fs = new MemoryFileSystem();
             OcflObject obj = OcflObject.forVersion(OcflVersion.V1_1)
                     .withWriteFS(fs)
                     .withExtensionManager(new GocflExtensionManager());
@@ -92,13 +94,13 @@ public class OcflObjectTest {
                 vw1.addData("Second file data\n".getBytes(StandardCharsets.UTF_8), "data.txt", true, "", false, false);
             }
 
-            assertThat(fs.exists("0=ocfl_object_1.1")).isTrue();
-            assertThat(fs.exists("v1/content/folder/hello.txt")).isTrue();
-            assertThat(fs.exists("v1/content/data.txt")).isTrue();
-            assertThat(fs.exists("v1/inventory.json")).isTrue();
-            assertThat(fs.exists("v1/inventory.json.sha512")).isTrue();
-            assertThat(fs.exists("inventory.json")).isTrue();
-            assertThat(fs.exists("inventory.json.sha512")).isTrue();
+            assertThat(FileSystemUtils.exists(fs, "0=ocfl_object_1.1")).isTrue();
+            assertThat(FileSystemUtils.exists(fs, "v1/content/folder/hello.txt")).isTrue();
+            assertThat(FileSystemUtils.exists(fs, "v1/content/data.txt")).isTrue();
+            assertThat(FileSystemUtils.exists(fs, "v1/inventory.json")).isTrue();
+            assertThat(FileSystemUtils.exists(fs, "v1/inventory.json.sha512")).isTrue();
+            assertThat(FileSystemUtils.exists(fs, "inventory.json")).isTrue();
+            assertThat(FileSystemUtils.exists(fs, "inventory.json.sha512")).isTrue();
             assertThat(obj.getInventory().getHead().number()).isEqualTo(1);
 
             // --- Version 2 ---
@@ -108,9 +110,9 @@ public class OcflObjectTest {
                 vw2.addData("Third version file\n".getBytes(StandardCharsets.UTF_8), "new.txt", true, "", false, false);
             }
 
-            assertThat(fs.exists("v2/content/new.txt")).isTrue();
-            assertThat(fs.exists("v2/inventory.json")).isTrue();
-            assertThat(fs.exists("v2/inventory.json.sha512")).isTrue();
+            assertThat(FileSystemUtils.exists(fs, "v2/content/new.txt")).isTrue();
+            assertThat(FileSystemUtils.exists(fs, "v2/inventory.json")).isTrue();
+            assertThat(FileSystemUtils.exists(fs, "v2/inventory.json.sha512")).isTrue();
             assertThat(obj.getInventory().getHead().number()).isEqualTo(2);
 
             // Check State of v2
@@ -123,21 +125,21 @@ public class OcflObjectTest {
         @Test
         @DisplayName("Should add folder from source filesystem")
         public void testAddFolder() throws Exception {
-            ExtensionFileSystem objFS = ExtensionFileSystem.inMemory();
+            WritableFileSystem objFS = new MemoryFileSystem();
             OcflObject obj = OcflObject.forVersion(OcflVersion.V1_1)
                     .withWriteFS(objFS);
             obj.getInitializer().init("urn:obj:folder", DigestAlgorithm.SHA512, List.of());
 
-            ExtensionFileSystem sourceFS = ExtensionFileSystem.inMemory();
-            sourceFS.writeString("a.txt", "A");
-            sourceFS.writeString("sub/b.txt", "B");
+            WritableFileSystem sourceFS = new MemoryFileSystem();
+            FileSystemUtils.writeString(sourceFS, "a.txt", "A");
+            FileSystemUtils.writeString(sourceFS, "sub/b.txt", "B");
 
             try (VersionWriter vw = obj.startUpdate("Folder commit", "Carol", "carol@example.org", false)) {
                 vw.addFolder(sourceFS, true, "");
             }
 
-            assertThat(objFS.exists("v1/content/a.txt")).isTrue();
-            assertThat(objFS.exists("v1/content/sub/b.txt")).isTrue();
+            assertThat(FileSystemUtils.exists(objFS, "v1/content/a.txt")).isTrue();
+            assertThat(FileSystemUtils.exists(objFS, "v1/content/sub/b.txt")).isTrue();
         }
     }
 
@@ -148,7 +150,7 @@ public class OcflObjectTest {
         @Test
         @DisplayName("Should load committed object and extract version snapshot")
         public void testLoadAndExtract() throws Exception {
-            ExtensionFileSystem objFS = ExtensionFileSystem.inMemory();
+            WritableFileSystem objFS = new MemoryFileSystem();
             OcflObject objInit = OcflObject.create().withWriteFS(objFS);
             objInit.getInitializer().init("urn:example:extract-test", DigestAlgorithm.SHA512, List.of());
 
@@ -170,11 +172,11 @@ public class OcflObjectTest {
             }
 
             // Extract entire version to destination filesystem
-            ExtensionFileSystem destFS = ExtensionFileSystem.inMemory();
+            WritableFileSystem destFS = new MemoryFileSystem();
             objLoad.getExtractor().withDestFS(destFS).extract(VersionNumber.V1, false, "");
 
-            assertThat(destFS.exists("docs/doc1.txt")).isTrue();
-            assertThat(destFS.readString("docs/doc1.txt")).isEqualTo("Document Text");
+            assertThat(FileSystemUtils.exists(destFS, "docs/doc1.txt")).isTrue();
+            assertThat(FileSystemUtils.readString(destFS, "docs/doc1.txt")).isEqualTo("Document Text");
 
             // Extract Metadata
             Metadata metadata = objLoad.getExtractor().getMetadata();
@@ -190,7 +192,7 @@ public class OcflObjectTest {
         @Test
         @DisplayName("Should pass validation for a conformant OCFL object")
         public void testValidateConformantObject() throws Exception {
-            ExtensionFileSystem fs = ExtensionFileSystem.inMemory();
+            WritableFileSystem fs = new MemoryFileSystem();
             OcflObject obj = OcflObject.create().withWriteFS(fs);
             obj.getInitializer().init("urn:valid:obj", DigestAlgorithm.SHA512, List.of());
 
@@ -211,9 +213,9 @@ public class OcflObjectTest {
         @Test
         @DisplayName("Should detect missing Namaste file during validation")
         public void testValidateMissingNamaste() throws Exception {
-            ExtensionFileSystem fs = ExtensionFileSystem.inMemory();
+            WritableFileSystem fs = new MemoryFileSystem();
             // Object without 0=ocfl_object_...
-            fs.writeString("inventory.json", "{}");
+            FileSystemUtils.writeString(fs, "inventory.json", "{}");
 
             OcflObject obj = OcflObject.create().withReadFS(fs);
             OcflLogger logger = OcflLogger.nop();
@@ -250,7 +252,7 @@ public class OcflObjectTest {
         @Test
         @DisplayName("Should write statistics for object")
         public void testObjectStat() throws Exception {
-            ExtensionFileSystem fs = ExtensionFileSystem.inMemory();
+            WritableFileSystem fs = new MemoryFileSystem();
             OcflObject obj = OcflObject.create().withWriteFS(fs);
             obj.getInitializer().init("urn:stat:obj", DigestAlgorithm.SHA512, List.of());
 

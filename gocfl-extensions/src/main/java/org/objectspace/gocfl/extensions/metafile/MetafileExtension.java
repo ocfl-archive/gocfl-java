@@ -22,7 +22,9 @@ import org.objectspace.gocfl.ocfl.extension.Extension;
 import org.objectspace.gocfl.ocfl.extension.ExternalParam;
 import org.objectspace.gocfl.ocfl.extension.hook.ExtensionMetadata;
 import org.objectspace.gocfl.ocfl.extension.hook.ExtensionObjectChange;
-import org.objectspace.gocfl.ocfl.extension.io.ExtensionFileSystem;
+import org.objectspace.filesystem.ReadOnlyFileSystem;
+import org.objectspace.filesystem.WritableFileSystem;
+import org.objectspace.gocfl.ocfl.extension.io.FileSystemUtils;
 import org.objectspace.gocfl.ocfl.logger.OcflLogger;
 
 import java.io.IOException;
@@ -108,7 +110,7 @@ public class MetafileExtension implements Extension, ExtensionObjectChange, Exte
     }
 
     @Override
-    public void load(JsonNode data, ExtensionFileSystem extFS) throws IOException {
+    public void load(JsonNode data, ReadOnlyFileSystem extFS) throws IOException {
         if (data != null && !data.isNull()) {
             this.config = MAPPER.treeToValue(data, MetafileConfig.class);
         }
@@ -146,11 +148,11 @@ public class MetafileExtension implements Extension, ExtensionObjectChange, Exte
     }
 
     @Override
-    public void writeConfig(ExtensionFileSystem fsys) throws IOException {
+    public void writeConfig(WritableFileSystem fsys) throws IOException {
         if (fsys == null) {
             return;
         }
-        try (Writer writer = fsys.createWriter("config.json")) {
+        try (Writer writer = FileSystemUtils.createWriter(fsys, "config.json")) {
             MAPPER.writerWithDefaultPrettyPrinter().writeValue(writer, config);
         }
     }
@@ -256,7 +258,7 @@ public class MetafileExtension implements Extension, ExtensionObjectChange, Exte
 
                 if ("extension".equals(storageType)) {
                     String targetPath = "extensions/" + NAME + "/" + storageName + "/" + fileName;
-                    vw.getObject().getWriteFS().writeString(targetPath, new String(jsonBytes, java.nio.charset.StandardCharsets.UTF_8));
+                    FileSystemUtils.writeString(vw.getObject().getWriteFS(), targetPath, new String(jsonBytes, java.nio.charset.StandardCharsets.UTF_8));
                 } else if ("area".equals(storageType)) {
                     vw.addData(jsonBytes, fileName, true, storageName, true, false);
                 } else if ("path".equals(storageType)) {
@@ -268,7 +270,7 @@ public class MetafileExtension implements Extension, ExtensionObjectChange, Exte
     }
 
     @Override
-    public Map<String, Object> getMetadata(ExtensionFileSystem fsys, Object object) throws IOException {
+    public Map<String, Object> getMetadata(ReadOnlyFileSystem fsys, Object object) throws IOException {
         Map<String, Object> result = new HashMap<>();
         result.put("metafile", metadataMap);
         return result;

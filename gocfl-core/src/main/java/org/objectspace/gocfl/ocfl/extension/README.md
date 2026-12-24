@@ -10,6 +10,6 @@ This package provides the core interfaces, configuration models, hook definition
 - **`org.objectspace.gocfl.ocfl.extension.impl`**: Core factory implementations (`DefaultExtensionFactory`).
 - **`org.objectspace.gocfl.extensions.initial`**: Implementation of the `initial` extension (`InitialExtensionImpl`).
 - **`org.objectspace.gocfl.extensions.manager`**: Implementation of the `NNNN-gocfl-extension-manager` extension (`GocflExtensionManager`).
-- **`org.objectspace.gocfl.ocfl.extension.io`**: Modern virtual file system abstraction (`ExtensionFileSystem`) supporting NIO `Path`, `FileSystem`, in-memory virtual systems, Readers, Writers, and Streams.
+- **`org.objectspace.gocfl.ocfl.extension.io`**: Helper utilities (`FileSystemUtils`) for working with `filesystem-java` (`ReadOnlyFileSystem` and `WritableFileSystem`).
 
 For full architectural documentation, Mermaid diagrams, and code examples, see [**`docs/extension.md`**](../../../../../../docs/extension.md).

@@ -21,6 +21,9 @@ open module org.objectspace.gocfl.cli {
     requires transitive org.objectspace.gocfl;
     requires transitive org.objectspace.gocfl.utils;
     requires transitive org.objectspace.gocfl.extensions;
+    requires org.objectspace.filesystem.s3;
+    requires software.amazon.awssdk.auth;
+    requires software.amazon.awssdk.regions;
     requires info.picocli;
     requires org.slf4j;
     requires com.fasterxml.jackson.databind;
@@ -30,8 +33,6 @@ open module org.objectspace.gocfl.cli {
     requires gg.jte.runtime;
     requires java.desktop;
     requires java.net.http;
-
-    uses java.nio.file.spi.FileSystemProvider;
 
     exports org.objectspace.gocfl.cli;
     exports org.objectspace.gocfl.cli.cmd;
