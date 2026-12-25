@@ -125,10 +125,11 @@ public class FixityAndChecksumIntegrationTest {
         fixity.addFile("v1/content/data/file.txt", DigestAlgorithm.MD5, md5Fixity);
         fixity.addFile("v1/content/data/file.txt", DigestAlgorithm.SHA1, sha1Fixity);
 
-        // Write updated inventory and sidecar
+        // Write updated inventory and sidecar to root and head version directory (v1)
         WritableFileSystem fs = FileSystemUtils.openLocal(objectDir);
-        inv.writeSidecar(fs);
         inv.write(fs);
+        WritableFileSystem v1Fs = FileSystemUtils.subWrite(fs, "v1");
+        inv.write(v1Fs);
 
         // 4. Validate Object with Fixities
         ValidationStatus status = Ocfl.validateObject(objectDir);
@@ -141,6 +142,7 @@ public class FixityAndChecksumIntegrationTest {
         corruptedFixity.addFile("v1/content/data/file.txt", DigestAlgorithm.MD5, "00000000000000000000000000000000");
         inv.setFixity(corruptedFixity);
         inv.write(fs);
+        inv.write(v1Fs);
 
         ValidationStatus corruptStatus = Ocfl.validateObject(objectDir);
         assertThat(corruptStatus.isValid()).isFalse();

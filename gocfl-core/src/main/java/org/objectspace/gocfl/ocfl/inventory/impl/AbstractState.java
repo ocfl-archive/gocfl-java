@@ -253,6 +253,22 @@ public abstract class AbstractState implements State {
                 validateFilePathFormat(file, status);
             }
         }
+
+        // Check for conflicting logical paths (e.g. "sub-path" and "sub-path/file.txt") (E095)
+        Set<String> directoryPrefixes = new HashSet<>();
+        for (String file : allFiles) {
+            int idx = file.lastIndexOf('/');
+            while (idx > 0) {
+                String prefix = file.substring(0, idx);
+                directoryPrefixes.add(prefix);
+                idx = prefix.lastIndexOf('/');
+            }
+        }
+        for (String file : allFiles) {
+            if (directoryPrefixes.contains(file)) {
+                status.add(ErrorCode.E095, "Conflicting logical path (both file and directory prefix): " + file);
+            }
+        }
     }
 
     private void validateFilePathFormat(String path, ValidationStatus status) {

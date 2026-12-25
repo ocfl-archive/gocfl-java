@@ -376,6 +376,8 @@ public abstract class AbstractInventory implements Inventory {
         // Validate digestAlgorithm (E025, W004)
         if (digestAlgorithm == null) {
             status.add(ErrorCode.E025, "Inventory 'digestAlgorithm' is required");
+        } else if (!digestAlgorithm.isSupportedPrimaryAlgorithm()) {
+            status.add(ErrorCode.E025, "Inventory 'digestAlgorithm' must be sha512 or sha256: " + digestAlgorithm);
         } else if (!digestAlgorithm.isRecommendedPrimaryAlgorithm()) {
             status.add(ErrorCode.W004, "Inventory 'digestAlgorithm' should be sha512: " + digestAlgorithm);
         }
@@ -420,16 +422,24 @@ public abstract class AbstractInventory implements Inventory {
         }
 
         // Cross-validation: All state digests must exist in manifest (E050)
+        // and all manifest digests must be referenced in at least one version state (E107)
         if (versions != null && manifest != null) {
+            Set<String> referencedDigests = new HashSet<>();
             for (Map.Entry<VersionNumber, Version> entry : versions.getMap().entrySet()) {
                 VersionNumber vn = entry.getKey();
                 Version v = entry.getValue();
                 if (v.getState() != null) {
                     for (String digest : v.getState().getMap().keySet()) {
+                        referencedDigests.add(digest.trim().toLowerCase(Locale.ROOT));
                         if (!manifest.hasChecksum(digest)) {
                             status.add(ErrorCode.E050, "State digest '" + digest + "' in version " + vn.text() + " not found in manifest");
                         }
                     }
+                }
+            }
+            for (String digest : manifest.getMap().keySet()) {
+                if (!referencedDigests.contains(digest.trim().toLowerCase(Locale.ROOT))) {
+                    status.add(ErrorCode.E107, "Manifest digest '" + digest + "' is not referenced by any version state");
                 }
             }
         }
