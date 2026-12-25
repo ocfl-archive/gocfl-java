@@ -104,6 +104,26 @@ public class DefaultObjectValidator implements Validator {
         return this;
     }
 
+    /**
+     * Validates an object root whose inventory could not be loaded (missing or unparseable JSON).
+     * Reports conformance declaration, root entry, missing inventory, and raw JSON diagnostics.
+     */
+    public static void validateUnloadedRoot(ReadOnlyFileSystem readFS, OcflLogger logger) throws IOException {
+        if (readFS == null || logger == null) {
+            return;
+        }
+        DefaultObjectValidator validator = new DefaultObjectValidator();
+        validator.withLogger(logger);
+        validator.checkRootNamaste(readFS);
+        validator.checkRootEntries(readFS);
+        if (!FileSystemUtils.exists(readFS, "inventory.json")) {
+            logger.validationError(ErrorCode.E063, "Missing inventory.json in object root");
+            return;
+        }
+        byte[] rootInvBytes = FileSystemUtils.readAllBytes(readFS, "inventory.json");
+        validator.validateRawInventoryJson(rootInvBytes, "inventory.json");
+    }
+
     @Override
     public void validate() throws IOException {
         if (object == null) {
@@ -142,10 +162,14 @@ public class DefaultObjectValidator implements Validator {
         checkManifestFilesAndChecksums(readFS, inventory);
 
         // 6. Check for extra files in content directories not listed in manifest (E023)
+        //    and extra subdirectories inside version directories (W002)
         checkExtraContentFiles(readFS, inventory);
 
-        // 7. Check historical version inventories (E023, E037, E040, E060, E061, E064, E066, E092, E103)
+        // 7. Check historical version inventories (E023, E037, E040, E060, E061, E064, E066, E092, E103, W010, W011)
         checkVersionInventories(readFS, inventory, rootInvBytes);
+
+        // 8. Check unregistered extension directories (W013)
+        checkExtensionsDirectory(readFS);
     }
 
     private void checkRootNamaste(ReadOnlyFileSystem fs) throws IOException {
@@ -241,21 +265,52 @@ public class DefaultObjectValidator implements Validator {
         Collections.sort(vNumbers);
 
         int expected = 1;
+        boolean hasZeroPadded = false;
+        Set<Integer> padLengths = new HashSet<>();
         for (VersionNumber vn : vNumbers) {
+            if (vn.isPadded()) {
+                hasZeroPadded = true;
+                padLengths.add(vn.text().length());
+            }
             if (vn.number() != expected) {
                 logger.validationError(ErrorCode.E010, "Version directory sequence gap: expected v%d but found %s", expected, vn);
             }
             String vDir = vn.toString();
             if (!FileSystemUtils.exists(fs, vDir) || !FileSystemUtils.isDirectory(fs, vDir)) {
                 logger.validationError(ErrorCode.E008, "Missing version directory on disk: %s", vDir);
+                logger.validationError(ErrorCode.E010, "Version directory listed in inventory is missing on disk: %s", vDir);
             }
             expected++;
+        }
+
+        // W001: zero-padded version numbers should be avoided
+        if (hasZeroPadded) {
+            logger.validationError(ErrorCode.W001, "Object uses zero-padded version numbers");
+        }
+
+        // E013: inconsistent zero-padding width across version directories / head
+        if (padLengths.size() > 1) {
+            logger.validationError(ErrorCode.E013, "Inconsistent zero-padding lengths in version numbers");
+        }
+        VersionNumber head = inventory.getHead();
+        if (head != null && head.isPadded() && !padLengths.isEmpty() && !padLengths.contains(head.text().length())) {
+            logger.validationError(ErrorCode.E013, "Head version '%s' padding length does not match version directories", head.text());
+        }
+        if (head != null && hasZeroPadded && !head.isPadded()) {
+            logger.validationError(ErrorCode.E013, "Head version '%s' is unpadded while versions use zero-padding", head.text());
         }
 
         // Check for version directories on disk that are not in root inventory (E046)
         List<String> rootEntries = FileSystemUtils.listEntries(fs, "");
         for (String entry : rootEntries) {
             if (FileSystemUtils.isDirectory(fs, entry) && VERSION_DIR_PATTERN.matcher(entry).matches()) {
+                if (entry.startsWith("v0") && !hasZeroPadded) {
+                    logger.validationError(ErrorCode.W001, "Zero-padded version directory on disk: %s", entry);
+                    hasZeroPadded = true;
+                }
+                if (entry.startsWith("v0") && !padLengths.isEmpty() && !padLengths.contains(entry.length())) {
+                    logger.validationError(ErrorCode.E013, "Version directory '%s' padding length does not match inventory", entry);
+                }
                 try {
                     VersionNumber diskVn = VersionNumber.from(entry);
                     if (!versions.hasVersion(diskVn)) {
@@ -286,8 +341,11 @@ public class DefaultObjectValidator implements Validator {
         }
 
         // Required top-level fields
-        if (!root.hasNonNull("head") || root.get("head").asText("").isBlank()) {
+        JsonNode headNode = root.get("head");
+        if (headNode == null || headNode.isNull() || (headNode.isTextual() && headNode.asText("").isBlank())) {
             logger.validationError(ErrorCode.E036, "Missing required 'head' field in %s", label);
+        } else if (!headNode.isTextual() || !VersionNumber.isValidVersionNumber(headNode.asText().trim())) {
+            logger.validationError(ErrorCode.E040, "Invalid 'head' version format in %s: %s", label, headNode);
         }
         if (!root.hasNonNull("manifest") || !root.get("manifest").isObject()) {
             logger.validationError(ErrorCode.E041, "Missing required 'manifest' object in %s", label);
@@ -296,16 +354,53 @@ public class DefaultObjectValidator implements Validator {
             logger.validationError(ErrorCode.E041, "Missing required 'versions' object in %s", label);
         }
 
-        // Collect raw (case-sensitive) manifest keys for E050 check
+        // Collect raw (case-sensitive) manifest keys for E050 check and validate content paths (E099, E100, E101)
         Set<String> rawManifestKeys = new HashSet<>();
         Map<String, String> lowerToRawManifest = new HashMap<>();
+        Set<String> seenManifestPaths = new HashSet<>();
         JsonNode manifestNode = root.get("manifest");
         if (manifestNode != null && manifestNode.isObject()) {
-            Iterator<String> it = manifestNode.fieldNames();
-            while (it.hasNext()) {
-                String k = it.next();
+            Iterator<Map.Entry<String, JsonNode>> mIt = manifestNode.fields();
+            while (mIt.hasNext()) {
+                Map.Entry<String, JsonNode> mEntry = mIt.next();
+                String k = mEntry.getKey();
                 rawManifestKeys.add(k);
                 lowerToRawManifest.putIfAbsent(k.toLowerCase(Locale.ROOT), k);
+                JsonNode pathsNode = mEntry.getValue();
+                if (pathsNode != null && pathsNode.isArray()) {
+                    for (JsonNode pNode : pathsNode) {
+                        if (pNode != null && pNode.isTextual()) {
+                            String cPath = pNode.asText();
+                            validateContentPath(cPath, "manifest", label);
+                            if (!seenManifestPaths.add(cPath)) {
+                                logger.validationError(ErrorCode.E101,
+                                        "Non-unique content path in manifest of %s: %s", label, cPath);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Validate fixity content paths (E099, E100)
+        JsonNode fixityNode = root.get("fixity");
+        if (fixityNode != null && fixityNode.isObject()) {
+            Iterator<Map.Entry<String, JsonNode>> algIt = fixityNode.fields();
+            while (algIt.hasNext()) {
+                JsonNode algObj = algIt.next().getValue();
+                if (algObj != null && algObj.isObject()) {
+                    Iterator<Map.Entry<String, JsonNode>> fIt = algObj.fields();
+                    while (fIt.hasNext()) {
+                        JsonNode pathsNode = fIt.next().getValue();
+                        if (pathsNode != null && pathsNode.isArray()) {
+                            for (JsonNode pNode : pathsNode) {
+                                if (pNode != null && pNode.isTextual()) {
+                                    validateContentPath(pNode.asText(), "fixity", label);
+                                }
+                            }
+                        }
+                    }
+                }
             }
         }
 
@@ -332,9 +427,28 @@ public class DefaultObjectValidator implements Validator {
                     }
                 }
 
+                // User block check (E054)
+                JsonNode userNode = vNode.get("user");
+                if (userNode != null && !userNode.isNull()) {
+                    if (!userNode.isObject()) {
+                        logger.validationError(ErrorCode.E054, "'user' must be a JSON object in %s version %s", label, vName);
+                    } else {
+                        JsonNode nameNode = userNode.get("name");
+                        if (nameNode == null || !nameNode.isTextual() || nameNode.asText("").isBlank()) {
+                            logger.validationError(ErrorCode.E054, "Missing or invalid 'user.name' in %s version %s", label, vName);
+                        }
+                        JsonNode addrNode = userNode.get("address");
+                        if (addrNode != null && !addrNode.isNull() && !addrNode.isTextual()) {
+                            logger.validationError(ErrorCode.E054, "Invalid 'user.address' type in %s version %s", label, vName);
+                        }
+                    }
+                }
+
                 // Case-exact state digest match against manifest keys (E050)
                 JsonNode stateNode = vNode.get("state");
-                if (stateNode != null && stateNode.isObject()) {
+                if (stateNode == null || !stateNode.isObject()) {
+                    logger.validationError(ErrorCode.E050, "Missing or non-object 'state' in %s version %s", label, vName);
+                } else {
                     Iterator<String> sIt = stateNode.fieldNames();
                     while (sIt.hasNext()) {
                         String stateDigest = sIt.next();
@@ -344,8 +458,33 @@ public class DefaultObjectValidator implements Validator {
                                     "State digest case mismatch in %s version %s: '%s' does not match manifest key '%s'",
                                     label, vName, stateDigest, lowerToRawManifest.get(stateDigest.toLowerCase(Locale.ROOT)));
                         }
+                        JsonNode statePaths = stateNode.get(stateDigest);
+                        if (statePaths != null && !statePaths.isArray()) {
+                            logger.validationError(ErrorCode.E050,
+                                    "State entry for digest '%s' must be a JSON array in %s version %s",
+                                    stateDigest, label, vName);
+                        }
                     }
                 }
+            }
+        }
+    }
+
+    private void validateContentPath(String cPath, String section, String label) {
+        if (cPath == null || cPath.isEmpty()) {
+            logger.validationError(ErrorCode.E099, "Empty content path in %s of %s", section, label);
+            logger.validationError(ErrorCode.E100, "Empty content path in %s of %s", section, label);
+            return;
+        }
+        if (cPath.startsWith("/") || cPath.endsWith("/")) {
+            logger.validationError(ErrorCode.E100, "Content path must not start or end with '/' in %s of %s: %s", section, label, cPath);
+            logger.validationError(ErrorCode.E099, "Invalid content path in %s of %s: %s", section, label, cPath);
+        }
+        for (String seg : cPath.split("/", -1)) {
+            if (seg.isEmpty() || ".".equals(seg) || "..".equals(seg)) {
+                logger.validationError(ErrorCode.E099, "Invalid content path segment in %s of %s: %s", section, label, cPath);
+                logger.validationError(ErrorCode.E100, "Invalid content path segment in %s of %s: %s", section, label, cPath);
+                break;
             }
         }
     }
@@ -444,6 +583,14 @@ public class DefaultObjectValidator implements Validator {
             if (!FileSystemUtils.isDirectory(fs, entry) || !VERSION_DIR_PATTERN.matcher(entry).matches()) {
                 continue;
             }
+            // W002: extra subdirectories inside a version directory besides contentDir
+            for (String vChild : FileSystemUtils.listEntries(fs, entry)) {
+                String vChildPath = entry + "/" + vChild;
+                if (FileSystemUtils.isDirectory(fs, vChildPath) && !contentDir.equals(vChild)) {
+                    logger.validationError(ErrorCode.W002,
+                            "Version directory '%s' contains unexpected subdirectory '%s'", entry, vChild);
+                }
+            }
             String vContentPath = entry + "/" + contentDir;
             if (!FileSystemUtils.exists(fs, vContentPath) || !FileSystemUtils.isDirectory(fs, vContentPath)) {
                 continue;
@@ -486,6 +633,7 @@ public class DefaultObjectValidator implements Validator {
             String vInvPath = vDir + "/inventory.json";
             if (!FileSystemUtils.exists(fs, vInvPath)) {
                 // Missing version inventory is a warning (W010), not an error
+                logger.validationError(ErrorCode.W010, "Missing version inventory file: %s", vInvPath);
                 continue;
             }
 
@@ -553,8 +701,8 @@ public class DefaultObjectValidator implements Validator {
 
             boolean sameAlg = vInv.getDigestAlgorithm() == rootInv.getDigestAlgorithm();
 
-            // E092: verify manifest file checksums for historical inventory when digest algorithm differs from root
-            if (!sameAlg && vInv.getManifest() != null && vInv.getDigestAlgorithm() != null) {
+            // E092: verify manifest file checksums for historical inventory
+            if (vInv.getManifest() != null && vInv.getDigestAlgorithm() != null) {
                 DigestAlgorithm vAlg = vInv.getDigestAlgorithm();
                 for (Map.Entry<String, List<String>> mEntry : vInv.getManifest().getMap().entrySet()) {
                     String expectedDigest = mEntry.getKey();
@@ -601,6 +749,12 @@ public class DefaultObjectValidator implements Validator {
                         logger.validationError(ErrorCode.E066,
                                 "Version %s in %s does not exist in root inventory", curVn.text(), vInvPath);
                         continue;
+                    }
+                    if (!Objects.equals(vVersion.getCreated(), rootVersion.getCreated())
+                            || !Objects.equals(vVersion.getMessage(), rootVersion.getMessage())
+                            || !Objects.equals(vVersion.getUser(), rootVersion.getUser())) {
+                        logger.validationError(ErrorCode.W011,
+                                "Version %s metadata in %s differs from root inventory", curVn.text(), vInvPath);
                     }
                     if (sameAlg) {
                         if (!statesEqual(vVersion.getState(), rootVersion.getState())) {
@@ -671,12 +825,19 @@ public class DefaultObjectValidator implements Validator {
 
         DigestAlgorithm primaryAlg = inventory.getDigestAlgorithm();
         Fixity fixity = inventory.getFixity();
+        String contentDir = inventory.getRealContentDir();
 
         for (Map.Entry<String, List<String>> entry : manifest.getMap().entrySet()) {
             String expectedDigest = entry.getKey();
             List<String> paths = entry.getValue();
 
             for (String path : paths) {
+                // E015: manifest paths must reside inside <versionDir>/<contentDir>/
+                String[] segs = path.split("/");
+                if (segs.length < 3 || !VERSION_DIR_PATTERN.matcher(segs[0]).matches() || !contentDir.equals(segs[1])) {
+                    logger.validationError(ErrorCode.E015,
+                            "Manifest content path does not start with <version>/%s/: %s", contentDir, path);
+                }
                 if (!FileSystemUtils.exists(fs, path)) {
                     logger.validationError(ErrorCode.E092, "Manifest file does not exist on disk: %s", path);
                     continue;
@@ -692,24 +853,54 @@ public class DefaultObjectValidator implements Validator {
                         }
                     }
                 }
+            }
+        }
 
-                // Verify fixity checksums if configured
-                if (fixity != null) {
-                    Map<DigestAlgorithm, String> fixMap = fixity.getDigests(path);
-                    for (Map.Entry<DigestAlgorithm, String> fixEntry : fixMap.entrySet()) {
-                        DigestAlgorithm fa = fixEntry.getKey();
-                        String expectedFix = fixEntry.getValue();
-                        if (fa != null && fa.getStandardAlgorithmName() != null) {
-                            try (InputStream in = FileSystemUtils.openInputStream(fs, path)) {
-                                byte[] bytes = in.readAllBytes();
-                                String actualFix = fa.calculateChecksum(bytes);
-                                if (!expectedFix.equalsIgnoreCase(actualFix)) {
-                                    logger.validationError(ErrorCode.E056, "Fixity digest mismatch for file %s (%s): expected %s but calculated %s", path, fa, expectedFix, actualFix);
-                                }
+        // Verify all fixity entries independently (E093 for missing files and mismatches; E056 retained for backwards compatibility)
+        if (fixity != null) {
+            for (Map.Entry<DigestAlgorithm, Map<String, List<String>>> algEntry : fixity.getMap().entrySet()) {
+                DigestAlgorithm fa = algEntry.getKey();
+                if (fa == null || fa.getStandardAlgorithmName() == null || algEntry.getValue() == null) {
+                    continue;
+                }
+                for (Map.Entry<String, List<String>> fEntry : algEntry.getValue().entrySet()) {
+                    String expectedFix = fEntry.getKey();
+                    for (String path : fEntry.getValue()) {
+                        if (!FileSystemUtils.exists(fs, path)) {
+                            logger.validationError(ErrorCode.E093,
+                                    "Fixity file does not exist on disk (%s): %s", fa, path);
+                            continue;
+                        }
+                        try (InputStream in = FileSystemUtils.openInputStream(fs, path)) {
+                            byte[] bytes = in.readAllBytes();
+                            String actualFix = fa.calculateChecksum(bytes);
+                            if (!expectedFix.equalsIgnoreCase(actualFix)) {
+                                logger.validationError(ErrorCode.E056, "Fixity digest mismatch for file %s (%s): expected %s but calculated %s", path, fa, expectedFix, actualFix);
+                                logger.validationError(ErrorCode.E093, "Fixity digest mismatch for file %s (%s): expected %s but calculated %s", path, fa, expectedFix, actualFix);
                             }
                         }
                     }
                 }
+            }
+        }
+    }
+
+    private void checkExtensionsDirectory(ReadOnlyFileSystem fs) throws IOException {
+        if (!FileSystemUtils.exists(fs, "extensions") || !FileSystemUtils.isDirectory(fs, "extensions")) {
+            return;
+        }
+        Set<String> registered = new HashSet<>();
+        if (object != null && object.getExtensionManager() != null) {
+            object.getExtensionManager().getExtensions().forEach(ext -> {
+                if (ext != null && ext.isRegistered() && ext.getName() != null) {
+                    registered.add(ext.getName());
+                }
+            });
+        }
+        for (String entry : FileSystemUtils.listEntries(fs, "extensions")) {
+            if (FileSystemUtils.isDirectory(fs, "extensions/" + entry) && !registered.contains(entry)) {
+                logger.validationError(ErrorCode.W013,
+                        "Extension directory 'extensions/%s' is not registered", entry);
             }
         }
     }

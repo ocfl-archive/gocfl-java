@@ -968,7 +968,13 @@ public final class Ocfl {
         if (logger == null) {
             logger = OcflLogger.nop();
         }
-        OcflObject obj = loadObject(objectFS, extFactory, logger);
+        OcflObject obj;
+        try {
+            obj = loadObject(objectFS, extFactory, logger);
+        } catch (Exception e) {
+            org.objectspace.gocfl.ocfl.object.impl.DefaultObjectValidator.validateUnloadedRoot(objectFS, logger);
+            return logger.getValidationStatus();
+        }
         return validateObject(obj, logger);
     }
 
@@ -1015,7 +1021,13 @@ public final class Ocfl {
         if (logger == null) {
             logger = OcflLogger.nop();
         }
-        OcflObject obj = loadObject(objectFS, extensionParams, logger);
+        OcflObject obj;
+        try {
+            obj = loadObject(objectFS, extensionParams, logger);
+        } catch (Exception e) {
+            org.objectspace.gocfl.ocfl.object.impl.DefaultObjectValidator.validateUnloadedRoot(objectFS, logger);
+            return logger.getValidationStatus();
+        }
         return validateObject(obj, logger);
     }
 
