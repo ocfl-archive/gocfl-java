@@ -5,7 +5,7 @@ This directory contains technical documentation and reports for the testing arch
 ## Documents
 
 * **[OCFL Fixture Test Report (`fixture-test-report.md`)](fixture-test-report.md)**:
-  Live test report generated with `gocfl test https://github.com/OCFL/fixtures/archive/refs/heads/main.zip --report-md docs/tests/fixture-test-report.md` (156 fixtures across OCFL 1.0 and 1.1: 112 passed, 44 failed, 0 skipped — 100% of `good-objects` and `warn-objects` passing), including Windows/CRLF guidance and reproduction steps.
+  Auto-generated live test report from `gocfl test https://github.com/OCFL/fixtures/archive/refs/tags/1.1.1.zip --report-md docs/tests/fixture-test-report.md` (168 checks across OCFL 1.0 and 1.1: **168 passed, 0 failed, 0 skipped** — including code-exact `E`/`W` diagnostic assertions and 16 content create/extract/reference tests).
 
 * **[Comparative Testing Report (`comparative-testing.md`)](comparative-testing.md)**:
   Detailed report on the interoperability, mutual validation, and multi-version cross-lifecycle comparative tests between:
@@ -22,6 +22,6 @@ This directory contains technical documentation and reports for the testing arch
 # Fast unit and VFS/CLI feature tests
 .\mvnw.cmd -pl gocfl-cli test -Dtest=ConfigLoaderTest,CliPathResolverTest,NewCliFeaturesTest,UpdateCommandTest,ValidateCommandTest,VersionProviderTest
 
-# Full OCFL fixture suite directly from GitHub ZIP (recommended on Windows)
-.\gocfl-cli\run-cli.ps1 --log-level ERROR test https://github.com/OCFL/fixtures/archive/refs/heads/main.zip --report-md docs/tests/fixture-test-report.md
+# Full OCFL 1.1.1 fixture suite directly from GitHub ZIP (recommended on Windows)
+.\gocfl-cli\run-cli.ps1 --log-level ERROR test https://github.com/OCFL/fixtures/archive/refs/tags/1.1.1.zip --report-md docs/tests/fixture-test-report.md
 ```
