@@ -246,6 +246,90 @@ scripts = true
 
 ---
 
+### 7. `[stat]` — Storage Root & Object Statistics
+
+Configures defaults for [`gocfl stat`](stat.md) (alias: `info`):
+
+```toml
+[stat]
+info = [
+    "ExtensionConfigs",
+    "Objects",
+    "ObjectVersionState",
+    "ObjectManifest",
+    "ObjectFolders",
+    "Extension",
+    "ObjectVersions",
+    "ObjectExtension",
+    "ObjectExtensionConfigs"
+]
+```
+
+---
+
+### 8. `[extractmeta]` — Metadata Extraction
+
+Configures defaults for [`gocfl extractmeta`](extractmeta.md):
+
+```toml
+[extractmeta]
+version = "latest"
+format = "json"
+```
+
+---
+
+### 9. `[test]` — OCFL Fixture Test Suite
+
+Configures defaults for [`gocfl test`](test.md) (alias: `fixtures`):
+
+```toml
+[test]
+fixturepath = "https://github.com/OCFL/fixtures/archive/refs/heads/main.zip"
+```
+
+---
+
+### 10. `[vfs]` — Virtual FileSystem Mounts (`filesystem-config`)
+
+`gocfl-cli` uses `org.objectspace:filesystem-config:0.0.3` (`VfsConfigLoader`) to mount named filesystems directly from `gocfl.toml`. Mounts are addressed via `vfs:/<name>/...` or `vfs://<name>/...` URIs across all subcommands. Local OS roots remain accessible without overriding configured VFS mount names.
+
+```toml
+[vfs.archive]
+type = "os"
+readonly = false
+
+[vfs.archive.os]
+basedir = "D:/ocfl/archive"
+
+[vfs.cloud]
+type = "s3"
+readonly = false
+
+[vfs.cloud.s3]
+endpoint = "%GOCFL_S3_ENDPOINT%"
+region = "%GOCFL_S3_REGION%"
+accesskeyid = "%GOCFL_S3_ACCESS_KEY_ID%"
+secretaccesskey = "%GOCFL_S3_ACCESS_KEY%"
+bucket = "my-ocfl-bucket"
+```
+
+---
+
+### 11. Environment Variable Expansion (`%VAR%`)
+
+Go-style `%VAR%` placeholders are expanded via `VfsConfig.resolveEnv` in `ConfigLoader` for `[s3]` and `[aes]` fields as well as `[vfs]` backend configurations:
+
+```toml
+[s3]
+endpoint = "%GOCFL_S3_ENDPOINT%"
+region = "%GOCFL_S3_REGION%"
+accesskeyid = "%GOCFL_S3_ACCESS_KEY_ID%"
+accesskey = "%GOCFL_S3_ACCESS_KEY%"
+```
+
+---
+
 ## Full Annotated Example (`gocfl.toml`)
 
 ```toml
@@ -323,5 +407,8 @@ scripts = true
 - [`gocfl create`](create.md)
 - [`gocfl update`](update.md)
 - [`gocfl extract`](extract.md)
+- [`gocfl extractmeta`](extractmeta.md)
 - [`gocfl validate`](validate.md)
+- [`gocfl stat`](stat.md)
+- [`gocfl test`](test.md)
 - [`gocfl initconfig`](initconfig.md)

@@ -22,6 +22,7 @@ open module org.objectspace.gocfl.cli {
     requires transitive org.objectspace.gocfl.utils;
     requires transitive org.objectspace.gocfl.extensions;
     requires org.objectspace.filesystem.s3;
+    requires org.objectspace.filesystem.config;
     requires software.amazon.awssdk.auth;
     requires software.amazon.awssdk.regions;
     requires info.picocli;

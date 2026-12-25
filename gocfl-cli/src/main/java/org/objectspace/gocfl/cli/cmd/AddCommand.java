@@ -15,10 +15,13 @@
  */
 package org.objectspace.gocfl.cli.cmd;
 
+import org.objectspace.filesystem.ReadOnlyFileSystem;
+import org.objectspace.filesystem.VirtualFileSystem;
+import org.objectspace.filesystem.WritableFileSystem;
+import org.objectspace.gocfl.cli.GocflCli;
 import org.objectspace.gocfl.cli.config.CliExtensionHelper;
 import org.objectspace.gocfl.cli.config.ConfigLoader;
 import org.objectspace.gocfl.cli.config.GocflConfig;
-import org.objectspace.gocfl.cli.config.S3Config;
 import org.objectspace.gocfl.cli.fs.CliPathResolver;
 import org.objectspace.gocfl.extensions.GocflExtensions;
 import org.objectspace.gocfl.ocfl.Ocfl;
@@ -32,10 +35,11 @@ import org.objectspace.gocfl.ocfl.object.VersionWriter;
 import org.objectspace.gocfl.ocfl.storageroot.StorageRoot;
 import org.slf4j.LoggerFactory;
 import picocli.CommandLine.Command;
+import picocli.CommandLine.Model.CommandSpec;
 import picocli.CommandLine.Option;
 import picocli.CommandLine.Parameters;
+import picocli.CommandLine.ParentCommand;
 import picocli.CommandLine.Spec;
-import picocli.CommandLine.Model.CommandSpec;
 
 import java.io.IOException;
 import java.nio.file.DirectoryStream;
@@ -62,6 +66,9 @@ import java.util.concurrent.Callable;
 )
 public class AddCommand implements Callable<Integer> {
 
+    @ParentCommand
+    private GocflCli root;
+
     @Spec
     private CommandSpec spec;
 
@@ -74,24 +81,17 @@ public class AddCommand implements Callable<Integer> {
 
     @Parameters(
             index = "0",
-            description = "Path or S3 URI to the OCFL storage root directory (e.g. /data/ocfl or s3://my-bucket/root)",
+            description = "Path or URI to the OCFL storage root directory (e.g. /data/ocfl, s3://my-bucket/root, vfs:/archive/root)",
             paramLabel = "<storage-root>"
     )
     private String storageRootPath;
 
     @Parameters(
             index = "1",
-            description = "Path or S3 URI to the source folder containing files to add",
+            description = "Path or URI to the source folder containing files to add",
             paramLabel = "<source-path>"
     )
     private String sourcePath;
-
-    @Option(
-            names = {"--config", "-c"},
-            description = "Path to TOML configuration file",
-            paramLabel = "<file>"
-    )
-    private Path configFile;
 
     @Option(
             names = {"--object-id", "-i"},
@@ -162,34 +162,6 @@ public class AddCommand implements Callable<Integer> {
     )
     private boolean quiet;
 
-    @Option(
-            names = {"--s3-endpoint"},
-            description = "S3 Endpoint URL override (e.g. http://localhost:9000 for MinIO/LocalStack)",
-            paramLabel = "<url>"
-    )
-    private String s3Endpoint;
-
-    @Option(
-            names = {"--s3-region"},
-            description = "AWS / S3 Region (e.g. us-east-1, eu-central-1)",
-            paramLabel = "<region>"
-    )
-    private String s3Region;
-
-    @Option(
-            names = {"--s3-access-key-id", "--s3-key"},
-            description = "AWS / S3 Access Key ID",
-            paramLabel = "<key>"
-    )
-    private String s3AccessKeyId;
-
-    @Option(
-            names = {"--s3-secret-access-key", "--s3-secret"},
-            description = "AWS / S3 Secret Access Key",
-            paramLabel = "<secret>"
-    )
-    private String s3SecretAccessKey;
-
     @Override
     public Integer call() {
         if (storageRootPath == null || storageRootPath.isBlank()) {
@@ -201,47 +173,8 @@ public class AddCommand implements Callable<Integer> {
             return 1;
         }
 
-        // Load TOML configuration
-        GocflConfig config = ConfigLoader.loadConfig(configFile);
-
-        // Resolve S3 configuration (CLI flags override TOML config)
-        S3Config s3Config = config.getS3() != null ? config.getS3() : new S3Config();
-        if (s3Endpoint != null && !s3Endpoint.isBlank()) {
-            s3Config.setEndpoint(s3Endpoint);
-        }
-        if (s3Region != null && !s3Region.isBlank()) {
-            s3Config.setRegion(s3Region);
-        }
-        if (s3AccessKeyId != null && !s3AccessKeyId.isBlank()) {
-            s3Config.setAccessKeyId(s3AccessKeyId);
-        }
-        if (s3SecretAccessKey != null && !s3SecretAccessKey.isBlank()) {
-            s3Config.setAccessKey(s3SecretAccessKey);
-        }
-
-        Path resolvedStorageRoot;
-        Path resolvedSource;
-        try {
-            resolvedStorageRoot = CliPathResolver.resolvePath(storageRootPath, s3Config);
-        } catch (Exception e) {
-            System.err.println("Error resolving storage root path '" + storageRootPath + "': " + e.getMessage());
-            return 1;
-        }
-        try {
-            resolvedSource = CliPathResolver.resolvePath(sourcePath, s3Config);
-        } catch (Exception e) {
-            System.err.println("Error resolving source path '" + sourcePath + "': " + e.getMessage());
-            return 1;
-        }
-
-        if (!Files.exists(resolvedStorageRoot)) {
-            System.err.println("Error: Storage root directory does not exist: " + storageRootPath);
-            return 1;
-        }
-        if (!Files.exists(resolvedSource)) {
-            System.err.println("Error: Source path does not exist: " + sourcePath);
-            return 1;
-        }
+        // Load TOML configuration + global CLI overrides
+        GocflConfig config = CliCommandSupport.loadConfig(root);
 
         // Resolve user metadata and message (CLI overrides TOML config)
         String effectiveMessage = message != null && !message.isBlank()
@@ -280,10 +213,7 @@ public class AddCommand implements Callable<Integer> {
         OcflLogger logger = quiet ? OcflLogger.nop() : OcflLogger.of(LoggerFactory.getLogger(AddCommand.class));
 
         if (!quiet) {
-            String displayRoot = CliPathResolver.isUri(storageRootPath)
-                    ? resolvedStorageRoot.toString()
-                    : resolvedStorageRoot.toAbsolutePath().normalize().toString();
-            System.out.println("Opening storage root at: " + displayRoot);
+            System.out.println("Opening storage root at: " + CliCommandSupport.displayPath(storageRootPath));
         }
 
         // 1. Setup Extension Factory
@@ -313,116 +243,124 @@ public class AddCommand implements Callable<Integer> {
             }
         }
 
-        // 2. Load storage root
-        StorageRoot storageRoot;
-        try {
-            storageRoot = Ocfl.loadStorageRoot(resolvedStorageRoot, factory, logger);
-        } catch (Exception e) {
-            System.err.println("Error opening storage root at '" + storageRootPath + "': " + e.getMessage());
-            return 1;
-        }
+        try (VirtualFileSystem vfs = CliCommandSupport.createVfs(config);
+             WritableFileSystem rootFS = CliCommandSupport.openWritable(storageRootPath, config, vfs, false)) {
 
-        // 3. Check if object already exists
-        try {
+            // 2. Load storage root
+            StorageRoot storageRoot;
+            try {
+                storageRoot = Ocfl.loadStorageRoot(rootFS, factory, logger);
+            } catch (Exception e) {
+                System.err.println("Error opening storage root at '" + storageRootPath + "': " + e.getMessage());
+                return 1;
+            }
+
+            // 3. Check if object already exists
             if (storageRoot.objectExists(objectId)) {
                 System.err.println("Error: Object '" + objectId + "' already exists in storage root");
                 return 1;
             }
-        } catch (IOException e) {
-            System.err.println("Error checking object existence for '" + objectId + "': " + e.getMessage());
-            return 1;
-        }
 
-        // 4. Resolve object folder path
-        String relFolder;
-        try {
-            relFolder = storageRoot.idToFolder(objectId);
-        } catch (IOException e) {
-            System.err.println("Error resolving folder path for object '" + objectId + "': " + e.getMessage());
-            return 1;
-        }
-        Path objFullPath = resolvedStorageRoot.resolve(relFolder);
+            // 4. Resolve object folder path
+            String relFolder = storageRoot.idToFolder(objectId);
 
-        // 5. Parse Digest & Fixity algorithms
-        DigestAlgorithm primaryDigest;
-        try {
-            if (digest != null && !digest.isBlank()) {
-                primaryDigest = DigestAlgorithm.from(digest);
-            } else if (storageRoot.getDigest() != null) {
-                primaryDigest = storageRoot.getDigest();
-            } else if (config.getAdd().getDigest() != null && !config.getAdd().getDigest().isBlank()) {
-                primaryDigest = DigestAlgorithm.from(config.getAdd().getDigest());
-            } else {
-                primaryDigest = DigestAlgorithm.SHA512;
+            // 5. Parse Digest & Fixity algorithms
+            DigestAlgorithm primaryDigest;
+            try {
+                if (digest != null && !digest.isBlank()) {
+                    primaryDigest = DigestAlgorithm.from(digest);
+                } else if (storageRoot.getDigest() != null) {
+                    primaryDigest = storageRoot.getDigest();
+                } else if (config.getAdd().getDigest() != null && !config.getAdd().getDigest().isBlank()) {
+                    primaryDigest = DigestAlgorithm.from(config.getAdd().getDigest());
+                } else {
+                    primaryDigest = DigestAlgorithm.SHA512;
+                }
+            } catch (IllegalArgumentException e) {
+                System.err.println("Error: Invalid digest algorithm: " + e.getMessage());
+                return 1;
             }
-        } catch (IllegalArgumentException e) {
-            System.err.println("Error: Invalid digest algorithm: " + e.getMessage());
-            return 1;
-        }
 
-        List<DigestAlgorithm> fixityAlgs = new ArrayList<>();
-        if (fixity != null && !fixity.isBlank()) {
-            for (String f : fixity.split(",")) {
-                String trimmed = f.trim();
-                if (!trimmed.isEmpty()) {
-                    try {
-                        fixityAlgs.add(DigestAlgorithm.from(trimmed));
-                    } catch (IllegalArgumentException e) {
-                        System.err.println("Error: Invalid fixity algorithm '" + trimmed + "': " + e.getMessage());
-                        return 1;
+            List<DigestAlgorithm> fixityAlgs = new ArrayList<>();
+            if (fixity != null && !fixity.isBlank()) {
+                for (String f : fixity.split(",")) {
+                    String trimmed = f.trim();
+                    if (!trimmed.isEmpty()) {
+                        try {
+                            fixityAlgs.add(DigestAlgorithm.from(trimmed));
+                        } catch (IllegalArgumentException e) {
+                            System.err.println("Error: Invalid fixity algorithm '" + trimmed + "': " + e.getMessage());
+                            return 1;
+                        }
+                    }
+                }
+            } else if (config.getAdd().getFixity() != null && !config.getAdd().getFixity().isEmpty()) {
+                for (String f : config.getAdd().getFixity()) {
+                    String trimmed = f.trim();
+                    if (!trimmed.isEmpty()) {
+                        try {
+                            fixityAlgs.add(DigestAlgorithm.from(trimmed));
+                        } catch (IllegalArgumentException e) {
+                            System.err.println("Error: Invalid fixity algorithm from config '" + trimmed + "': " + e.getMessage());
+                            return 1;
+                        }
                     }
                 }
             }
-        } else if (config.getAdd().getFixity() != null && !config.getAdd().getFixity().isEmpty()) {
-            for (String f : config.getAdd().getFixity()) {
-                String trimmed = f.trim();
-                if (!trimmed.isEmpty()) {
-                    try {
-                        fixityAlgs.add(DigestAlgorithm.from(trimmed));
-                    } catch (IllegalArgumentException e) {
-                        System.err.println("Error: Invalid fixity algorithm from config '" + trimmed + "': " + e.getMessage());
-                        return 1;
+
+            // 6. Initialize Object
+            ReadOnlyFileSystem subObj = rootFS.subCreate(relFolder);
+            if (!(subObj instanceof WritableFileSystem objFS)) {
+                System.err.println("Error: Object filesystem is not writable for '" + relFolder + "'");
+                return 1;
+            }
+            try (WritableFileSystem writableObjFS = objFS) {
+                OcflObject object = Ocfl.initObject(
+                        writableObjFS,
+                        objectId,
+                        storageRoot.getVersion(),
+                        primaryDigest,
+                        factory,
+                        logger
+                );
+
+                // 7. Write new Version v1
+                try (VersionWriter writer = object.startUpdate(effectiveMessage, effectiveUserName, effectiveUserAddress)) {
+                    if (!fixityAlgs.isEmpty()) {
+                        writer.withFixity(fixityAlgs);
+                    }
+                    if (!CliPathResolver.isS3Uri(sourcePath) && !CliPathResolver.isVfsUri(sourcePath)) {
+                        Path localSource = CliPathResolver.resolvePath(sourcePath, CliCommandSupport.effectiveS3Config(config));
+                        if (!Files.exists(localSource)) {
+                            System.err.println("Error: Source path does not exist: " + sourcePath);
+                            return 1;
+                        }
+                        if (Files.isDirectory(localSource)) {
+                            try (ReadOnlyFileSystem srcFS = FileSystemUtils.openLocal(localSource, true)) {
+                                writer.addFolder(srcFS, effectiveDeduplicate, "");
+                            }
+                        } else {
+                            Path parent = localSource.getParent() != null ? localSource.getParent() : Path.of(".");
+                            try (ReadOnlyFileSystem srcFS = FileSystemUtils.openLocal(parent, true)) {
+                                writer.addFile(srcFS, localSource.getFileName().toString(), effectiveDeduplicate, "", false, false);
+                            }
+                        }
+                    } else {
+                        try (ReadOnlyFileSystem srcFS = CliCommandSupport.openReadOnly(sourcePath, config, vfs)) {
+                            writer.addFolder(srcFS, effectiveDeduplicate, "");
+                        }
                     }
                 }
             }
-        }
 
-        // 6. Initialize Object
-        OcflObject object;
-        try {
-            object = Ocfl.initObject(
-                    objFullPath,
-                    objectId,
-                    storageRoot.getVersion(),
-                    primaryDigest,
-                    factory,
-                    logger
-            );
+            if (!quiet) {
+                System.out.println("Successfully added object '" + objectId + "' (version v1) to storage root.");
+            }
+            return 0;
         } catch (Exception e) {
-            System.err.println("Error initializing object '" + objectId + "' at '" + objFullPath + "': " + e.getMessage());
+            System.err.println("Error adding object '" + objectId + "': " + e.getMessage());
             return 1;
         }
-
-        // 7. Write new Version v1
-        try (VersionWriter writer = object.startUpdate(effectiveMessage, effectiveUserName, effectiveUserAddress)) {
-            if (!fixityAlgs.isEmpty()) {
-                writer.withFixity(fixityAlgs);
-            }
-            if (Files.isDirectory(resolvedSource)) {
-                writer.addFolder(FileSystemUtils.openLocal(resolvedSource, true), effectiveDeduplicate, "");
-            } else {
-                Path parent = resolvedSource.getParent() != null ? resolvedSource.getParent() : Path.of(".");
-                writer.addFile(FileSystemUtils.openLocal(parent, true), resolvedSource.getFileName().toString(), effectiveDeduplicate, "", false, false);
-            }
-        } catch (Exception e) {
-            System.err.println("Error adding files to object '" + objectId + "': " + e.getMessage());
-            return 1;
-        }
-
-        if (!quiet) {
-            System.out.println("Successfully added object '" + objectId + "' (version v1) to storage root.");
-        }
-        return 0;
     }
 
     public Path getStorageRootPath() {

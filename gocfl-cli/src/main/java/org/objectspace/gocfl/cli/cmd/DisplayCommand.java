@@ -15,26 +15,20 @@
  */
 package org.objectspace.gocfl.cli.cmd;
 
-import org.objectspace.gocfl.cli.config.ConfigLoader;
-import org.objectspace.gocfl.cli.config.DisplayConfig;
-import org.objectspace.gocfl.cli.config.GocflConfig;
-import org.objectspace.gocfl.cli.config.S3Config;
-import org.objectspace.gocfl.cli.display.DisplayServer;
-import org.objectspace.gocfl.cli.fs.CliPathResolver;
-import org.objectspace.gocfl.extensions.GocflExtensions;
-import org.objectspace.gocfl.ocfl.Ocfl;
-import org.objectspace.gocfl.ocfl.extension.Extension;
-import org.objectspace.gocfl.ocfl.extension.ExtensionFactory;
 import org.objectspace.filesystem.FileInfo;
 import org.objectspace.filesystem.ReadOnlyFileSystem;
+import org.objectspace.filesystem.VirtualFileSystem;
+import org.objectspace.gocfl.cli.GocflCli;
+import org.objectspace.gocfl.cli.config.DisplayConfig;
+import org.objectspace.gocfl.cli.config.GocflConfig;
+import org.objectspace.gocfl.cli.display.DisplayServer;
 import org.objectspace.gocfl.ocfl.extension.io.FileSystemUtils;
-import org.objectspace.gocfl.ocfl.logger.OcflLogger;
 import org.objectspace.gocfl.ocfl.object.OcflObject;
 import org.objectspace.gocfl.ocfl.storageroot.StorageRoot;
-import org.slf4j.LoggerFactory;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.Option;
 import picocli.CommandLine.Parameters;
+import picocli.CommandLine.ParentCommand;
 
 import java.awt.*;
 import java.io.IOException;
@@ -57,6 +51,9 @@ import java.util.concurrent.Callable;
 )
 public class DisplayCommand implements Callable<Integer> {
 
+    @ParentCommand
+    private GocflCli root;
+
     @Option(
             names = {"--help", "-h"},
             usageHelp = true,
@@ -67,17 +64,10 @@ public class DisplayCommand implements Callable<Integer> {
     @Parameters(
             index = "0",
             arity = "0..1",
-            description = "Path or S3 URI to the OCFL storage root directory or object folder",
+            description = "Path or URI to the OCFL storage root directory or object folder",
             paramLabel = "<storage-root>"
     )
     private String storageRootPath;
-
-    @Option(
-            names = {"--config", "-c"},
-            description = "Path to TOML configuration file",
-            paramLabel = "<file>"
-    )
-    private Path configFile;
 
     @Option(
             names = {"--display-addr", "--addr"},
@@ -134,34 +124,6 @@ public class DisplayCommand implements Callable<Integer> {
     private String objectPath;
 
     @Option(
-            names = {"--s3-endpoint"},
-            description = "S3 endpoint URL",
-            paramLabel = "<url>"
-    )
-    private String s3Endpoint;
-
-    @Option(
-            names = {"--s3-region"},
-            description = "S3 region",
-            paramLabel = "<region>"
-    )
-    private String s3Region;
-
-    @Option(
-            names = {"--s3-access-key-id"},
-            description = "S3 access key ID",
-            paramLabel = "<key>"
-    )
-    private String s3AccessKeyId;
-
-    @Option(
-            names = {"--s3-secret-access-key"},
-            description = "S3 secret access key",
-            paramLabel = "<secret>"
-    )
-    private String s3SecretAccessKey;
-
-    @Option(
             names = {"--s3-path-style"},
             description = "Use S3 path style addressing"
     )
@@ -178,25 +140,21 @@ public class DisplayCommand implements Callable<Integer> {
 
     @Override
     public Integer call() throws Exception {
-        GocflConfig config = ConfigLoader.loadConfig(configFile);
+        GocflConfig config = CliCommandSupport.loadConfig(root);
         DisplayConfig displayConfig = config.getDisplay();
-        S3Config s3Config = config.getS3();
 
         String effectiveAddr = addr != null ? addr : (displayConfig != null && displayConfig.getAddr() != null ? displayConfig.getAddr() : "localhost:8080");
         String effectiveTemplates = templatesDir != null ? templatesDir : (displayConfig != null ? displayConfig.getTemplates() : null);
         boolean effectivePolyfilled = polyfilled != null ? polyfilled : false;
         String effectiveTitle = title != null ? title : "OCFL Archive";
 
-        if (s3Endpoint != null) s3Config.setEndpoint(s3Endpoint);
-        if (s3Region != null) s3Config.setRegion(s3Region);
-        if (s3AccessKeyId != null) s3Config.setAccessKeyId(s3AccessKeyId);
-        if (s3SecretAccessKey != null) s3Config.setAccessKey(s3SecretAccessKey);
-
         StorageRoot storageRoot = null;
         OcflObject singleObject = null;
 
+        VirtualFileSystem vfs = null;
         if (storageRootPath != null && !storageRootPath.isBlank()) {
-            ReadOnlyFileSystem fs = CliPathResolver.resolveFileSystem(storageRootPath, s3Config);
+            vfs = CliCommandSupport.createVfs(config);
+            ReadOnlyFileSystem fs = CliCommandSupport.openReadOnly(storageRootPath, config, vfs);
 
             // Check if pointing to an object directly or a storage root
             if (isOcflObject(fs)) {

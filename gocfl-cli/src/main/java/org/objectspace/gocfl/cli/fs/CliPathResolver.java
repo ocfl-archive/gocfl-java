@@ -15,8 +15,13 @@
  */
 package org.objectspace.gocfl.cli.fs;
 
+import org.objectspace.filesystem.LocalFileSystem;
+import org.objectspace.filesystem.ReadOnlyFileSystem;
+import org.objectspace.filesystem.VirtualFileSystem;
 import org.objectspace.filesystem.WritableFileSystem;
+import org.objectspace.filesystem.config.VfsConfigLoader;
 import org.objectspace.filesystem.s3.S3FileSystem;
+import org.objectspace.gocfl.cli.config.GocflConfig;
 import org.objectspace.gocfl.cli.config.S3Config;
 import org.objectspace.gocfl.ocfl.extension.io.FileSystemUtils;
 import picocli.CommandLine.ITypeConverter;
@@ -28,7 +33,12 @@ import software.amazon.awssdk.services.s3.S3ClientBuilder;
 
 import java.io.IOException;
 import java.net.URI;
+import java.nio.file.AccessDeniedException;
+import java.nio.file.FileSystems;
 import java.nio.file.Path;
+import java.util.List;
+import java.util.Locale;
+import java.util.function.Function;
 
 /**
  * Universal path and file system resolver for gocfl-cli.
@@ -88,8 +98,8 @@ public final class CliPathResolver implements ITypeConverter<Path> {
             }
         }
 
-        if (!isWindowsDrivePath(trimmed) && isS3Uri(trimmed)) {
-            throw new IllegalArgumentException("S3 URIs must be resolved via resolveFileSystem(): " + trimmed);
+        if (!isWindowsDrivePath(trimmed) && (isS3Uri(trimmed) || isVfsUri(trimmed))) {
+            throw new IllegalArgumentException("Remote/VFS URIs must be resolved via resolveFileSystem(): " + trimmed);
         }
 
         return Path.of(trimmed);
@@ -113,6 +123,82 @@ public final class CliPathResolver implements ITypeConverter<Path> {
      * @return WritableFileSystem rooted at the resolved location
      */
     public static WritableFileSystem resolveFileSystem(String input, S3Config s3Config) {
+        return resolveWritableFileSystem(input, s3Config, null, false);
+    }
+
+    /**
+     * Creates a {@link VirtualFileSystem} from the {@code [vfs]} section of the given configuration
+     * and registers local OS roots via {@link VirtualFileSystem#addLocal()}.
+     *
+     * @param config GOCFL configuration (may be null)
+     * @return initialized VirtualFileSystem
+     * @throws IOException if creating any VFS backend fails
+     */
+    public static VirtualFileSystem createVirtualFileSystem(GocflConfig config) throws IOException {
+        return createVirtualFileSystem(config, System::getenv);
+    }
+
+    /**
+     * Creates a {@link VirtualFileSystem} from the {@code [vfs]} section of the given configuration
+     * using a custom environment variable lookup function.
+     *
+     * @param config GOCFL configuration (may be null)
+     * @param env    environment variable lookup function
+     * @return initialized VirtualFileSystem
+     * @throws IOException if creating any VFS backend fails
+     */
+    public static VirtualFileSystem createVirtualFileSystem(GocflConfig config, Function<String, String> env) throws IOException {
+        VirtualFileSystem vfs;
+        if (config != null && config.getVfs() != null && !config.getVfs().isEmpty()) {
+            vfs = VfsConfigLoader.createVirtualFileSystem(config.getVfs(), env != null ? env : System::getenv);
+        } else {
+            vfs = new VirtualFileSystem();
+        }
+        try {
+            List<String> existing = vfs.getFileSystemNames();
+            if (existing.isEmpty()) {
+                vfs.addLocal();
+            } else {
+                for (Path root : FileSystems.getDefault().getRootDirectories()) {
+                    String text = root.toString();
+                    String name = text.length() >= 2 && text.charAt(1) == ':'
+                            ? text.substring(0, 1).toLowerCase(Locale.ROOT)
+                            : "root";
+                    if (!existing.contains(name)) {
+                        try {
+                            vfs.addFileSystem(name, new LocalFileSystem(root));
+                        } catch (IOException ignored) {
+                            // skip inaccessible drive
+                        }
+                    }
+                }
+            }
+            return vfs;
+        } catch (IOException | RuntimeException e) {
+            try {
+                vfs.close();
+            } catch (IOException suppressed) {
+                e.addSuppressed(suppressed);
+            }
+            throw e;
+        }
+    }
+
+    /**
+     * Resolves an input path or URI ({@code vfs:/}, {@code vfs://}, {@code s3://}, {@code s3x://},
+     * {@code file://}, or local OS path) to a {@link WritableFileSystem}.
+     *
+     * @param input            local path string or URI
+     * @param s3Config         optional S3 configuration
+     * @param vfs              optional preconfigured VirtualFileSystem (used for {@code vfs:/} URIs)
+     * @param createIfMissing  when true, creates the directory for VFS/local paths if missing
+     * @return WritableFileSystem rooted at the resolved location
+     */
+    public static WritableFileSystem resolveWritableFileSystem(
+            String input,
+            S3Config s3Config,
+            VirtualFileSystem vfs,
+            boolean createIfMissing) {
         if (input == null || input.isBlank()) {
             throw new IllegalArgumentException("Path input cannot be null or empty");
         }
@@ -120,18 +206,80 @@ public final class CliPathResolver implements ITypeConverter<Path> {
             configureS3(s3Config);
         }
         String trimmed = input.trim();
+        if (!isWindowsDrivePath(trimmed) && isVfsUri(trimmed)) {
+            if (vfs == null) {
+                throw new IllegalArgumentException("VFS URI requires a configured VirtualFileSystem: " + trimmed);
+            }
+            try {
+                ReadOnlyFileSystem sub = createIfMissing ? vfs.subCreate(trimmed) : vfs.sub(trimmed);
+                if (sub instanceof WritableFileSystem writable) {
+                    return writable;
+                }
+                try {
+                    sub.close();
+                } catch (IOException ignored) {
+                }
+                throw new AccessDeniedException(trimmed, null, "VFS mount is read-only: " + trimmed);
+            } catch (IOException e) {
+                throw new IllegalArgumentException("Failed to open VFS filesystem for URI '" + trimmed + "': " + e.getMessage(), e);
+            }
+        }
         if (!isWindowsDrivePath(trimmed) && isS3Uri(trimmed)) {
-            return createS3FileSystem(trimmed, s3Config);
+            return createS3FileSystem(trimmed, s3Config, false);
         }
         Path path = resolvePath(trimmed, s3Config);
         try {
+            if (createIfMissing && !java.nio.file.Files.exists(path)) {
+                java.nio.file.Files.createDirectories(path);
+            }
             return FileSystemUtils.openLocal(path);
         } catch (IOException e) {
             throw new IllegalArgumentException("Failed to open local filesystem for path: " + trimmed, e);
         }
     }
 
-    private static S3FileSystem createS3FileSystem(String s3Uri, S3Config s3Config) {
+    /**
+     * Resolves an input path or URI ({@code vfs:/}, {@code vfs://}, {@code s3://}, {@code s3x://},
+     * {@code file://}, or local OS path) to a {@link ReadOnlyFileSystem}.
+     *
+     * @param input    local path string or URI
+     * @param s3Config optional S3 configuration
+     * @param vfs      optional preconfigured VirtualFileSystem (used for {@code vfs:/} URIs)
+     * @return ReadOnlyFileSystem rooted at the resolved location
+     */
+    public static ReadOnlyFileSystem resolveReadOnlyFileSystem(
+            String input,
+            S3Config s3Config,
+            VirtualFileSystem vfs) {
+        if (input == null || input.isBlank()) {
+            throw new IllegalArgumentException("Path input cannot be null or empty");
+        }
+        if (s3Config != null) {
+            configureS3(s3Config);
+        }
+        String trimmed = input.trim();
+        if (!isWindowsDrivePath(trimmed) && isVfsUri(trimmed)) {
+            if (vfs == null) {
+                throw new IllegalArgumentException("VFS URI requires a configured VirtualFileSystem: " + trimmed);
+            }
+            try {
+                return vfs.sub(trimmed);
+            } catch (IOException e) {
+                throw new IllegalArgumentException("Failed to open VFS filesystem for URI '" + trimmed + "': " + e.getMessage(), e);
+            }
+        }
+        if (!isWindowsDrivePath(trimmed) && isS3Uri(trimmed)) {
+            return createS3FileSystem(trimmed, s3Config, true);
+        }
+        Path path = resolvePath(trimmed, s3Config);
+        try {
+            return FileSystemUtils.openLocal(path, true);
+        } catch (IOException e) {
+            throw new IllegalArgumentException("Failed to open local filesystem for path: " + trimmed, e);
+        }
+    }
+
+    private static S3FileSystem createS3FileSystem(String s3Uri, S3Config s3Config, boolean readOnly) {
         URI uri = URI.create(s3Uri);
         String scheme = uri.getScheme();
         String host = uri.getHost();
@@ -187,7 +335,7 @@ public final class CliPathResolver implements ITypeConverter<Path> {
                     AwsBasicCredentials.create(accessKeyId, secretKey)));
         }
 
-        return new S3FileSystem(builder.build(), basePrefix, false, true);
+        return new S3FileSystem(builder.build(), basePrefix, readOnly, true);
     }
 
     /**
@@ -283,6 +431,20 @@ public final class CliPathResolver implements ITypeConverter<Path> {
     }
 
     /**
+     * Checks if the given path string is a VFS URI ({@code vfs:/} or {@code vfs://}).
+     *
+     * @param input path string
+     * @return true if VFS URI
+     */
+    public static boolean isVfsUri(String input) {
+        if (input == null || isWindowsDrivePath(input.trim())) {
+            return false;
+        }
+        String s = input.trim();
+        return s.startsWith("vfs:/") || s.startsWith("vfs://");
+    }
+
+    /**
      * Checks if the given path string is any supported URI scheme.
      *
      * @param input path string
@@ -292,6 +454,6 @@ public final class CliPathResolver implements ITypeConverter<Path> {
         if (input == null || isWindowsDrivePath(input.trim())) {
             return false;
         }
-        return isS3Uri(input) || isFileUri(input);
+        return isS3Uri(input) || isFileUri(input) || isVfsUri(input);
     }
 }

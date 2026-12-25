@@ -42,10 +42,14 @@
             <artifactId>jte</artifactId>
         </dependency>
 
-        <!-- Virtual FileSystem S3 backend -->
+        <!-- Virtual FileSystem S3 backend & TOML Config -->
         <dependency>
             <groupId>org.objectspace</groupId>
             <artifactId>filesystem-s3</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.objectspace</groupId>
+            <artifactId>filesystem-config</artifactId>
         </dependency>
 
         <!-- TOML & JSON Configuration -->

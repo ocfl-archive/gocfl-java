@@ -146,6 +146,11 @@
                 <artifactId>filesystem-s3</artifactId>
                 <version>${filesystem-java.version}</version>
             </dependency>
+            <dependency>
+                <groupId>org.objectspace</groupId>
+                <artifactId>filesystem-config</artifactId>
+                <version>${filesystem-java.version}</version>
+            </dependency>
 
             <!-- JSON & TOML -->
             <dependency>

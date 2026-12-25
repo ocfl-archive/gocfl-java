@@ -17,8 +17,10 @@ package org.objectspace.gocfl.cli.config;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import org.objectspace.filesystem.config.VfsConfig;
 
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
@@ -101,7 +103,7 @@ public class GocflConfig {
     private Map<String, Object> migration = new HashMap<>();
 
     @JsonProperty("vfs")
-    private Map<String, Object> vfs = new HashMap<>();
+    private Map<String, VfsConfig.Entry> vfs = new LinkedHashMap<>();
 
     public GocflConfig() {}
 
@@ -289,12 +291,12 @@ public class GocflConfig {
         this.migration = migration;
     }
 
-    public Map<String, Object> getVfs() {
+    public Map<String, VfsConfig.Entry> getVfs() {
         return vfs;
     }
 
-    public void setVfs(Map<String, Object> vfs) {
-        this.vfs = vfs;
+    public void setVfs(Map<String, VfsConfig.Entry> vfs) {
+        this.vfs = vfs != null ? vfs : new LinkedHashMap<>();
     }
 
     @Override

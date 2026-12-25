@@ -15,26 +15,28 @@
  */
 package org.objectspace.gocfl.cli.cmd;
 
+import org.objectspace.filesystem.ReadOnlyFileSystem;
+import org.objectspace.filesystem.VirtualFileSystem;
+import org.objectspace.gocfl.cli.GocflCli;
 import org.objectspace.gocfl.cli.config.CliExtensionHelper;
 import org.objectspace.gocfl.cli.config.ConfigLoader;
 import org.objectspace.gocfl.cli.config.GocflConfig;
-import org.objectspace.gocfl.cli.config.S3Config;
 import org.objectspace.gocfl.cli.fs.CliPathResolver;
 import org.objectspace.gocfl.extensions.GocflExtensions;
 import org.objectspace.gocfl.ocfl.Ocfl;
 import org.objectspace.gocfl.ocfl.extension.Extension;
 import org.objectspace.gocfl.ocfl.extension.ExtensionFactory;
-import org.objectspace.filesystem.ReadOnlyFileSystem;
 import org.objectspace.gocfl.ocfl.extension.io.FileSystemUtils;
 import org.objectspace.gocfl.ocfl.logger.OcflLogger;
 import org.objectspace.gocfl.ocfl.storageroot.StorageRoot;
 import org.objectspace.gocfl.ocfl.validation.ValidationStatus;
 import org.slf4j.LoggerFactory;
 import picocli.CommandLine.Command;
+import picocli.CommandLine.Model.CommandSpec;
 import picocli.CommandLine.Option;
 import picocli.CommandLine.Parameters;
+import picocli.CommandLine.ParentCommand;
 import picocli.CommandLine.Spec;
-import picocli.CommandLine.Model.CommandSpec;
 
 import java.io.IOException;
 import java.nio.file.DirectoryStream;
@@ -64,6 +66,9 @@ import java.util.concurrent.Callable;
 )
 public class ValidateCommand implements Callable<Integer> {
 
+    @ParentCommand
+    private GocflCli root;
+
     @Spec
     private CommandSpec spec;
 
@@ -76,17 +81,10 @@ public class ValidateCommand implements Callable<Integer> {
 
     @Parameters(
             index = "0",
-            description = "Path or S3 URI to the OCFL storage root directory (e.g. /data/ocfl or s3://my-bucket/root)",
+            description = "Path or URI to the OCFL storage root directory (e.g. /data/ocfl, s3://my-bucket/root, vfs:/archive/root)",
             paramLabel = "<storage-root>"
     )
     private String storageRootPath;
-
-    @Option(
-            names = {"--config", "-c"},
-            description = "Path to TOML configuration file",
-            paramLabel = "<file>"
-    )
-    private Path configFile;
 
     @Option(
             names = {"--object-id", "-i"},
@@ -123,34 +121,6 @@ public class ValidateCommand implements Callable<Integer> {
     )
     private boolean quiet;
 
-    @Option(
-            names = {"--s3-endpoint"},
-            description = "S3 Endpoint URL override (e.g. http://localhost:9000 for MinIO/LocalStack)",
-            paramLabel = "<url>"
-    )
-    private String s3Endpoint;
-
-    @Option(
-            names = {"--s3-region"},
-            description = "AWS / S3 Region (e.g. us-east-1, eu-central-1)",
-            paramLabel = "<region>"
-    )
-    private String s3Region;
-
-    @Option(
-            names = {"--s3-access-key-id", "--s3-key"},
-            description = "AWS / S3 Access Key ID",
-            paramLabel = "<key>"
-    )
-    private String s3AccessKeyId;
-
-    @Option(
-            names = {"--s3-secret-access-key", "--s3-secret"},
-            description = "AWS / S3 Secret Access Key",
-            paramLabel = "<secret>"
-    )
-    private String s3SecretAccessKey;
-
     @Override
     public Integer call() {
         if (storageRootPath == null || storageRootPath.isBlank()) {
@@ -158,23 +128,8 @@ public class ValidateCommand implements Callable<Integer> {
             return 1;
         }
 
-        // Load TOML configuration
-        GocflConfig config = ConfigLoader.loadConfig(configFile);
-
-        // Resolve S3 configuration (CLI flags override TOML config)
-        S3Config s3Config = config.getS3() != null ? config.getS3() : new S3Config();
-        if (s3Endpoint != null && !s3Endpoint.isBlank()) {
-            s3Config.setEndpoint(s3Endpoint);
-        }
-        if (s3Region != null && !s3Region.isBlank()) {
-            s3Config.setRegion(s3Region);
-        }
-        if (s3AccessKeyId != null && !s3AccessKeyId.isBlank()) {
-            s3Config.setAccessKeyId(s3AccessKeyId);
-        }
-        if (s3SecretAccessKey != null && !s3SecretAccessKey.isBlank()) {
-            s3Config.setAccessKey(s3SecretAccessKey);
-        }
+        // Load TOML configuration + global CLI overrides
+        GocflConfig config = CliCommandSupport.loadConfig(root);
 
         // Resolve object ID and object path filters
         String effectiveObjectId = objectId != null && !objectId.isBlank()
@@ -188,20 +143,6 @@ public class ValidateCommand implements Callable<Integer> {
         if (effectiveObjectId != null && !effectiveObjectId.isBlank()
                 && effectiveObjectPath != null && !effectiveObjectPath.isBlank()) {
             System.err.println("Error: Cannot specify both '--object-id' and '--object-path' simultaneously");
-            return 1;
-        }
-
-        // Resolve storage root path
-        Path resolvedStorageRoot;
-        try {
-            resolvedStorageRoot = CliPathResolver.resolvePath(storageRootPath, s3Config);
-        } catch (Exception e) {
-            System.err.println("Error resolving storage root path '" + storageRootPath + "': " + e.getMessage());
-            return 1;
-        }
-
-        if (!Files.exists(resolvedStorageRoot)) {
-            System.err.println("Error: Storage root directory does not exist: " + storageRootPath);
             return 1;
         }
 
@@ -222,10 +163,7 @@ public class ValidateCommand implements Callable<Integer> {
         OcflLogger logger = quiet ? OcflLogger.nop() : OcflLogger.of(LoggerFactory.getLogger(ValidateCommand.class));
 
         if (!quiet) {
-            String displayRoot = CliPathResolver.isUri(storageRootPath)
-                    ? resolvedStorageRoot.toString()
-                    : resolvedStorageRoot.toAbsolutePath().normalize().toString();
-            System.out.println("Validating OCFL structure at: " + displayRoot);
+            System.out.println("Validating OCFL structure at: " + CliCommandSupport.displayPath(storageRootPath));
         }
 
         // Setup Extension Factory
@@ -248,105 +186,108 @@ public class ValidateCommand implements Callable<Integer> {
             }
         }
 
-        // Case 1: Validate Single Object by ID or Path
-        if ((effectiveObjectId != null && !effectiveObjectId.isBlank())
-                || (effectiveObjectPath != null && !effectiveObjectPath.isBlank())) {
-            Path targetObjPath;
-            String objDisplayId;
+        try (VirtualFileSystem vfs = CliCommandSupport.createVfs(config);
+             ReadOnlyFileSystem rootFS = CliCommandSupport.openReadOnly(storageRootPath, config, vfs)) {
 
-            if (effectiveObjectId != null && !effectiveObjectId.isBlank()) {
-                objDisplayId = effectiveObjectId;
-                StorageRoot storageRoot;
-                try {
-                    storageRoot = Ocfl.loadStorageRoot(resolvedStorageRoot, factory, logger);
+            // Case 1: Validate Single Object by ID or Path
+            if ((effectiveObjectId != null && !effectiveObjectId.isBlank())
+                    || (effectiveObjectPath != null && !effectiveObjectPath.isBlank())) {
+                String relObjFolder;
+                String objDisplayId;
+
+                if (effectiveObjectId != null && !effectiveObjectId.isBlank()) {
+                    objDisplayId = effectiveObjectId;
+                    StorageRoot storageRoot;
+                    try {
+                        storageRoot = Ocfl.loadStorageRoot(rootFS, factory, logger);
+                    } catch (Exception e) {
+                        System.err.println("Error opening storage root at '" + storageRootPath + "': " + e.getMessage());
+                        return 1;
+                    }
+                    try {
+                        relObjFolder = storageRoot.idToFolder(effectiveObjectId);
+                    } catch (IOException e) {
+                        System.err.println("Error resolving folder path for object '" + effectiveObjectId + "': " + e.getMessage());
+                        return 1;
+                    }
+                } else {
+                    objDisplayId = effectiveObjectPath;
+                    relObjFolder = effectiveObjectPath;
+                }
+
+                if (!FileSystemUtils.exists(rootFS, relObjFolder)) {
+                    System.err.println("Error: Object directory does not exist: " + relObjFolder);
+                    return 1;
+                }
+
+                ValidationStatus status;
+                try (ReadOnlyFileSystem objFS = rootFS.sub(relObjFolder)) {
+                    status = Ocfl.validateObject(objFS, factory, logger);
                 } catch (Exception e) {
-                    System.err.println("Error opening storage root at '" + storageRootPath + "': " + e.getMessage());
+                    System.err.println("Error validating object '" + objDisplayId + "': " + e.getMessage());
                     return 1;
                 }
 
-                String relFolder;
-                try {
-                    relFolder = storageRoot.idToFolder(effectiveObjectId);
-                } catch (IOException e) {
-                    System.err.println("Error resolving folder path for object '" + effectiveObjectId + "': " + e.getMessage());
+                if (status.hasErrors() || !status.isValid() || logger.hasErrors()) {
+                    System.err.println("Validation failed for object '" + objDisplayId + "' with " + status.getErrors().size() + " error(s).");
                     return 1;
                 }
-                targetObjPath = resolvedStorageRoot.resolve(relFolder);
-            } else {
-                objDisplayId = effectiveObjectPath;
-                targetObjPath = resolvedStorageRoot.resolve(effectiveObjectPath);
+
+                if (!quiet) {
+                    System.out.println("Validation successful: Object '" + objDisplayId + "' is valid.");
+                }
+                return 0;
             }
 
-            if (!Files.exists(targetObjPath)) {
-                System.err.println("Error: Object directory does not exist: " + targetObjPath);
-                return 1;
-            }
-
-            ValidationStatus status;
+            // Case 2: Validate Whole Storage Root & All Contained Objects
+            StorageRoot storageRoot;
             try {
-                status = Ocfl.validateObject(targetObjPath, factory, logger);
+                storageRoot = Ocfl.loadStorageRoot(rootFS, factory, logger);
             } catch (Exception e) {
-                System.err.println("Error validating object '" + objDisplayId + "': " + e.getMessage());
+                System.err.println("Error opening storage root at '" + storageRootPath + "': " + e.getMessage());
                 return 1;
             }
 
-            if (status.hasErrors() || !status.isValid() || logger.hasErrors()) {
-                System.err.println("Validation failed for object '" + objDisplayId + "' with " + status.getErrors().size() + " error(s).");
+            try {
+                storageRoot.check();
+            } catch (Exception e) {
+                System.err.println("Storage root validation check failed: " + e.getMessage());
+                return 1;
+            }
+
+            List<String> objectFolders = new ArrayList<>();
+            try {
+                objectFolders = storageRoot.getObjectFolders();
+            } catch (Exception e) {
+                System.err.println("Warning: Error scanning object folders: " + e.getMessage());
+            }
+
+            boolean anyObjectFailed = false;
+            for (String relObjFolder : objectFolders) {
+                try (ReadOnlyFileSystem objFS = rootFS.sub(relObjFolder)) {
+                    ValidationStatus objStatus = Ocfl.validateObject(objFS, factory, logger);
+                    if (objStatus.hasErrors() || !objStatus.isValid()) {
+                        anyObjectFailed = true;
+                    }
+                } catch (Exception e) {
+                    System.err.println("Error validating object at '" + relObjFolder + "': " + e.getMessage());
+                    anyObjectFailed = true;
+                }
+            }
+
+            if (logger.hasErrors() || anyObjectFailed) {
+                System.err.println("Validation failed: OCFL storage root at '" + storageRootPath + "' has validation errors.");
                 return 1;
             }
 
             if (!quiet) {
-                System.out.println("Validation successful: Object '" + objDisplayId + "' is valid.");
+                System.out.println("Validation successful: OCFL storage root and " + objectFolders.size() + " contained object(s) are valid.");
             }
             return 0;
-        }
-
-        // Case 2: Validate Whole Storage Root & All Contained Objects
-        StorageRoot storageRoot;
-        try {
-            storageRoot = Ocfl.loadStorageRoot(resolvedStorageRoot, factory, logger);
         } catch (Exception e) {
-            System.err.println("Error opening storage root at '" + storageRootPath + "': " + e.getMessage());
+            System.err.println("Error opening storage root '" + storageRootPath + "': " + e.getMessage());
             return 1;
         }
-
-        try {
-            storageRoot.check();
-        } catch (Exception e) {
-            System.err.println("Storage root validation check failed: " + e.getMessage());
-            return 1;
-        }
-
-        List<String> objectFolders = new ArrayList<>();
-        try {
-            objectFolders = storageRoot.getObjectFolders();
-        } catch (Exception e) {
-            System.err.println("Warning: Error scanning object folders: " + e.getMessage());
-        }
-
-        boolean anyObjectFailed = false;
-        for (String relObjFolder : objectFolders) {
-            Path objPath = resolvedStorageRoot.resolve(relObjFolder);
-            try {
-                ValidationStatus objStatus = Ocfl.validateObject(objPath, factory, logger);
-                if (objStatus.hasErrors() || !objStatus.isValid()) {
-                    anyObjectFailed = true;
-                }
-            } catch (Exception e) {
-                System.err.println("Error validating object at '" + relObjFolder + "': " + e.getMessage());
-                anyObjectFailed = true;
-            }
-        }
-
-        if (logger.hasErrors() || anyObjectFailed) {
-            System.err.println("Validation failed: OCFL storage root at '" + storageRootPath + "' has validation errors.");
-            return 1;
-        }
-
-        if (!quiet) {
-            System.out.println("Validation successful: OCFL storage root and " + objectFolders.size() + " contained object(s) are valid.");
-        }
-        return 0;
     }
 
     private void loadStorageRootExtensionsFromFolder(ExtensionFactory extFactory, Path folder) throws IOException {
@@ -414,18 +355,18 @@ public class ValidateCommand implements Callable<Integer> {
     }
 
     public String getS3Endpoint() {
-        return s3Endpoint;
+        return root != null ? root.getS3Endpoint() : null;
     }
 
     public String getS3Region() {
-        return s3Region;
+        return root != null ? root.getS3Region() : null;
     }
 
     public String getS3AccessKeyId() {
-        return s3AccessKeyId;
+        return root != null ? root.getS3AccessKeyId() : null;
     }
 
     public String getS3SecretAccessKey() {
-        return s3SecretAccessKey;
+        return root != null ? root.getS3SecretAccessKey() : null;
     }
 }

@@ -15,16 +15,18 @@
  */
 package org.objectspace.gocfl.cli.cmd;
 
+import org.objectspace.filesystem.ReadOnlyFileSystem;
+import org.objectspace.filesystem.VirtualFileSystem;
+import org.objectspace.filesystem.WritableFileSystem;
+import org.objectspace.gocfl.cli.GocflCli;
 import org.objectspace.gocfl.cli.config.CliExtensionHelper;
 import org.objectspace.gocfl.cli.config.ConfigLoader;
 import org.objectspace.gocfl.cli.config.GocflConfig;
-import org.objectspace.gocfl.cli.config.S3Config;
 import org.objectspace.gocfl.cli.fs.CliPathResolver;
 import org.objectspace.gocfl.extensions.GocflExtensions;
 import org.objectspace.gocfl.ocfl.Ocfl;
 import org.objectspace.gocfl.ocfl.extension.Extension;
 import org.objectspace.gocfl.ocfl.extension.ExtensionFactory;
-import org.objectspace.filesystem.WritableFileSystem;
 import org.objectspace.gocfl.ocfl.extension.io.FileSystemUtils;
 import org.objectspace.gocfl.ocfl.inventory.VersionNumber;
 import org.objectspace.gocfl.ocfl.logger.OcflLogger;
@@ -33,10 +35,11 @@ import org.objectspace.gocfl.ocfl.object.OcflObject;
 import org.objectspace.gocfl.ocfl.storageroot.StorageRoot;
 import org.slf4j.LoggerFactory;
 import picocli.CommandLine.Command;
+import picocli.CommandLine.Model.CommandSpec;
 import picocli.CommandLine.Option;
 import picocli.CommandLine.Parameters;
+import picocli.CommandLine.ParentCommand;
 import picocli.CommandLine.Spec;
-import picocli.CommandLine.Model.CommandSpec;
 
 import java.io.IOException;
 import java.nio.file.DirectoryStream;
@@ -64,6 +67,9 @@ import java.util.concurrent.Callable;
 )
 public class ExtractCommand implements Callable<Integer> {
 
+    @ParentCommand
+    private GocflCli root;
+
     @Spec
     private CommandSpec spec;
 
@@ -76,24 +82,17 @@ public class ExtractCommand implements Callable<Integer> {
 
     @Parameters(
             index = "0",
-            description = "Path or S3 URI to the OCFL storage root directory (e.g. /data/ocfl or s3://my-bucket/root)",
+            description = "Path or URI to the OCFL storage root directory (e.g. /data/ocfl, s3://my-bucket/root, vfs:/archive/root)",
             paramLabel = "<storage-root>"
     )
     private String storageRootPath;
 
     @Parameters(
             index = "1",
-            description = "Path or S3 URI to the target destination folder",
+            description = "Path or URI to the target destination folder",
             paramLabel = "<target-folder>"
     )
     private String destPath;
-
-    @Option(
-            names = {"--config", "-c"},
-            description = "Path to TOML configuration file",
-            paramLabel = "<file>"
-    )
-    private Path configFile;
 
     @Option(
             names = {"--object-id", "-i"},
@@ -143,34 +142,6 @@ public class ExtractCommand implements Callable<Integer> {
     )
     private boolean quiet;
 
-    @Option(
-            names = {"--s3-endpoint"},
-            description = "S3 Endpoint URL override (e.g. http://localhost:9000 for MinIO/LocalStack)",
-            paramLabel = "<url>"
-    )
-    private String s3Endpoint;
-
-    @Option(
-            names = {"--s3-region"},
-            description = "AWS / S3 Region (e.g. us-east-1, eu-central-1)",
-            paramLabel = "<region>"
-    )
-    private String s3Region;
-
-    @Option(
-            names = {"--s3-access-key-id", "--s3-key"},
-            description = "AWS / S3 Access Key ID",
-            paramLabel = "<key>"
-    )
-    private String s3AccessKeyId;
-
-    @Option(
-            names = {"--s3-secret-access-key", "--s3-secret"},
-            description = "AWS / S3 Secret Access Key",
-            paramLabel = "<secret>"
-    )
-    private String s3SecretAccessKey;
-
     @Override
     public Integer call() {
         if (storageRootPath == null || storageRootPath.isBlank()) {
@@ -182,43 +153,8 @@ public class ExtractCommand implements Callable<Integer> {
             return 1;
         }
 
-        // Load TOML configuration
-        GocflConfig config = ConfigLoader.loadConfig(configFile);
-
-        // Resolve S3 configuration (CLI flags override TOML config)
-        S3Config s3Config = config.getS3() != null ? config.getS3() : new S3Config();
-        if (s3Endpoint != null && !s3Endpoint.isBlank()) {
-            s3Config.setEndpoint(s3Endpoint);
-        }
-        if (s3Region != null && !s3Region.isBlank()) {
-            s3Config.setRegion(s3Region);
-        }
-        if (s3AccessKeyId != null && !s3AccessKeyId.isBlank()) {
-            s3Config.setAccessKeyId(s3AccessKeyId);
-        }
-        if (s3SecretAccessKey != null && !s3SecretAccessKey.isBlank()) {
-            s3Config.setAccessKey(s3SecretAccessKey);
-        }
-
-        Path resolvedStorageRoot;
-        Path resolvedDest;
-        try {
-            resolvedStorageRoot = CliPathResolver.resolvePath(storageRootPath, s3Config);
-        } catch (Exception e) {
-            System.err.println("Error resolving storage root path '" + storageRootPath + "': " + e.getMessage());
-            return 1;
-        }
-        try {
-            resolvedDest = CliPathResolver.resolvePath(destPath, s3Config);
-        } catch (Exception e) {
-            System.err.println("Error resolving target destination path '" + destPath + "': " + e.getMessage());
-            return 1;
-        }
-
-        if (!Files.exists(resolvedStorageRoot)) {
-            System.err.println("Error: Storage root directory does not exist: " + storageRootPath);
-            return 1;
-        }
+        // Load TOML configuration + global CLI overrides
+        GocflConfig config = CliCommandSupport.loadConfig(root);
 
         // Determine effective values
         String effectiveObjectId = objectId != null && !objectId.isBlank()
@@ -260,24 +196,40 @@ public class ExtractCommand implements Callable<Integer> {
             effectiveObjectExtensions = ConfigLoader.resolvePath(config.getAdd().getObjectExtensionFolder());
         }
 
-        // Check target destination folder
-        if (Files.exists(resolvedDest)) {
-            if (Files.isDirectory(resolvedDest)) {
-                try (DirectoryStream<Path> stream = Files.newDirectoryStream(resolvedDest)) {
-                    if (stream.iterator().hasNext()) {
-                        System.err.println("Error: Target folder '" + destPath + "' is not empty");
+        // Check local target destination folder emptiness if local path
+        if (!CliPathResolver.isS3Uri(destPath) && !CliPathResolver.isVfsUri(destPath)) {
+            Path localDest = CliPathResolver.resolvePath(destPath, CliCommandSupport.effectiveS3Config(config));
+            if (Files.exists(localDest)) {
+                if (Files.isDirectory(localDest)) {
+                    try (DirectoryStream<Path> stream = Files.newDirectoryStream(localDest)) {
+                        if (stream.iterator().hasNext()) {
+                            System.err.println("Error: Target folder '" + destPath + "' is not empty");
+                            return 1;
+                        }
+                    } catch (IOException e) {
+                        System.err.println("Error reading target folder '" + destPath + "': " + e.getMessage());
                         return 1;
                     }
+                }
+            } else {
+                try {
+                    Files.createDirectories(localDest);
                 } catch (IOException e) {
-                    System.err.println("Error reading target folder '" + destPath + "': " + e.getMessage());
+                    System.err.println("Error creating target folder '" + destPath + "': " + e.getMessage());
                     return 1;
                 }
             }
+        }
+
+        // Resolve target version number
+        VersionNumber targetVersion;
+        if ("latest".equalsIgnoreCase(effectiveVersion)) {
+            targetVersion = VersionNumber.LATEST;
         } else {
             try {
-                Files.createDirectories(resolvedDest);
-            } catch (IOException e) {
-                System.err.println("Error creating target folder '" + destPath + "': " + e.getMessage());
+                targetVersion = VersionNumber.from(effectiveVersion);
+            } catch (IllegalArgumentException e) {
+                System.err.println("Error: Invalid version number '" + effectiveVersion + "': " + e.getMessage());
                 return 1;
             }
         }
@@ -286,10 +238,7 @@ public class ExtractCommand implements Callable<Integer> {
         OcflLogger logger = quiet ? OcflLogger.nop() : OcflLogger.of(LoggerFactory.getLogger(ExtractCommand.class));
 
         if (!quiet) {
-            String displayRoot = CliPathResolver.isUri(storageRootPath)
-                    ? resolvedStorageRoot.toString()
-                    : resolvedStorageRoot.toAbsolutePath().normalize().toString();
-            System.out.println("Opening storage root at: " + displayRoot);
+            System.out.println("Opening storage root at: " + CliCommandSupport.displayPath(storageRootPath));
         }
 
         // 1. Setup Extension Factory
@@ -319,74 +268,46 @@ public class ExtractCommand implements Callable<Integer> {
             }
         }
 
-        // 2. Load storage root
-        StorageRoot storageRoot;
-        try {
-            storageRoot = Ocfl.loadStorageRoot(resolvedStorageRoot, factory, logger);
-        } catch (Exception e) {
-            System.err.println("Error opening storage root at '" + storageRootPath + "': " + e.getMessage());
-            return 1;
-        }
+        try (VirtualFileSystem vfs = CliCommandSupport.createVfs(config);
+             ReadOnlyFileSystem rootFS = CliCommandSupport.openReadOnly(storageRootPath, config, vfs);
+             WritableFileSystem destEFS = CliCommandSupport.openWritable(destPath, config, vfs, true)) {
 
-        // 3. Resolve target object directory path
-        Path objFullPath;
-        if (effectiveObjectId != null && !effectiveObjectId.isBlank()) {
-            try {
+            // 2. Load storage root
+            StorageRoot storageRoot = Ocfl.loadStorageRoot(rootFS, factory, logger);
+
+            // 3. Resolve target object filesystem
+            String relObjFolder = "";
+            if (effectiveObjectId != null && !effectiveObjectId.isBlank()) {
                 if (!storageRoot.objectExists(effectiveObjectId)) {
                     System.err.println("Error: Object '" + effectiveObjectId + "' does not exist in storage root");
                     return 1;
                 }
-                String relFolder = storageRoot.idToFolder(effectiveObjectId);
-                objFullPath = resolvedStorageRoot.resolve(relFolder);
-            } catch (IOException e) {
-                System.err.println("Error resolving folder path for object '" + effectiveObjectId + "': " + e.getMessage());
+                relObjFolder = storageRoot.idToFolder(effectiveObjectId);
+            } else if (effectiveObjectPath != null && !effectiveObjectPath.isBlank()) {
+                relObjFolder = effectiveObjectPath;
+            }
+
+            if (!relObjFolder.isEmpty() && !FileSystemUtils.exists(rootFS, relObjFolder)) {
+                System.err.println("Error: Object directory does not exist at '" + relObjFolder + "'");
                 return 1;
             }
-        } else if (effectiveObjectPath != null && !effectiveObjectPath.isBlank()) {
-            objFullPath = resolvedStorageRoot.resolve(effectiveObjectPath);
-        } else {
-            objFullPath = resolvedStorageRoot;
-        }
 
-        if (!Files.exists(objFullPath)) {
-            System.err.println("Error: Object directory does not exist at '" + objFullPath + "'");
-            return 1;
-        }
-
-        // 4. Resolve target version number
-        VersionNumber targetVersion;
-        if ("latest".equalsIgnoreCase(effectiveVersion)) {
-            targetVersion = VersionNumber.LATEST;
-        } else {
-            try {
-                targetVersion = VersionNumber.from(effectiveVersion);
-            } catch (IllegalArgumentException e) {
-                System.err.println("Error: Invalid version number '" + effectiveVersion + "': " + e.getMessage());
-                return 1;
+            // 4. Load Object and perform extraction
+            try (ReadOnlyFileSystem objFS = relObjFolder.isEmpty() ? rootFS : rootFS.sub(relObjFolder)) {
+                OcflObject object = Ocfl.loadObject(objFS, factory, logger);
+                try (Extractor extractor = object.getExtractor().withDestFS(destEFS)) {
+                    extractor.extract(targetVersion, effectiveManifest, effectiveArea);
+                }
             }
-        }
 
-        // 5. Load Object and perform extraction
-        OcflObject object;
-        try {
-            object = Ocfl.loadObject(objFullPath, factory, logger);
-        } catch (Exception e) {
-            System.err.println("Error loading object at '" + objFullPath + "': " + e.getMessage());
-            return 1;
-        }
-
-        try (WritableFileSystem destEFS = FileSystemUtils.openLocal(resolvedDest);
-             Extractor extractor = object.getExtractor().withDestFS(destEFS)) {
-            extractor.extract(targetVersion, effectiveManifest, effectiveArea);
+            if (!quiet) {
+                System.out.println("Extraction done without errors.");
+            }
+            return 0;
         } catch (Exception e) {
             System.err.println("Error extracting object: " + e.getMessage());
             return 1;
         }
-
-        if (!quiet) {
-            System.out.println("Extraction done without errors.");
-        }
-        return 0;
     }
 
     public Path getStorageRootPath() {
@@ -434,18 +355,18 @@ public class ExtractCommand implements Callable<Integer> {
     }
 
     public String getS3Endpoint() {
-        return s3Endpoint;
+        return root != null ? root.getS3Endpoint() : null;
     }
 
     public String getS3Region() {
-        return s3Region;
+        return root != null ? root.getS3Region() : null;
     }
 
     public String getS3AccessKeyId() {
-        return s3AccessKeyId;
+        return root != null ? root.getS3AccessKeyId() : null;
     }
 
     public String getS3SecretAccessKey() {
-        return s3SecretAccessKey;
+        return root != null ? root.getS3SecretAccessKey() : null;
     }
 }

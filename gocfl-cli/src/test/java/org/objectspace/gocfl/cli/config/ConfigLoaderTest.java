@@ -192,5 +192,75 @@ public class ConfigLoaderTest {
                 assertThat(config.getMigration()).isNotEmpty();
             }
         }
+
+        @Test
+        @DisplayName("Should expand %VAR% placeholders in [s3] and [aes] and preserve undefined vars")
+        public void testEnvStringExpansion() throws IOException {
+            String toml = """
+                    [s3]
+                    endpoint = "%TEST_S3_ENDPOINT%"
+                    accesskeyid = "%TEST_S3_KEY%"
+                    accesskey = "%TEST_S3_SECRET%"
+                    region = "%UNDEFINED_REGION%"
+
+                    [aes]
+                    enable = true
+                    key = "%TEST_AES_KEY%"
+                    keepassfile = "%TEST_KP_FILE%"
+                    """;
+
+            var env = java.util.Map.of(
+                    "TEST_S3_ENDPOINT", "http://minio.local:9000",
+                    "TEST_S3_KEY", "minioadmin",
+                    "TEST_S3_SECRET", "miniopass",
+                    "TEST_AES_KEY", "secret-aes-key",
+                    "TEST_KP_FILE", "/keys/vault.kdbx"
+            );
+
+            GocflConfig config = ConfigLoader.loadFromString(toml, env::get);
+
+            assertThat(config.getS3().getEndpoint()).isEqualTo("http://minio.local:9000");
+            assertThat(config.getS3().getAccessKeyId()).isEqualTo("minioadmin");
+            assertThat(config.getS3().getAccessKey()).isEqualTo("miniopass");
+            assertThat(config.getS3().getRegion()).isEqualTo("%UNDEFINED_REGION%");
+            assertThat(config.getAes().isEnable()).isTrue();
+            assertThat(config.getAes().getKey()).isEqualTo("secret-aes-key");
+            assertThat(config.getAes().getKeepassFile()).isEqualTo("/keys/vault.kdbx");
+        }
+
+        @Test
+        @DisplayName("Should parse Go-compatible [vfs] section into typed VfsConfig.Entry map")
+        public void testParseVfsSection() throws IOException {
+            String toml = """
+                    [vfs.local]
+                    type = "os"
+                    readonly = false
+
+                    [vfs.local.os]
+                    basedir = "%DATA_DIR%/files"
+
+                    [vfs.archive]
+                    name = "s3-archive"
+                    type = "s3"
+                    readonly = true
+
+                    [vfs.archive.s3]
+                    endpoint = "http://localhost:9000"
+                    region = "eu-central-1"
+
+                    [vfs.scratch]
+                    type = "memory"
+                    """;
+
+            GocflConfig config = ConfigLoader.loadFromString(toml, k -> null);
+
+            assertThat(config.getVfs()).containsKeys("local", "archive", "scratch");
+            assertThat(config.getVfs().get("local").type()).isEqualTo("os");
+            assertThat(config.getVfs().get("local").os().basedir()).isEqualTo("%DATA_DIR%/files");
+            assertThat(config.getVfs().get("archive").effectiveName("archive")).isEqualTo("s3-archive");
+            assertThat(config.getVfs().get("archive").readonly()).isTrue();
+            assertThat(config.getVfs().get("archive").s3().endpoint()).isEqualTo("http://localhost:9000");
+            assertThat(config.getVfs().get("scratch").type()).isEqualTo("memory");
+        }
     }
 }

@@ -10,7 +10,7 @@ The CLI is structured hierarchically using Picocli subcommands, delegating all d
 
 ```mermaid
 graph TD
-    CLI["gocfl (GocflCli)<br/>--help, --version"]
+    CLI["gocfl (GocflCli)<br/>--config, --log-level, --log-file, --s3-*, --autoconfig, --lazy-extension-config"]
     
     INIT["init (InitCommand)<br/>Initializes an empty OCFL storage root"]
     ADD["add (AddCommand)<br/>Adds new object to existing storage root"]
@@ -19,7 +19,10 @@ graph TD
     VAL["validate (ValidateCommand)<br/>Validates storage root or object"]
     INITCONF["initconfig (InitConfigCommand)<br/>Extracts user config & extension templates"]
     EXTR["extract (ExtractCommand)<br/>Extracts object version"]
-    STAT["stat (Planned)<br/>Displays OCFL metadata"]
+    EXTRMETA["extractmeta (ExtractMetaCommand)<br/>Extracts metadata (JSON/human, --obfuscate)"]
+    STAT["stat / info (StatCommand)<br/>Displays OCFL statistics"]
+    DISPLAY["display (DisplayCommand)<br/>Web UI inspector"]
+    TEST["test / fixtures (TestCommand)<br/>Runs OCFL fixture suites & Markdown reports"]
     
     CLI --> INIT
     CLI --> ADD
@@ -28,16 +31,22 @@ graph TD
     CLI --> VAL
     CLI --> INITCONF
     CLI --> EXTR
-    CLI -.-> STAT
+    CLI --> EXTRMETA
+    CLI --> STAT
+    CLI --> DISPLAY
+    CLI --> TEST
     
-    INIT --> FACADE["org.objectspace.gocfl.ocfl.Ocfl<br/>(High-Level Facade)"]
-    INIT --> FACTORY["org.objectspace.gocfl.ocfl.factory.OcflFactory"]
-    INIT --> EXT["org.objectspace.gocfl.extensions.GocflExtensions"]
-
-    ADD --> FACADE
-    ADD --> FACTORY
-    ADD --> EXT
-
+    INIT --> SUPPORT["CliCommandSupport & CliPathResolver<br/>(VFS, S3, Local, %VAR% expansion)"]
+    ADD --> SUPPORT
+    CREATE --> SUPPORT
+    UPD --> SUPPORT
+    VAL --> SUPPORT
+    EXTR --> SUPPORT
+    EXTRMETA --> SUPPORT
+    STAT --> SUPPORT
+    TEST --> SUPPORT
+    SUPPORT --> FACADE["org.objectspace.gocfl.ocfl.Ocfl"]
+    SUPPORT --> EXT["org.objectspace.gocfl.extensions.GocflExtensions"]
     INITCONF --> TEMPLATES["org.objectspace.gocfl.cli.config.DefaultTemplates"]
 ```
 
@@ -579,6 +588,35 @@ if (exitCode != 0) {
 
 | Exit Code | Meaning |
 | :--- | :--- |
-| **`0`** | **Success:** Storage root initialized successfully. |
-| **`1`** | **Execution Error:** Invalid version, unsupported digest algorithm, filesystem permission issue, or I/O error. |
+| **`0`** | **Success:** Command completed without errors. |
+| **`1`** | **Execution Error:** Invalid version, unsupported digest algorithm, failed validation/fixture test, filesystem permission issue, or I/O error. |
 | **`2`** | **Usage Error:** Picocli parameter parsing failure (e.g. unknown option or missing required parameter). |
+
+---
+
+## Testing & Verification Suite
+
+### Automated Unit & Feature Tests (`gocfl-cli/src/test`)
+
+| Test Class | Scope |
+| :--- | :--- |
+| `ConfigLoaderTest` | Default TOML loading, custom overrides, `%VAR%` environment expansion, `[vfs]` TOML entry parsing. |
+| `CliPathResolverTest` | Local paths, Windows drive paths, `file://`, `s3://`, `s3x://`, and `vfs:/` / `vfs://` URI resolution. |
+| `NewCliFeaturesTest` | End-to-end `create` → `validate` → `info`/`stat` → `extractmeta` (including `--obfuscate`) over `vfs:/` plus `test` with Markdown report output. |
+| `InitCommandTest`, `AddCommandTest`, `CreateCommandTest`, `UpdateCommandTest`, `ExtractCommandTest`, `ValidateCommandTest`, `DisplayCommandTest`, `InitConfigCommandTest`, `VersionProviderTest` | Per-command option handling, configuration precedence, and lifecycle checks. |
+| `AipRunCliIntegrationTest`, `OcflReferenceLibraryInteroperabilityTest` | Long-running integration and cross-implementation interoperability tests. |
+
+```powershell
+# Run fast unit and CLI feature tests
+.\mvnw.cmd -pl gocfl-cli test -Dtest=ConfigLoaderTest,CliPathResolverTest,NewCliFeaturesTest,UpdateCommandTest,ValidateCommandTest,VersionProviderTest
+```
+
+### Live OCFL Fixture Testing (`gocfl test`)
+
+`gocfl test` (alias `fixtures`) accepts local directories, local `.zip` archives, HTTP(S) `.zip` URLs (including GitHub archive wrapper folders like `fixtures-main/`), `s3://`, and `vfs:/` URIs. On Windows, downloading directly via the GitHub `.zip` URL avoids `core.autocrlf=true` checksum mismatches:
+
+```powershell
+.\gocfl-cli\run-cli.ps1 --log-level ERROR test https://github.com/OCFL/fixtures/archive/refs/heads/main.zip --report-md docs/tests/fixture-test-report.md
+```
+
+See [**`docs/test.md`**](test.md) and the live report [**`../../docs/tests/fixture-test-report.md`**](../../docs/tests/fixture-test-report.md) (**112 passed, 44 failed, 0 skipped** — all 22 `good-objects` and all 27 `warn-objects` passing across OCFL 1.0 and 1.1).

@@ -15,17 +15,18 @@
  */
 package org.objectspace.gocfl.cli.cmd;
 
+import org.objectspace.filesystem.ReadOnlyFileSystem;
+import org.objectspace.filesystem.VirtualFileSystem;
+import org.objectspace.filesystem.WritableFileSystem;
+import org.objectspace.gocfl.cli.GocflCli;
 import org.objectspace.gocfl.cli.config.CliExtensionHelper;
 import org.objectspace.gocfl.cli.config.ConfigLoader;
 import org.objectspace.gocfl.cli.config.GocflConfig;
-import org.objectspace.gocfl.cli.config.S3Config;
 import org.objectspace.gocfl.cli.fs.CliPathResolver;
 import org.objectspace.gocfl.extensions.GocflExtensions;
 import org.objectspace.gocfl.ocfl.Ocfl;
 import org.objectspace.gocfl.ocfl.extension.Extension;
 import org.objectspace.gocfl.ocfl.extension.ExtensionFactory;
-import org.objectspace.filesystem.ReadOnlyFileSystem;
-import org.objectspace.filesystem.WritableFileSystem;
 import org.objectspace.gocfl.ocfl.extension.io.FileSystemUtils;
 import org.objectspace.gocfl.ocfl.factory.FactoryStorageRoot;
 import org.objectspace.gocfl.ocfl.factory.OcflFactory;
@@ -35,10 +36,11 @@ import org.objectspace.gocfl.ocfl.storageroot.StorageRoot;
 import org.objectspace.gocfl.ocfl.version.OcflVersion;
 import org.slf4j.LoggerFactory;
 import picocli.CommandLine.Command;
+import picocli.CommandLine.Model.CommandSpec;
 import picocli.CommandLine.Option;
 import picocli.CommandLine.Parameters;
+import picocli.CommandLine.ParentCommand;
 import picocli.CommandLine.Spec;
-import picocli.CommandLine.Model.CommandSpec;
 
 import java.io.IOException;
 import java.nio.file.DirectoryStream;
@@ -62,6 +64,9 @@ import java.util.concurrent.Callable;
 )
 public class InitCommand implements Callable<Integer> {
 
+    @ParentCommand
+    private GocflCli root;
+
     @Spec
     private CommandSpec spec;
 
@@ -74,17 +79,10 @@ public class InitCommand implements Callable<Integer> {
 
     @Parameters(
             index = "0",
-            description = "Path or S3 URI to the OCFL storage root directory (e.g. /data/ocfl or s3://my-bucket/root)",
+            description = "Path or URI to the OCFL storage root directory (e.g. /data/ocfl, s3://my-bucket/root, vfs:/archive/root)",
             paramLabel = "<path>"
     )
     private String path;
-
-    @Option(
-            names = {"--config", "-c"},
-            description = "Path to TOML configuration file",
-            paramLabel = "<file>"
-    )
-    private Path configFile;
 
     @Option(
             names = {"--ocfl-version", "-v"},
@@ -119,34 +117,6 @@ public class InitCommand implements Callable<Integer> {
     )
     private boolean quiet;
 
-    @Option(
-            names = {"--s3-endpoint"},
-            description = "S3 Endpoint URL override (e.g. http://localhost:9000 for MinIO/LocalStack)",
-            paramLabel = "<url>"
-    )
-    private String s3Endpoint;
-
-    @Option(
-            names = {"--s3-region"},
-            description = "AWS / S3 Region (e.g. us-east-1, eu-central-1)",
-            paramLabel = "<region>"
-    )
-    private String s3Region;
-
-    @Option(
-            names = {"--s3-access-key-id", "--s3-key"},
-            description = "AWS / S3 Access Key ID",
-            paramLabel = "<key>"
-    )
-    private String s3AccessKeyId;
-
-    @Option(
-            names = {"--s3-secret-access-key", "--s3-secret"},
-            description = "AWS / S3 Secret Access Key",
-            paramLabel = "<secret>"
-    )
-    private String s3SecretAccessKey;
-
     @Override
     public Integer call() {
         if (path == null || path.isBlank()) {
@@ -154,23 +124,8 @@ public class InitCommand implements Callable<Integer> {
             return 1;
         }
 
-        // Load TOML configuration (embedded default + optional user config file)
-        GocflConfig config = ConfigLoader.loadConfig(configFile);
-
-        // Resolve S3 configuration (CLI flags override TOML config)
-        S3Config s3Config = config.getS3() != null ? config.getS3() : new S3Config();
-        if (s3Endpoint != null && !s3Endpoint.isBlank()) {
-            s3Config.setEndpoint(s3Endpoint);
-        }
-        if (s3Region != null && !s3Region.isBlank()) {
-            s3Config.setRegion(s3Region);
-        }
-        if (s3AccessKeyId != null && !s3AccessKeyId.isBlank()) {
-            s3Config.setAccessKeyId(s3AccessKeyId);
-        }
-        if (s3SecretAccessKey != null && !s3SecretAccessKey.isBlank()) {
-            s3Config.setAccessKey(s3SecretAccessKey);
-        }
+        // Load TOML configuration (embedded default + optional user config file + global CLI overrides)
+        GocflConfig config = CliCommandSupport.loadConfig(root);
 
         // 1. Resolve OCFL Version (CLI flag overrides TOML config)
         String effectiveVersionStr = ocflVersion != null && !ocflVersion.isBlank()
@@ -211,19 +166,8 @@ public class InitCommand implements Callable<Integer> {
             effectiveStorageRootExtensions = ConfigLoader.resolvePath(config.getInit().getStorageRootExtensionFolder());
         }
 
-        Path resolvedPath;
-        try {
-            resolvedPath = CliPathResolver.resolvePath(path, s3Config);
-        } catch (Exception e) {
-            System.err.println("Error resolving storage root path '" + path + "': " + e.getMessage());
-            return 1;
-        }
-
-        try {
-            // 3. Create destination folder if not present
-            if (!Files.exists(resolvedPath)) {
-                Files.createDirectories(resolvedPath);
-            }
+        try (VirtualFileSystem vfs = CliCommandSupport.createVfs(config);
+             WritableFileSystem rootFS = CliCommandSupport.openWritable(path, config, vfs, true)) {
 
             OcflLogger logger = OcflLogger.of(LoggerFactory.getLogger("org.objectspace.gocfl.cli.init"), version);
 
@@ -235,20 +179,18 @@ public class InitCommand implements Callable<Integer> {
                 loadExtensionsFromFolder(extFactory, effectiveStorageRootExtensions);
 
                 FactoryStorageRoot srFactory = OcflFactory.createStorageRootFactory(version, extFactory, logger);
-                storageRoot = srFactory.newStorageRoot();
-                WritableFileSystem rootFS = FileSystemUtils.openLocal(resolvedPath);
-                storageRoot.withWriteFS(rootFS).withReadFS(rootFS);
+                storageRoot = srFactory.newStorageRoot()
+                        .withWriteFS(rootFS)
+                        .withReadFS(rootFS)
+                        .withDigestAlgorithm(digestAlgorithm);
                 storageRoot.getInitializer().init();
             } else {
-                storageRoot = Ocfl.initStorageRoot(resolvedPath, version, digestAlgorithm, extParams, null, logger);
+                storageRoot = Ocfl.initStorageRoot(rootFS, version, digestAlgorithm, extParams, null, logger);
             }
 
             if (!quiet) {
-                String displayPath = CliPathResolver.isUri(path)
-                        ? resolvedPath.toString()
-                        : resolvedPath.toAbsolutePath().normalize().toString();
                 System.out.println("Initialized empty OCFL Storage Root:");
-                System.out.println("  Path:    " + displayPath);
+                System.out.println("  Path:    " + CliCommandSupport.displayPath(path));
                 System.out.println("  Version: OCFL " + storageRoot.getVersion());
                 System.out.println("  Digest:  " + digestAlgorithm.getIdentifier());
             }

@@ -181,4 +181,51 @@ public class CliPathResolverTest {
         assertThatThrownBy(() -> CliPathResolver.resolvePath("   "))
                 .isInstanceOf(IllegalArgumentException.class);
     }
+
+    @Test
+    @DisplayName("Should detect vfs:/ and vfs:// URIs correctly")
+    public void testVfsUriDetection() {
+        assertThat(CliPathResolver.isVfsUri("vfs:/archive/root")).isTrue();
+        assertThat(CliPathResolver.isVfsUri("vfs://archive/root")).isTrue();
+        assertThat(CliPathResolver.isUri("vfs:/archive/root")).isTrue();
+        assertThat(CliPathResolver.isUri("vfs://archive/root")).isTrue();
+        assertThat(CliPathResolver.isVfsUri("s3://bucket/root")).isFalse();
+        assertThat(CliPathResolver.isVfsUri("C:\\ocfl\\repo")).isFalse();
+        assertThatThrownBy(() -> CliPathResolver.resolvePath("vfs:/archive/root"))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    @DisplayName("Should create VirtualFileSystem from [vfs] config and resolve vfs:/ paths")
+    public void testResolveVfsFromConfig(@TempDir Path tempDir) throws Exception {
+        String toml = """
+                [vfs.local]
+                type = "os"
+                readonly = false
+
+                [vfs.local.os]
+                basedir = "%DATA_DIR%"
+
+                [vfs.mem]
+                type = "memory"
+                readonly = false
+                """;
+        var config = org.objectspace.gocfl.cli.config.ConfigLoader.loadFromString(
+                toml,
+                java.util.Map.of("DATA_DIR", tempDir.toString().replace("\\", "/"))::get
+        );
+
+        try (var vfs = CliPathResolver.createVirtualFileSystem(
+                config,
+                java.util.Map.of("DATA_DIR", tempDir.toString().replace("\\", "/"))::get)) {
+            assertThat(vfs.getFileSystemNames()).contains("local", "mem");
+
+            WritableFileSystem wfs = CliPathResolver.resolveWritableFileSystem("vfs:/local/sub", null, vfs, true);
+            wfs.writeFile("hello.txt", "world".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+
+            var rfs = CliPathResolver.resolveReadOnlyFileSystem("vfs://local/sub", null, vfs);
+            assertThat(new String(rfs.readFile("hello.txt"), java.nio.charset.StandardCharsets.UTF_8))
+                    .isEqualTo("world");
+        }
+    }
 }

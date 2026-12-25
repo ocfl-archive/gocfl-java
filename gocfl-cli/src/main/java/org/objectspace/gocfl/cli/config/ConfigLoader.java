@@ -18,6 +18,7 @@ package org.objectspace.gocfl.cli.config;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.MapperFeature;
 import com.fasterxml.jackson.dataformat.toml.TomlMapper;
+import org.objectspace.filesystem.config.VfsConfig;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -26,6 +27,7 @@ import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.function.Function;
 
 /**
  * Loader for GOCFL TOML configuration files.
@@ -82,6 +84,19 @@ public final class ConfigLoader {
      * @return loaded and merged configuration
      */
     public static GocflConfig loadConfig(Path customConfigFile) {
+        return loadConfig(customConfigFile, System::getenv);
+    }
+
+    /**
+     * Loads the GOCFL configuration from the embedded default and merges it with
+     * the specified configuration file, or searches default paths if null, resolving
+     * {@code %VAR%} environment placeholders using the provided lookup function.
+     *
+     * @param customConfigFile custom configuration file path, or null for auto-discovery
+     * @param env              environment variable lookup function
+     * @return loaded and merged configuration
+     */
+    public static GocflConfig loadConfig(Path customConfigFile, Function<String, String> env) {
         GocflConfig config = loadDefaultConfig();
 
         Path configFileToLoad = customConfigFile;
@@ -98,6 +113,7 @@ public final class ConfigLoader {
             }
         }
 
+        resolveEnvStrings(config, env != null ? env : System::getenv);
         return config;
     }
 
@@ -109,11 +125,77 @@ public final class ConfigLoader {
      * @throws IOException if TOML parsing fails
      */
     public static GocflConfig loadFromString(String tomlContent) throws IOException {
+        return loadFromString(tomlContent, System::getenv);
+    }
+
+    /**
+     * Loads configuration from a TOML string, merging it onto default configuration
+     * and resolving {@code %VAR%} environment placeholders using the provided lookup function.
+     *
+     * @param tomlContent TOML content string
+     * @param env         environment variable lookup function
+     * @return merged configuration
+     * @throws IOException if TOML parsing fails
+     */
+    public static GocflConfig loadFromString(String tomlContent, Function<String, String> env) throws IOException {
         GocflConfig config = loadDefaultConfig();
         if (tomlContent != null && !tomlContent.isBlank()) {
             config = TOML_MAPPER.readerForUpdating(config).readValue(tomlContent);
         }
+        resolveEnvStrings(config, env != null ? env : System::getenv);
         return config;
+    }
+
+    /**
+     * Resolves Go-style {@code %VAR%} placeholders using the process environment.
+     *
+     * @param value input string (may be null)
+     * @return string with defined environment variables expanded
+     */
+    public static String resolveEnv(String value) {
+        return resolveEnv(value, System::getenv);
+    }
+
+    /**
+     * Resolves Go-style {@code %VAR%} placeholders using the given lookup function.
+     *
+     * @param value input string (may be null)
+     * @param env   environment variable lookup function
+     * @return string with defined environment variables expanded
+     */
+    public static String resolveEnv(String value, Function<String, String> env) {
+        if (value == null) {
+            return null;
+        }
+        return VfsConfig.resolveEnv(value, env);
+    }
+
+    /**
+     * Expands {@code %VAR%} placeholders in Go {@code EnvString}-typed config fields
+     * ({@code [s3]} and {@code [aes]}).
+     *
+     * @param config configuration object to resolve in-place
+     * @param env    environment variable lookup function
+     */
+    public static void resolveEnvStrings(GocflConfig config, Function<String, String> env) {
+        if (config == null || env == null) {
+            return;
+        }
+        if (config.getS3() != null) {
+            S3Config s3 = config.getS3();
+            s3.setEndpoint(resolveEnv(s3.getEndpoint(), env));
+            s3.setAccessKeyId(resolveEnv(s3.getAccessKeyId(), env));
+            s3.setAccessKey(resolveEnv(s3.getAccessKey(), env));
+            s3.setRegion(resolveEnv(s3.getRegion(), env));
+        }
+        if (config.getAes() != null) {
+            AesConfig aes = config.getAes();
+            aes.setKey(resolveEnv(aes.getKey(), env));
+            aes.setKeepassFile(resolveEnv(aes.getKeepassFile(), env));
+            aes.setKeepassEntry(resolveEnv(aes.getKeepassEntry(), env));
+            aes.setKeepassKey(resolveEnv(aes.getKeepassKey(), env));
+            aes.setIv(resolveEnv(aes.getIv(), env));
+        }
     }
 
     /**
