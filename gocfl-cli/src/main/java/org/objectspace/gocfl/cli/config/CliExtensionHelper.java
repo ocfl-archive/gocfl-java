@@ -16,15 +16,24 @@
 package org.objectspace.gocfl.cli.config;
 
 import org.objectspace.gocfl.extensions.GocflExtensions;
+import org.objectspace.gocfl.ocfl.extension.AutoconfigResult;
+import org.objectspace.gocfl.ocfl.extension.Autoconfigurable;
+import org.objectspace.gocfl.ocfl.extension.ConfigNotice;
 import org.objectspace.gocfl.ocfl.extension.ExtensionFactory;
 import org.objectspace.gocfl.ocfl.extension.ExternalParam;
+import org.objectspace.gocfl.ocfl.extension.NoticeLevel;
+import org.objectspace.gocfl.ocfl.extension.RegisteredExtension;
+import org.objectspace.gocfl.ocfl.logger.OcflLogger;
 import picocli.CommandLine;
 import picocli.CommandLine.Model.CommandSpec;
 import picocli.CommandLine.Model.OptionSpec;
 
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Utility helper for managing dynamic CLI extension parameters and resolving their effective values.
@@ -134,5 +143,88 @@ public final class CliExtensionHelper {
         result.put(ExtensionFactory.PARAM_STRICT_EXTENSION_CONFIG, String.valueOf(isStrict));
 
         return result;
+    }
+
+    /**
+     * Runs {@link Autoconfigurable#autoconfig(OcflLogger)} for every registered extension
+     * (deduplicated by extension name) and logs structured {@link ConfigNotice} entries.
+     *
+     * @param factory extension factory to inspect
+     * @param logger  optional logger
+     * @return map of extension name to its {@link AutoconfigResult}
+     */
+    public static Map<String, AutoconfigResult> runExtensionsAutoconfig(ExtensionFactory factory, OcflLogger logger) {
+        Map<String, AutoconfigResult> results = new LinkedHashMap<>();
+        if (factory == null) {
+            return results;
+        }
+        Set<String> seen = new HashSet<>();
+        for (RegisteredExtension entry : factory.getRegisteredExtensions(logger)) {
+            if (!(entry.extension() instanceof Autoconfigurable auto)) {
+                continue;
+            }
+            String canonicalName = entry.extension().getName();
+            if (!seen.add(canonicalName)) {
+                continue;
+            }
+            try {
+                AutoconfigResult res = auto.autoconfig(logger);
+                if (res != null) {
+                    results.put(canonicalName, res);
+                    logNotices(canonicalName, res.getNotices(), logger, false);
+                }
+            } catch (Exception e) {
+                if (logger != null) {
+                    logger.warn("Autoconfig failed for extension '%s': %s", canonicalName, e.getMessage());
+                }
+            }
+        }
+        return results;
+    }
+
+    /**
+     * Maps an extension name to the top-level TOML section key used for autoconfig values.
+     *
+     * @param extensionName canonical extension name
+     * @return TOML section prefix (e.g. {@code "indexer"} or {@code "thumbnail"})
+     */
+    public static String tomlSectionForExtension(String extensionName) {
+        if ("NNNN-indexer".equals(extensionName)) {
+            return "indexer";
+        }
+        if ("NNNN-thumbnail".equals(extensionName)) {
+            return "thumbnail";
+        }
+        return extensionName;
+    }
+
+    /**
+     * Logs structured {@link ConfigNotice} items either to the given {@link OcflLogger} or console output.
+     *
+     * @param extensionName source extension name
+     * @param notices       notices to emit
+     * @param logger        optional logger
+     * @param printToConsole if {@code true}, writes notices directly to stdout/stderr
+     */
+    public static void logNotices(String extensionName, List<ConfigNotice> notices, OcflLogger logger, boolean printToConsole) {
+        if (notices == null || notices.isEmpty()) {
+            return;
+        }
+        for (ConfigNotice notice : notices) {
+            if (logger != null) {
+                switch (notice.level()) {
+                    case ERROR -> logger.error("[%s] %s", extensionName, notice);
+                    case WARNING -> logger.warn("[%s] %s", extensionName, notice);
+                    case INFO -> logger.info("[%s] %s", extensionName, notice);
+                }
+            }
+            if (printToConsole) {
+                if (notice.level() == NoticeLevel.ERROR || notice.level() == NoticeLevel.WARNING) {
+                    System.err.println("  " + extensionName + ": " + notice);
+                } else {
+                    System.out.println("  " + extensionName + ": " + notice);
+                }
+            }
+        }
     }
 }

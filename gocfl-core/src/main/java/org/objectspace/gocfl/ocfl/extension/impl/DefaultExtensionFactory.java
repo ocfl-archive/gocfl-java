@@ -26,6 +26,7 @@ import org.objectspace.gocfl.ocfl.extension.ExtensionFactory;
 import org.objectspace.gocfl.ocfl.extension.ExtensionManager;
 import org.objectspace.gocfl.ocfl.extension.ExternalParam;
 import org.objectspace.gocfl.ocfl.extension.InitialExtension;
+import org.objectspace.gocfl.ocfl.extension.RegisteredExtension;
 import org.objectspace.gocfl.ocfl.extension.config.InitialConfig;
 import org.objectspace.gocfl.ocfl.extension.config.ManagerConfig;
 import org.objectspace.gocfl.ocfl.extension.io.FileSystemUtils;
@@ -40,6 +41,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.TreeMap;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Supplier;
 
@@ -51,10 +53,12 @@ public class DefaultExtensionFactory implements ExtensionFactory {
     private static final ObjectMapper MAPPER = new ObjectMapper();
 
     private static class ExtensionRegistration {
+        final Supplier<Extension> builder;
         final ExtensionCreator creator;
         final String documentation;
 
-        ExtensionRegistration(ExtensionCreator creator, String documentation) {
+        ExtensionRegistration(Supplier<Extension> builder, ExtensionCreator creator, String documentation) {
+            this.builder = builder;
             this.creator = creator;
             this.documentation = documentation;
         }
@@ -134,7 +138,7 @@ public class DefaultExtensionFactory implements ExtensionFactory {
         Objects.requireNonNull(name, "extension name must not be null");
         Objects.requireNonNull(builder, "extension builder must not be null");
 
-        addCreator(name, (data, extFS) -> {
+        ExtensionCreator creator = (data, extFS) -> {
             Extension ext = builder.get();
             if (ext == null) {
                 throw new IOException("Builder returned null for extension " + name);
@@ -143,15 +147,20 @@ public class DefaultExtensionFactory implements ExtensionFactory {
             ext.setParams(effectiveParams());
             ext.load(data, extFS);
             return ext;
-        }, externalParams, documentation);
+        };
+        registeredExtensions.put(name, new ExtensionRegistration(builder, creator, documentation));
+        registerExternalParams(externalParams);
     }
 
     @Override
     public void addCreator(String name, ExtensionCreator creator, List<ExternalParam> externalParams, String documentation) {
         Objects.requireNonNull(name, "extension name must not be null");
         Objects.requireNonNull(creator, "extension creator must not be null");
-        registeredExtensions.put(name, new ExtensionRegistration(creator, documentation));
+        registeredExtensions.put(name, new ExtensionRegistration(null, creator, documentation));
+        registerExternalParams(externalParams);
+    }
 
+    private void registerExternalParams(List<ExternalParam> externalParams) {
         if (externalParams != null) {
             for (ExternalParam p : externalParams) {
                 if (p != null) {
@@ -428,5 +437,33 @@ public class DefaultExtensionFactory implements ExtensionFactory {
             }
         }
         return Collections.unmodifiableMap(docs);
+    }
+
+    @Override
+    public List<RegisteredExtension> getRegisteredExtensions(OcflLogger logger) {
+        TreeMap<String, ExtensionRegistration> sorted = new TreeMap<>(registeredExtensions);
+        List<RegisteredExtension> result = new ArrayList<>();
+        OcflLogger targetLogger = logger != null ? logger : this.logger;
+        for (Map.Entry<String, ExtensionRegistration> entry : sorted.entrySet()) {
+            ExtensionRegistration reg = entry.getValue();
+            if (reg.builder == null) {
+                continue;
+            }
+            try {
+                Extension ext = reg.builder.get();
+                if (ext == null) {
+                    continue;
+                }
+                if (targetLogger != null) {
+                    ext = ext.withLogger(targetLogger);
+                }
+                result.add(new RegisteredExtension(entry.getKey(), ext));
+            } catch (Exception e) {
+                if (targetLogger != null) {
+                    targetLogger.warn("Failed to instantiate registered extension '%s': %s", entry.getKey(), e.getMessage());
+                }
+            }
+        }
+        return Collections.unmodifiableList(result);
     }
 }

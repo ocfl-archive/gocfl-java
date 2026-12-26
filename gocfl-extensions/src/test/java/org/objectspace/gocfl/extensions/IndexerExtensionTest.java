@@ -23,6 +23,7 @@ import org.objectspace.gocfl.extensions.indexer.IndexerConfig;
 import org.objectspace.gocfl.extensions.indexer.IndexerExtension;
 import org.objectspace.gocfl.extensions.indexer.IndexerLine;
 import org.objectspace.gocfl.extensions.indexer.IndexerResult;
+import org.objectspace.gocfl.ocfl.extension.AutoconfigResult;
 import org.objectspace.gocfl.ocfl.extension.Extension;
 import org.objectspace.gocfl.ocfl.extension.ExtensionFactory;
 import org.objectspace.gocfl.ocfl.logger.OcflLogger;
@@ -84,13 +85,16 @@ public class IndexerExtensionTest {
         }
 
         @Test
-        @DisplayName("Autoconfig returns probe parameters")
+        @DisplayName("Autoconfig returns structured Java-specific probe parameters and notices")
         void testAutoconfig() throws IOException {
             IndexerExtension ext = new IndexerExtension();
-            Map<String, String> auto = ext.autoconfig(OcflLogger.nop());
+            AutoconfigResult auto = ext.autoconfig(OcflLogger.nop());
             assertThat(auto).isNotNull();
-            assertThat(auto).containsEntry("enabled", "true");
-            assertThat(auto).containsEntry("siegfried.enabled", "true");
+            assertThat(auto.getValues()).containsEntry("enabled", "true");
+            assertThat(auto.getValues()).containsEntry("siegfried.enabled", "true");
+            assertThat(auto.getValues()).containsEntry("tika.enabled", "true");
+            assertThat(auto.getNotices()).anyMatch(n -> "tika".equals(n.component()) && n.message().contains("in-process"));
+            assertThat(auto.getNotices()).anyMatch(n -> "droid".equals(n.component()) && n.message().contains("fallback"));
         }
     }
 

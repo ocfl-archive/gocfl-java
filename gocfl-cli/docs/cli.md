@@ -23,6 +23,7 @@ graph TD
     STAT["stat / info (StatCommand)<br/>Displays OCFL statistics"]
     DISPLAY["display (DisplayCommand)<br/>Web UI inspector"]
     TEST["test / fixtures (TestCommand)<br/>Runs OCFL fixture suites & Markdown reports"]
+    VERSION["version (VersionCommand)<br/>Prints build info & direct dependencies"]
     
     CLI --> INIT
     CLI --> ADD
@@ -35,6 +36,7 @@ graph TD
     CLI --> STAT
     CLI --> DISPLAY
     CLI --> TEST
+    CLI --> VERSION
     
     INIT --> SUPPORT["CliCommandSupport & CliPathResolver<br/>(VFS, S3, Local, %VAR% expansion)"]
     ADD --> SUPPORT
@@ -47,7 +49,8 @@ graph TD
     TEST --> SUPPORT
     SUPPORT --> FACADE["org.objectspace.gocfl.ocfl.Ocfl"]
     SUPPORT --> EXT["org.objectspace.gocfl.extensions.GocflExtensions"]
-    INITCONF --> TEMPLATES["org.objectspace.gocfl.cli.config.DefaultTemplates"]
+    INITCONF --> REG["ExtensionFactory.getRegisteredExtensions<br/>(DefaultConfigProvider / InitializableConfig / Autoconfigurable)"]
+    VERSION --> BUILDINFO["org.objectspace.gocfl.cli.BuildInfo"]
 ```
 
 ---
@@ -250,6 +253,7 @@ For detailed options, examples, and technical descriptions of each command, see 
 | **`extract`** | Exports an object version or payload to a target directory | 📖 [**`docs/extract.md`**](extract.md) |
 | **`validate`** | Validates an OCFL storage root or object (alias: `check`) | 📖 [**`docs/validate.md`**](validate.md) |
 | **`initconfig`** | Initializes user configuration and extracts extension templates | 📖 [**`docs/initconfig.md`**](initconfig.md) |
+| **`version`** | Prints version details, VCS metadata, and direct Maven dependencies | 📖 [**`docs/version.md`**](version.md) |
 | **`config`** | Full TOML configuration guide (`gocfl.toml`) | ⚙️ [**`docs/config.md`**](config.md) |
 
 ---
@@ -387,28 +391,33 @@ Initializes the GOCFL user configuration directory (default: `~/gocfl`), creates
 #### Syntax & Options
 
 ```text
-Usage: gocfl initconfig [-fhqV] [--extension-folder=<folder>] [--extensions]
-                        [--fullconfig] [--script-folder=<folder>] [--scripts]
+Usage: gocfl initconfig [-fhq] [--extension-folder=<folder>] [--extensions]
+                        [--fullconfig] [--object-extensions=<ext>[,<ext>...]]
+                        [--script-folder=<folder>] [--scripts]
+                        [--storageroot-extensions=<ext>[,<ext>...]]
                         [-t=<file>] [<config-folder>]
 
 Initializes GOCFL user configuration and extracts extension templates
 
 Parameters:
-      [<config-folder>]      Target configuration folder (default: ~/gocfl)
+      [<config-folder>]      Target configuration folder (interactive prompt if omitted and unset in config)
 
 Options:
       --extension-folder=<folder>
                              Subfolder for extension templates (default: extensions)
       --extensions           Extract extension templates (default: true)
   -f, --force                Overwrite existing configuration and template files
-      --fullconfig           Store all configuration options instead of minimal configuration
+      --fullconfig           Store all configuration options instead of minimal configuration (Jackson TomlMapper)
   -h, --help                 Show this help message and exit.
+      --object-extensions=<ext>
+                             Comma-separated list of object default extensions to extract ('*' for all)
   -q, --quiet                Suppress informative console output
       --script-folder=<folder>
                              Subfolder for extension scripts (default: scripts)
       --scripts              Extract extension scripts (default: true)
+      --storageroot-extensions=<ext>
+                             Comma-separated list of storage root default extensions to extract ('*' for all)
   -t, --toml=<file>          Name of TOML config file (default: gocfl.toml)
-  -V, --version              Print version information and exit.
 ```
 
 #### `initconfig` Lifecycle & Data Flow
@@ -418,22 +427,24 @@ sequenceDiagram
     autonumber
     actor User
     participant CLI as GocflCli / InitConfigCommand
-    participant Templates as DefaultTemplates
-    participant FS as WritableFileSystem
+    participant Factory as ExtensionFactory
+    participant Ext as Registered Extensions
+    participant FS as Local Filesystem
 
     User->>CLI: gocfl initconfig ~/gocfl
-    CLI->>FS: Create target config folder (~/gocfl) if missing
+    CLI->>FS: Resolve target folder (or prompt interactively) & create if missing
+    CLI->>Factory: getRegisteredExtensions(logger)
     opt Extract extension templates (default: true)
-        CLI->>Templates: extractExtensionTemplates(~/gocfl/extensions)
-        Templates->>FS: Write extensions/storageroot/ and extensions/object/ templates
+        CLI->>Ext: DefaultConfigProvider (filtered by --storageroot-extensions / --object-extensions)
+        Ext->>FS: Write extensions/storageroot/ and extensions/object/ defaults
     end
     opt Extract script templates (default: true)
-        CLI->>Templates: extractScriptTemplates(~/gocfl/scripts)
-        Templates->>FS: Write helper scripts (pdf2thumb, video2thumb)
+        CLI->>Ext: InitializableConfig.initConfig(scriptFolder, logger)
+        Ext->>FS: Write helper scripts (pdf2thumb, video2thumb) & return ConfigNotice[]
     end
-    CLI->>Templates: loadDefaultToml()
-    CLI->>FS: Write ~/gocfl/gocfl.toml (configured with extension paths)
-    CLI-->>User: Exit code 0 + Success summary
+    CLI->>Ext: Autoconfigurable.autoconfig(logger)
+    CLI->>FS: Write gocfl.toml (minimal + commented autoconfig keys, or fullconfig via TomlMapper)
+    CLI-->>User: Exit code 0 + ConfigNotice diagnostics
 ```
 
 ---
@@ -603,20 +614,20 @@ if (exitCode != 0) {
 | `ConfigLoaderTest` | Default TOML loading, custom overrides, `%VAR%` environment expansion, `[vfs]` TOML entry parsing. |
 | `CliPathResolverTest` | Local paths, Windows drive paths, `file://`, `s3://`, `s3x://`, and `vfs:/` / `vfs://` URI resolution. |
 | `NewCliFeaturesTest` | End-to-end `create` → `validate` → `info`/`stat` → `extractmeta` (including `--obfuscate`) over `vfs:/` plus `test` with Markdown report output. |
-| `InitCommandTest`, `AddCommandTest`, `CreateCommandTest`, `UpdateCommandTest`, `ExtractCommandTest`, `ValidateCommandTest`, `DisplayCommandTest`, `InitConfigCommandTest`, `VersionProviderTest` | Per-command option handling, configuration precedence, and lifecycle checks. |
+| `InitCommandTest`, `AddCommandTest`, `CreateCommandTest`, `UpdateCommandTest`, `ExtractCommandTest`, `ValidateCommandTest`, `DisplayCommandTest`, `TestCommandTest`, `InitConfigCommandTest`, `VersionCommandTest`, `VersionProviderTest` | Per-command option handling, configuration precedence, and lifecycle checks. |
 | `AipRunCliIntegrationTest`, `OcflReferenceLibraryInteroperabilityTest` | Long-running integration and cross-implementation interoperability tests. |
 
 ```powershell
 # Run fast unit and CLI feature tests
-.\mvnw.cmd -pl gocfl-cli test -Dtest=ConfigLoaderTest,CliPathResolverTest,NewCliFeaturesTest,UpdateCommandTest,ValidateCommandTest,VersionProviderTest
+.\mvnw.cmd -pl gocfl-core,gocfl-extensions,gocfl-cli test -Dtest=ConfigLoaderTest,CliPathResolverTest,NewCliFeaturesTest,UpdateCommandTest,ValidateCommandTest,TestCommandTest,InitConfigCommandTest,VersionCommandTest,VersionProviderTest
 ```
 
 ### Live OCFL Fixture Testing (`gocfl test`)
 
-`gocfl test` (alias `fixtures`) accepts local directories, local `.zip` archives, HTTP(S) `.zip` URLs (including GitHub archive wrapper folders like `fixtures-main/`), `s3://`, and `vfs:/` URIs. On Windows, downloading directly via the GitHub `.zip` URL avoids `core.autocrlf=true` checksum mismatches:
+`gocfl test` (alias `fixtures`) accepts local directories, local `.zip` archives, HTTP(S) `.zip` URLs (including GitHub archive wrapper folders like `fixtures-1.1.1/`), `s3://`, and `vfs:/` URIs. On Windows, downloading directly via the GitHub `.zip` URL avoids `core.autocrlf=true` checksum mismatches:
 
 ```powershell
-.\gocfl-cli\run-cli.ps1 --log-level ERROR test https://github.com/OCFL/fixtures/archive/refs/heads/main.zip --report-md docs/tests/fixture-test-report.md
+.\gocfl-cli\run-cli.ps1 --log-level ERROR test https://github.com/OCFL/fixtures/archive/refs/tags/1.1.1.zip --report-md docs/tests/fixture-test-report.md
 ```
 
-See [**`docs/test.md`**](test.md) and the live report [**`../../docs/tests/fixture-test-report.md`**](../../docs/tests/fixture-test-report.md) (**112 passed, 44 failed, 0 skipped** — all 22 `good-objects` and all 27 `warn-objects` passing across OCFL 1.0 and 1.1).
+See [**`docs/test.md`**](test.md) and the live report [**`../../docs/tests/fixture-test-report.md`**](../../docs/tests/fixture-test-report.md) (**168 passed, 0 failed, 0 skipped** — including code-exact `E`/`W` diagnostic checks and 16 content tests against OCFL `1.1.1.zip`).

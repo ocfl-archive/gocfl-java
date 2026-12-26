@@ -18,7 +18,6 @@ package org.objectspace.gocfl.ocfl.extension;
 import org.objectspace.gocfl.ocfl.logger.OcflLogger;
 
 import java.io.IOException;
-import java.util.Map;
 
 /**
  * Optional interface for extensions supporting generation of default configuration templates or scripts.
@@ -30,8 +29,8 @@ public interface InitializableConfig {
      *
      * @param scriptFolder target script directory
      * @param logger       OCFL logger
-     * @return generated parameters map
+     * @return structured initialization result containing generated values and notices
      * @throws IOException if initialization fails
      */
-    Map<String, String> initConfig(String scriptFolder, OcflLogger logger) throws IOException;
+    AutoconfigResult initConfig(String scriptFolder, OcflLogger logger) throws IOException;
 }

@@ -18,7 +18,6 @@ package org.objectspace.gocfl.ocfl.extension;
 import org.objectspace.gocfl.ocfl.logger.OcflLogger;
 
 import java.io.IOException;
-import java.util.Map;
 
 /**
  * Optional interface for extensions supporting automated configuration based on host environment probing.
@@ -26,11 +25,11 @@ import java.util.Map;
 public interface Autoconfigurable {
 
     /**
-     * Probes the environment and returns autoconfigured key-value parameters.
+     * Probes the environment and returns autoconfigured parameters together with structured diagnostic notices.
      *
      * @param logger OCFL logger
-     * @return autoconfigured parameters map
+     * @return structured autoconfiguration result containing values and notices
      * @throws IOException if autoconfiguration fails
      */
-    Map<String, String> autoconfig(OcflLogger logger) throws IOException;
+    AutoconfigResult autoconfig(OcflLogger logger) throws IOException;
 }

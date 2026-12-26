@@ -17,7 +17,9 @@ package org.objectspace.gocfl.extensions.contentsubpath;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.objectspace.gocfl.extensions.DefaultConfigResources;
 import org.objectspace.gocfl.extensions.ExtensionSpecLoader;
+import org.objectspace.gocfl.ocfl.extension.DefaultConfigProvider;
 import org.objectspace.gocfl.ocfl.extension.Extension;
 import org.objectspace.gocfl.ocfl.extension.ExternalParam;
 import org.objectspace.gocfl.ocfl.extension.hook.ExtensionArea;
@@ -48,6 +50,7 @@ import java.util.Objects;
  * @author Juergen Enge
  */
 public class ContentSubpathExtension implements Extension,
+        DefaultConfigProvider,
         ExtensionObjectContentPath,
         ExtensionObjectStatePath,
         ExtensionObjectExtractPath,
@@ -150,6 +153,11 @@ public class ContentSubpathExtension implements Extension,
     public Extension withLogger(OcflLogger logger) {
         this.logger = logger != null ? logger.with("extension", NAME) : OcflLogger.nop();
         return this;
+    }
+
+    @Override
+    public Map<String, byte[]> getDefaultConfigs() throws IOException {
+        return DefaultConfigResources.load("object/NNNN-content-subpath/config.json");
     }
 
     @Override

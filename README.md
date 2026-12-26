@@ -80,7 +80,7 @@ The core OCFL specification engine and domain models.
 | **`org.objectspace.gocfl.ocfl.validation`** | OCFL validation error & warning codes (`E000`–`E112`, `W000`–`W016`), immutable error instances, dynamic JSON error catalogs, and status collectors. | [**gocfl-core/docs/validation.md**](gocfl-core/docs/validation.md) |
 | **`org.objectspace.gocfl.ocfl.inventory`** | OCFL Inventory (`inventory.json`) representation, Version history, Manifest, State, Fixity blocks, cryptographic digests, and metadata obfuscation. | [**gocfl-core/docs/inventory.md**](gocfl-core/docs/inventory.md) |
 | **`org.objectspace.gocfl.ocfl.logger`** | Structured OCFL logging based on SLF4J 2.0+ Fluent API, contextual key-value pairs, specification version tracking, and integrated validation status collection. | [**gocfl-core/docs/logger.md**](gocfl-core/docs/logger.md) |
-| **`org.objectspace.gocfl.ocfl.extension`** | OCFL extension framework / SPI, hook definitions, and `filesystem-java` helpers (`FileSystemUtils` for `ReadOnlyFileSystem` / `WritableFileSystem`). | [**gocfl-core/docs/extension.md**](gocfl-core/docs/extension.md) |
+| **`org.objectspace.gocfl.ocfl.extension`** | OCFL extension framework / SPI, `DefaultConfigProvider`, `InitializableConfig`, `Autoconfigurable`, `ConfigNotice`, and `filesystem-java` helpers (`FileSystemUtils`). | [**gocfl-core/docs/extension.md**](gocfl-core/docs/extension.md), [**initconfig_autoconfig.md**](gocfl-core/docs/initconfig_autoconfig.md) |
 | **`org.objectspace.gocfl.extensions`** | Base extension implementations: `org.objectspace.gocfl.extensions.initial` (`initial`) and `org.objectspace.gocfl.extensions.manager` (`NNNN-gocfl-extension-manager`). | [**gocfl-core/docs/extension.md**](gocfl-core/docs/extension.md) |
 | **`org.objectspace.gocfl.ocfl.storageroot`** | Storage Root management, root conformance declarations, layout path mapping, and recursive object folder discovery. | [**gocfl-core/docs/storageroot.md**](gocfl-core/docs/storageroot.md) |
 | **`org.objectspace.gocfl.ocfl.object`** | OCFL Object lifecycle, version mutation (`VersionWriter`), multi-hash streaming with `gocfl-utils`, extraction, and validation. | [**gocfl-core/docs/object.md**](gocfl-core/docs/object.md) |
@@ -110,15 +110,31 @@ Standard and community-registered extensions for OCFL storage layouts, fixities,
 | **`0010-differential-n-tuple-omit-prefix-storage-layout`** | `ExtensionStorageRootPath` | Storage root hierarchy with differential tuple lengths. | [**gocfl-extensions/docs/extensions.md**](gocfl-extensions/docs/extensions.md) |
 | **`0011-direct-clean-path-layout`** | `ExtensionStorageRootPath` | Dangerous character sanitization & `=uXXXX` UTF encoding. | [**gocfl-extensions/docs/extensions.md**](gocfl-extensions/docs/extensions.md) |
 | **`0012-hash-and-no-prefix-id-n-tuple-storage-layout`** | `ExtensionStorageRootPath` | Multi-delimiter prefix omission & hashed N-tuples. | [**gocfl-extensions/docs/extensions.md**](gocfl-extensions/docs/extensions.md) |
+| **`NNNN-content-subpath`** | `ExtensionContentChange` | Maps ingested object content into a configured subpath area. | [**gocfl-extensions/docs/defaults_and_autoconfig.md**](gocfl-extensions/docs/defaults_and_autoconfig.md) |
+| **`NNNN-filesystem`** | `ExtensionStream` | Preserves filesystem metadata during ingest. | [**gocfl-extensions/docs/defaults_and_autoconfig.md**](gocfl-extensions/docs/defaults_and_autoconfig.md) |
+| **`NNNN-indexer`** | `ExtensionStream`, `Autoconfigurable` | In-process Apache Tika, DROID/Tika fallback, `ffprobe`, and ImageMagick metadata indexing. | [**gocfl-extensions/docs/defaults_and_autoconfig.md**](gocfl-extensions/docs/defaults_and_autoconfig.md) |
+| **`NNNN-metafile`** | `ExtensionMetadata` | Ingests and extracts external metadata files (e.g. `gocfl-info-1.0.json`). | [**gocfl-extensions/docs/defaults_and_autoconfig.md**](gocfl-extensions/docs/defaults_and_autoconfig.md) |
+| **`NNNN-mets`** | `ExtensionMetadata` | Generates/attaches METS metadata references. | [**gocfl-extensions/docs/defaults_and_autoconfig.md**](gocfl-extensions/docs/defaults_and_autoconfig.md) |
+| **`NNNN-thumbnail`** | `ExtensionStream`, `InitializableConfig`, `Autoconfigurable` | Thumbnail generation with bundled `pdf2thumb.*` / `video2thumb.*` scripts. | [**gocfl-extensions/docs/defaults_and_autoconfig.md**](gocfl-extensions/docs/defaults_and_autoconfig.md) |
+| **`NNNN-timestamp`** | `ExtensionMetadata` | RFC 3161 timestamping support. | [**gocfl-extensions/docs/defaults_and_autoconfig.md**](gocfl-extensions/docs/defaults_and_autoconfig.md) |
 
 ### `gocfl-cli`
 Modern Picocli-based command-line interface for OCFL storage roots, objects, and lifecycle commands.
 
 | Command | Description | Documentation |
 |---|---|---|
-| **`init`** | Initializes an empty OCFL storage root (`0=ocfl_1.x`) with version and digest configuration. | [**gocfl-cli/docs/cli.md**](gocfl-cli/docs/cli.md) |
-| **`add`** | Adds a new object to an existing OCFL storage root (`v1`) with commit metadata and fixity hashes. | [**gocfl-cli/docs/cli.md**](gocfl-cli/docs/cli.md) |
-| **`initconfig`** | Initializes GOCFL user configuration (`~/gocfl/gocfl.toml`) and extracts extension templates. | [**gocfl-cli/docs/cli.md**](gocfl-cli/docs/cli.md) |
+| **`init`** | Initializes an empty OCFL storage root (`0=ocfl_1.x`) with version and digest configuration. | [**gocfl-cli/docs/init.md**](gocfl-cli/docs/init.md) |
+| **`add`** | Adds a new object to an existing OCFL storage root (`v1`) with commit metadata and fixity hashes. | [**gocfl-cli/docs/add.md**](gocfl-cli/docs/add.md) |
+| **`create`** | Initializes an OCFL storage root and creates the initial object version. | [**gocfl-cli/docs/create.md**](gocfl-cli/docs/create.md) |
+| **`update`** | Commits a new version (`v2`, `v3`, ...) to an existing OCFL object. | [**gocfl-cli/docs/update.md**](gocfl-cli/docs/update.md) |
+| **`extract`** | Exports an object version to a target directory. | [**gocfl-cli/docs/extract.md**](gocfl-cli/docs/extract.md) |
+| **`extractmeta`** | Extracts object metadata as JSON or human-readable output (supports `--obfuscate`). | [**gocfl-cli/docs/extractmeta.md**](gocfl-cli/docs/extractmeta.md) |
+| **`validate`** | Validates an OCFL storage root or object against the specification. | [**gocfl-cli/docs/validate.md**](gocfl-cli/docs/validate.md) |
+| **`stat`** *(alias: `info`)* | Displays structured storage root, object, version, and extension statistics. | [**gocfl-cli/docs/stat.md**](gocfl-cli/docs/stat.md) |
+| **`display`** | Launches a local web UI to inspect OCFL storage roots and objects. | [**gocfl-cli/docs/cli.md**](gocfl-cli/docs/cli.md) |
+| **`test`** *(alias: `fixtures`)* | Checks `gocfl` against OCFL test fixtures and writes Markdown reports. | [**gocfl-cli/docs/test.md**](gocfl-cli/docs/test.md) |
+| **`initconfig`** | Initializes GOCFL user configuration (`~/gocfl/gocfl.toml`), extracts default extension configs/scripts, and runs autoconfig. | [**gocfl-cli/docs/initconfig.md**](gocfl-cli/docs/initconfig.md) |
+| **`version`** | Prints module version, Java runtime, VCS metadata, and direct Maven dependencies. | [**gocfl-cli/docs/version.md**](gocfl-cli/docs/version.md) |
 | **CLI Architecture** | Picocli subcommands, TOML config resolution, option parsing, and programmatic usage. | [**gocfl-cli/docs/cli.md**](gocfl-cli/docs/cli.md) |
 
 ### `gocfl-examples`

@@ -17,7 +17,9 @@ package org.objectspace.gocfl.extensions.mets;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.objectspace.gocfl.extensions.DefaultConfigResources;
 import org.objectspace.gocfl.extensions.ExtensionSpecLoader;
+import org.objectspace.gocfl.ocfl.extension.DefaultConfigProvider;
 import org.objectspace.gocfl.ocfl.extension.Extension;
 import org.objectspace.gocfl.ocfl.extension.ExternalParam;
 import org.objectspace.gocfl.ocfl.extension.hook.ExtensionMetadata;
@@ -45,7 +47,7 @@ import java.util.Objects;
  *
  * @author Juergen Enge
  */
-public class MetsExtension implements Extension, ExtensionObjectChange, ExtensionMetadata {
+public class MetsExtension implements Extension, DefaultConfigProvider, ExtensionObjectChange, ExtensionMetadata {
 
     /**
      * Extension name identifier.
@@ -144,6 +146,11 @@ public class MetsExtension implements Extension, ExtensionObjectChange, Extensio
     public Extension withLogger(OcflLogger logger) {
         this.logger = logger != null ? logger.with("extension", NAME) : OcflLogger.nop();
         return this;
+    }
+
+    @Override
+    public Map<String, byte[]> getDefaultConfigs() throws IOException {
+        return DefaultConfigResources.load("object/NNNN-mets/config.json");
     }
 
     @Override

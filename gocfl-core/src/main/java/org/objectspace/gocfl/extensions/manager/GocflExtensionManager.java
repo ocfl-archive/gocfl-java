@@ -19,6 +19,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.objectspace.filesystem.ReadOnlyFileSystem;
 import org.objectspace.filesystem.WritableFileSystem;
+import org.objectspace.gocfl.ocfl.extension.DefaultConfigProvider;
 import org.objectspace.gocfl.ocfl.extension.Extension;
 import org.objectspace.gocfl.ocfl.extension.ExtensionFactory;
 import org.objectspace.gocfl.ocfl.extension.ExtensionManager;
@@ -59,7 +60,7 @@ import java.util.Set;
  * <p>
  * Manages sorted execution and sorted exclusion of active extensions across hook groups.
  */
-public class GocflExtensionManager implements ExtensionManager {
+public class GocflExtensionManager implements ExtensionManager, DefaultConfigProvider {
 
     /**
      * Unique name of the extension manager.
@@ -374,6 +375,24 @@ public class GocflExtensionManager implements ExtensionManager {
     public Extension withLogger(OcflLogger logger) {
         this.logger = logger != null ? logger.with("extension", NAME) : OcflLogger.nop();
         return this;
+    }
+
+    @Override
+    public Map<String, byte[]> getDefaultConfigs() throws IOException {
+        Map<String, byte[]> configs = new LinkedHashMap<>();
+        String base = "/org/objectspace/gocfl/extensions/manager/defaults/";
+        for (String rel : new String[]{
+                "object/NNNN-gocfl-extension-manager/config.json",
+                "storageroot/NNNN-gocfl-extension-manager/config.json"
+        }) {
+            try (InputStream in = GocflExtensionManager.class.getResourceAsStream(base + rel)) {
+                if (in == null) {
+                    throw new IOException("Embedded default config resource not found: " + base + rel);
+                }
+                configs.put(rel, in.readAllBytes());
+            }
+        }
+        return configs;
     }
 
     @Override

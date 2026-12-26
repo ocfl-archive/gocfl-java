@@ -26,6 +26,7 @@ import org.objectspace.gocfl.cli.cmd.StatCommand;
 import org.objectspace.gocfl.cli.cmd.TestCommand;
 import org.objectspace.gocfl.cli.cmd.UpdateCommand;
 import org.objectspace.gocfl.cli.cmd.ValidateCommand;
+import org.objectspace.gocfl.cli.cmd.VersionCommand;
 import org.objectspace.gocfl.cli.config.CliExtensionHelper;
 import org.objectspace.gocfl.cli.config.GocflConfig;
 import org.objectspace.gocfl.cli.config.LogConfig;
@@ -65,6 +66,7 @@ import java.util.concurrent.Callable;
                 DisplayCommand.class,
                 TestCommand.class,
                 InitConfigCommand.class,
+                VersionCommand.class,
                 HelpCommand.class
         }
 )

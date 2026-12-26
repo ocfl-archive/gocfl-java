@@ -132,6 +132,7 @@ These persistent flags are defined on `GocflCli` and apply to all subcommands:
 | **`display`** | Launches a local web UI to inspect OCFL storage roots and objects | *(see `docs/cli.md`)* | ✅ Available |
 | **`test`** *(alias: `fixtures`)* | Checks `gocfl` against OCFL test fixtures (folder, `.zip`, HTTP(S) `.zip` URL, `s3://`, `vfs:/`) and writes Markdown reports | 📖 [`docs/test.md`](docs/test.md) | ✅ Available |
 | **`initconfig`** | Initializes user configuration and extracts extension templates | 📖 [`docs/initconfig.md`](docs/initconfig.md) | ✅ Available |
+| **`version`** | Prints build info, VCS metadata, and direct Maven dependencies | 📖 [`docs/version.md`](docs/version.md) | ✅ Available |
 
 ---
 
@@ -139,13 +140,13 @@ These persistent flags are defined on `GocflCli` and apply to all subcommands:
 
 ```powershell
 # Run targeted gocfl-cli unit & E2E VFS/feature tests
-.\mvnw.cmd -pl gocfl-cli test -Dtest=ConfigLoaderTest,CliPathResolverTest,NewCliFeaturesTest,UpdateCommandTest,ValidateCommandTest,VersionProviderTest
+.\mvnw.cmd -pl gocfl-core,gocfl-extensions,gocfl-cli test -Dtest=ConfigLoaderTest,CliPathResolverTest,NewCliFeaturesTest,UpdateCommandTest,ValidateCommandTest,TestCommandTest,InitConfigCommandTest,VersionCommandTest,VersionProviderTest
 
 # Run official OCFL fixtures directly from GitHub ZIP (recommended on Windows to avoid CRLF issues)
-.\gocfl-cli\run-cli.ps1 --log-level ERROR test https://github.com/OCFL/fixtures/archive/refs/heads/main.zip --report-md docs/tests/fixture-test-report.md
+.\gocfl-cli\run-cli.ps1 --log-level ERROR test https://github.com/OCFL/fixtures/archive/refs/tags/1.1.1.zip --report-md docs/tests/fixture-test-report.md
 ```
 
-Latest live fixture test report: [**`docs/tests/fixture-test-report.md`**](../docs/tests/fixture-test-report.md) (**112 passed, 44 failed, 0 skipped** — 100% of `good-objects` and `warn-objects` passing across OCFL 1.0 and 1.1).
+Latest live fixture test report: [**`docs/tests/fixture-test-report.md`**](../docs/tests/fixture-test-report.md) (**168 passed, 0 failed, 0 skipped** — code-exact `E`/`W` diagnostic checks and 16 content tests against OCFL `1.1.1.zip`).
 
 ---
 

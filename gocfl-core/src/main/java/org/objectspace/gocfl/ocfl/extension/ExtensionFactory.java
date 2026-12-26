@@ -187,6 +187,18 @@ public interface ExtensionFactory {
      */
     Map<String, String> getExtensionDocs();
 
+    /**
+     * Returns all registered extensions instantiated in sorted name order with the given logger applied.
+     * Extensions registered only via a raw {@link ExtensionCreator} (without a no-arg builder supplier)
+     * are skipped.
+     *
+     * @param logger optional OCFL logger bound to each instantiated extension
+     * @return sorted list of registered extension entries
+     */
+    default List<RegisteredExtension> getRegisteredExtensions(OcflLogger logger) {
+        return List.of();
+    }
+
     // =========================================================================
     // Static Factories
     // =========================================================================

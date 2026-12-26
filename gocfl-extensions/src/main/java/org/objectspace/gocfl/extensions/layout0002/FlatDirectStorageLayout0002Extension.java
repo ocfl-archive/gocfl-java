@@ -17,7 +17,9 @@ package org.objectspace.gocfl.extensions.layout0002;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.objectspace.gocfl.extensions.DefaultConfigResources;
 import org.objectspace.gocfl.extensions.ExtensionSpecLoader;
+import org.objectspace.gocfl.ocfl.extension.DefaultConfigProvider;
 import org.objectspace.gocfl.ocfl.extension.Extension;
 import org.objectspace.gocfl.ocfl.extension.hook.ExtensionStorageRootPath;
 import org.objectspace.filesystem.ReadOnlyFileSystem;
@@ -37,7 +39,7 @@ import java.util.Objects;
  *
  * @author Juergen Enge
  */
-public class FlatDirectStorageLayout0002Extension implements Extension, ExtensionStorageRootPath {
+public class FlatDirectStorageLayout0002Extension implements Extension, ExtensionStorageRootPath, DefaultConfigProvider {
 
     /**
      * Extension name identifier.
@@ -118,6 +120,11 @@ public class FlatDirectStorageLayout0002Extension implements Extension, Extensio
     public Extension withLogger(OcflLogger logger) {
         this.logger = logger != null ? logger.with("extension", NAME) : OcflLogger.nop();
         return this;
+    }
+
+    @Override
+    public Map<String, byte[]> getDefaultConfigs() throws IOException {
+        return DefaultConfigResources.load("storageroot/0002-flat-direct-storage-layout/config.json");
     }
 
     @Override

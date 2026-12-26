@@ -242,6 +242,8 @@ scriptfolder = "scripts"
 fullconfig = false
 extensions = true
 scripts = true
+storagerootextensions = []
+objectextensions = []
 ```
 
 ---
@@ -395,6 +397,8 @@ scriptfolder = "scripts"
 fullconfig = false
 extensions = true
 scripts = true
+storagerootextensions = []
+objectextensions = []
 ```
 
 ---
@@ -412,3 +416,4 @@ scripts = true
 - [`gocfl stat`](stat.md)
 - [`gocfl test`](test.md)
 - [`gocfl initconfig`](initconfig.md)
+- [`gocfl version`](version.md)

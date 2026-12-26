@@ -17,7 +17,9 @@ package org.objectspace.gocfl.extensions.layout0011;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.objectspace.gocfl.extensions.DefaultConfigResources;
 import org.objectspace.gocfl.extensions.ExtensionSpecLoader;
+import org.objectspace.gocfl.ocfl.extension.DefaultConfigProvider;
 import org.objectspace.gocfl.ocfl.extension.Extension;
 import org.objectspace.gocfl.ocfl.extension.hook.ExtensionObjectContentPath;
 import org.objectspace.gocfl.ocfl.extension.hook.ExtensionStorageRootPath;
@@ -47,7 +49,7 @@ import java.util.regex.Pattern;
  *
  * @author Juergen Enge
  */
-public class DirectCleanPathLayout0011Extension implements Extension, ExtensionStorageRootPath, ExtensionObjectContentPath, org.objectspace.gocfl.ocfl.extension.hook.ExtensionObjectExtractPath {
+public class DirectCleanPathLayout0011Extension implements Extension, DefaultConfigProvider, ExtensionStorageRootPath, ExtensionObjectContentPath, org.objectspace.gocfl.ocfl.extension.hook.ExtensionObjectExtractPath {
 
     /**
      * Extension name identifier.
@@ -189,6 +191,14 @@ public class DirectCleanPathLayout0011Extension implements Extension, ExtensionS
     public Extension withLogger(OcflLogger logger) {
         this.logger = logger != null ? logger.with("extension", NAME) : OcflLogger.nop();
         return this;
+    }
+
+    @Override
+    public Map<String, byte[]> getDefaultConfigs() throws IOException {
+        return DefaultConfigResources.load(
+                "object/0011-direct-clean-path-layout/config.json",
+                "storageroot/0011-direct-clean-path-layout/config.json"
+        );
     }
 
     @Override

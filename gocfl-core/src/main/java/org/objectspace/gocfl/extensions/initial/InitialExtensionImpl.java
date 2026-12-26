@@ -19,6 +19,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.objectspace.filesystem.ReadOnlyFileSystem;
 import org.objectspace.filesystem.WritableFileSystem;
+import org.objectspace.gocfl.ocfl.extension.DefaultConfigProvider;
 import org.objectspace.gocfl.ocfl.extension.Extension;
 import org.objectspace.gocfl.ocfl.extension.ExtensionFactory;
 import org.objectspace.gocfl.ocfl.extension.InitialExtension;
@@ -31,6 +32,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.Writer;
 import java.nio.charset.StandardCharsets;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
 
@@ -40,7 +42,7 @@ import java.util.Objects;
  * This extension allows indication that the semantics of a particular extension takes precedence
  * over all other extensions.
  */
-public class InitialExtensionImpl implements InitialExtension {
+public class InitialExtensionImpl implements InitialExtension, DefaultConfigProvider {
 
     /**
      * Unique name of the extension.
@@ -167,6 +169,21 @@ public class InitialExtensionImpl implements InitialExtension {
     public Extension withLogger(OcflLogger logger) {
         this.logger = logger != null ? logger.with("extension", NAME) : OcflLogger.nop();
         return this;
+    }
+
+    @Override
+    public Map<String, byte[]> getDefaultConfigs() throws IOException {
+        Map<String, byte[]> configs = new LinkedHashMap<>();
+        String base = "/org/objectspace/gocfl/extensions/initial/defaults/";
+        for (String rel : new String[]{"object/initial/config.json", "storageroot/initial/config.json"}) {
+            try (InputStream in = InitialExtensionImpl.class.getResourceAsStream(base + rel)) {
+                if (in == null) {
+                    throw new IOException("Embedded default config resource not found: " + base + rel);
+                }
+                configs.put(rel, in.readAllBytes());
+            }
+        }
+        return configs;
     }
 
     @Override

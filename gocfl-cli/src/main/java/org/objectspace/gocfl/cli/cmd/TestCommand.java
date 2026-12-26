@@ -611,7 +611,7 @@ public class TestCommand implements Callable<Integer> {
         // Layout 2: single version directory containing category directories or content/
         if (hasVersionFixtureDirs) {
             String baseName = prefix.isEmpty()
-                    ? (sourceHint != null ? Path.of(sourceHint.replace('\\', '/')).getFileName().toString() : "")
+                    ? safeBaseName(sourceHint)
                     : prefix.substring(prefix.lastIndexOf('/') + 1);
             String ver = ("1.0".equals(baseName) || "1.1".equals(baseName)) ? baseName : "1.1";
             discoverVersionFixtures(fs, prefix, ver, validation, content);
@@ -662,9 +662,7 @@ public class TestCommand implements Callable<Integer> {
                     }
                     String fxPath = joinPath(contentPath, fx.name());
                     List<String> versions = contentFixtureVersions(fs.readDir(fxPath));
-                    if (!versions.isEmpty()) {
-                        content.add(new ContentFixture(version, fx.name(), fxPath, versions, verPath));
-                    }
+                    content.add(new ContentFixture(version, fx.name(), fxPath, versions, verPath));
                 }
             }
         }
@@ -684,7 +682,7 @@ public class TestCommand implements Callable<Integer> {
             }
         }
         if (numbered.isEmpty()) {
-            return List.of();
+            throw new IllegalArgumentException("No vN version directories found in content fixture");
         }
         numbered.sort(Comparator.comparingInt(NumberedVersion::number));
         List<String> versions = new ArrayList<>(numbered.size());
@@ -742,6 +740,18 @@ public class TestCommand implements Callable<Integer> {
             return Category.WARN;
         }
         return Category.GOOD;
+    }
+
+    private static String safeBaseName(String sourceHint) {
+        if (sourceHint == null || sourceHint.isBlank()) {
+            return "";
+        }
+        String normalized = sourceHint.replace('\\', '/');
+        while (normalized.endsWith("/") && normalized.length() > 1) {
+            normalized = normalized.substring(0, normalized.length() - 1);
+        }
+        int lastSlash = normalized.lastIndexOf('/');
+        return lastSlash >= 0 ? normalized.substring(lastSlash + 1) : normalized;
     }
 
     private static String joinPath(String prefix, String name) {

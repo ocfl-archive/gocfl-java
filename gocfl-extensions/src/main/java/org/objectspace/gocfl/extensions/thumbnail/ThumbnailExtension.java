@@ -17,8 +17,13 @@ package org.objectspace.gocfl.extensions.thumbnail;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.objectspace.gocfl.extensions.DefaultConfigResources;
 import org.objectspace.gocfl.extensions.ExtensionSpecLoader;
+import org.objectspace.gocfl.ocfl.extension.AutoconfigResult;
+import org.objectspace.gocfl.ocfl.extension.Autoconfigurable;
+import org.objectspace.gocfl.ocfl.extension.DefaultConfigProvider;
 import org.objectspace.gocfl.ocfl.extension.Extension;
+import org.objectspace.gocfl.ocfl.extension.InitializableConfig;
 import org.objectspace.gocfl.ocfl.extension.hook.ExtensionArea;
 import org.objectspace.gocfl.ocfl.extension.hook.ExtensionMetadata;
 import org.objectspace.gocfl.ocfl.extension.hook.ExtensionObjectChange;
@@ -29,6 +34,7 @@ import org.objectspace.filesystem.ReadOnlyFileSystem;
 import org.objectspace.filesystem.WritableFileSystem;
 import org.objectspace.gocfl.ocfl.extension.io.FileSystemUtils;
 import org.objectspace.gocfl.ocfl.logger.OcflLogger;
+import org.objectspace.indexer.util.ProgramChecker;
 
 import javax.imageio.ImageIO;
 import java.awt.Graphics2D;
@@ -38,11 +44,16 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.Writer;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.PosixFilePermission;
+import java.util.EnumSet;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 
 /**
  * Implementation of OCFL Community Extension {@code NNNN-thumbnail}.
@@ -57,7 +68,10 @@ public class ThumbnailExtension implements Extension,
         ExtensionObjectExtractPath,
         ExtensionArea,
         ExtensionObjectChange,
-        ExtensionMetadata {
+        ExtensionMetadata,
+        DefaultConfigProvider,
+        InitializableConfig,
+        Autoconfigurable {
 
     /**
      * Extension name identifier.
@@ -246,6 +260,132 @@ public class ThumbnailExtension implements Extension,
         thumbnails.put(logicalPath, new ThumbnailResult(logicalPath + "." + config.getExt(), w, h, duration));
 
         return bytes;
+    }
+
+    private static final String SCRIPT_RESOURCE_BASE = "/org/objectspace/gocfl/extensions/thumbnail/scripts/";
+    private static final List<String> SCRIPT_FILES = List.of(
+            "pdf2thumb.ps1",
+            "pdf2thumb.sh",
+            "video2thumb.ps1",
+            "video2thumb.sh"
+    );
+
+    @Override
+    public Map<String, byte[]> getDefaultConfigs() throws IOException {
+        return DefaultConfigResources.load("object/NNNN-thumbnail/config.json");
+    }
+
+    @Override
+    public AutoconfigResult initConfig(String scriptFolder, OcflLogger logger) throws IOException {
+        AutoconfigResult result = probeTools();
+        Path gs = findGhostscript();
+        Path ffmpeg = ProgramChecker.findExecutable("ffmpeg");
+        Path convert = findImageMagickConvert();
+
+        if (scriptFolder != null && !scriptFolder.isBlank()) {
+            Path targetDir = Path.of(scriptFolder);
+            Files.createDirectories(targetDir);
+            int extracted = 0;
+            for (String scriptName : SCRIPT_FILES) {
+                String content = loadScriptTemplate(scriptName);
+                if (gs != null) {
+                    content = content.replace("%%GHOSTSCRIPT%%", gs.toString())
+                            .replace("%%GHOSTSCRIPT_PARAMS%%", "");
+                }
+                if (ffmpeg != null) {
+                    content = content.replace("%%FFMPEG%%", ffmpeg.toString())
+                            .replace("%%FFMPEG_PARAMS%%", "");
+                }
+                if (convert != null) {
+                    content = content.replace("%%CONVERT%%", convert.toString())
+                            .replace("%%CONVERT_PARAMS%%", "");
+                }
+                Path dest = targetDir.resolve(scriptName);
+                Files.writeString(dest, content, StandardCharsets.UTF_8);
+                if (scriptName.endsWith(".sh")) {
+                    try {
+                        Set<PosixFilePermission> perms = EnumSet.of(
+                                PosixFilePermission.OWNER_READ,
+                                PosixFilePermission.OWNER_WRITE,
+                                PosixFilePermission.OWNER_EXECUTE,
+                                PosixFilePermission.GROUP_READ,
+                                PosixFilePermission.GROUP_EXECUTE,
+                                PosixFilePermission.OTHERS_READ,
+                                PosixFilePermission.OTHERS_EXECUTE
+                        );
+                        Files.setPosixFilePermissions(dest, perms);
+                    } catch (UnsupportedOperationException ignored) {
+                        // Windows filesystem
+                    }
+                }
+                extracted++;
+            }
+            result.putValue("scriptfolder", targetDir.toAbsolutePath().normalize().toString().replace("\\", "/"));
+            result.addInfo("scripts", extracted + " thumbnail scripts extracted", targetDir.toAbsolutePath().normalize().toString());
+        }
+        return result;
+    }
+
+    @Override
+    public AutoconfigResult autoconfig(OcflLogger logger) throws IOException {
+        return probeTools();
+    }
+
+    private AutoconfigResult probeTools() {
+        AutoconfigResult result = new AutoconfigResult();
+        result.putValue("enable", "true");
+        result.putValue("background", "none");
+
+        Path convert = findImageMagickConvert();
+        if (convert != null) {
+            result.addInfo("imagemagick", "ImageMagick found for thumbnail resizing", convert.toString());
+        } else {
+            result.addWarning("imagemagick", "ImageMagick not found; script-based PDF/video thumbnails require magick/convert", "install ImageMagick and add it to PATH");
+        }
+
+        Path gs = findGhostscript();
+        if (gs != null) {
+            result.addInfo("ghostscript", "Ghostscript found for PDF thumbnails", gs.toString());
+        } else {
+            result.addWarning("ghostscript", "Ghostscript not found; PDF thumbnail script requires gs/gswin64c", "install Ghostscript and add it to PATH");
+        }
+
+        Path ffmpeg = ProgramChecker.findExecutable("ffmpeg");
+        if (ffmpeg != null) {
+            result.addInfo("ffmpeg", "ffmpeg found for video thumbnails", ffmpeg.toString());
+        } else {
+            result.addWarning("ffmpeg", "ffmpeg not found; video thumbnail script requires ffmpeg", "install ffmpeg and add it to PATH");
+        }
+
+        return result;
+    }
+
+    private static Path findGhostscript() {
+        for (String candidate : new String[]{"gs", "gswin64c", "gswin32c"}) {
+            Path p = ProgramChecker.findExecutable(candidate);
+            if (p != null) {
+                return p;
+            }
+        }
+        return null;
+    }
+
+    private static Path findImageMagickConvert() {
+        Path magick = ProgramChecker.findExecutable("magick");
+        if (magick != null) {
+            return magick;
+        }
+        return ProgramChecker.findExecutable("convert");
+    }
+
+    private static String loadScriptTemplate(String scriptName) throws IOException {
+        String resourcePath = SCRIPT_RESOURCE_BASE + scriptName;
+        try (InputStream in = ThumbnailExtension.class.getResourceAsStream(resourcePath)) {
+            if (in == null) {
+                throw new IOException("Embedded thumbnail script resource not found: " + resourcePath);
+            }
+            return new String(in.readAllBytes(), StandardCharsets.UTF_8);
+        }
     }
 
     @Override

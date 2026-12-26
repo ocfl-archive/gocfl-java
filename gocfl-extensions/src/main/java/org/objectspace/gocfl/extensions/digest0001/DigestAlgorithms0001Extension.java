@@ -17,7 +17,9 @@ package org.objectspace.gocfl.extensions.digest0001;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.objectspace.gocfl.extensions.DefaultConfigResources;
 import org.objectspace.gocfl.extensions.ExtensionSpecLoader;
+import org.objectspace.gocfl.ocfl.extension.DefaultConfigProvider;
 import org.objectspace.gocfl.ocfl.extension.Extension;
 import org.objectspace.gocfl.ocfl.extension.hook.ExtensionFixityDigest;
 import org.objectspace.filesystem.ReadOnlyFileSystem;
@@ -40,7 +42,7 @@ import java.util.Objects;
  *
  * @author Juergen Enge
  */
-public class DigestAlgorithms0001Extension implements Extension, ExtensionFixityDigest {
+public class DigestAlgorithms0001Extension implements Extension, ExtensionFixityDigest, DefaultConfigProvider {
 
     /**
      * Extension name identifier.
@@ -128,6 +130,14 @@ public class DigestAlgorithms0001Extension implements Extension, ExtensionFixity
     public Extension withLogger(OcflLogger logger) {
         this.logger = logger != null ? logger.with("extension", NAME) : OcflLogger.nop();
         return this;
+    }
+
+    @Override
+    public Map<String, byte[]> getDefaultConfigs() throws IOException {
+        return DefaultConfigResources.load(
+                "object/0001-digest-algorithms/config.json",
+                "storageroot/0001-digest-algorithms/config.json"
+        );
     }
 
     @Override

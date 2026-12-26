@@ -17,7 +17,9 @@ package org.objectspace.gocfl.extensions.timestamp;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.objectspace.gocfl.extensions.DefaultConfigResources;
 import org.objectspace.gocfl.extensions.ExtensionSpecLoader;
+import org.objectspace.gocfl.ocfl.extension.DefaultConfigProvider;
 import org.objectspace.gocfl.ocfl.extension.Extension;
 import org.objectspace.gocfl.ocfl.extension.ExternalParam;
 import org.objectspace.gocfl.ocfl.extension.hook.ExtensionMetadata;
@@ -40,7 +42,7 @@ import java.util.Objects;
  *
  * @author Juergen Enge
  */
-public class TimestampExtension implements Extension, ExtensionMetadata {
+public class TimestampExtension implements Extension, DefaultConfigProvider, ExtensionMetadata {
 
     /**
      * Extension name identifier.
@@ -139,6 +141,11 @@ public class TimestampExtension implements Extension, ExtensionMetadata {
     public Extension withLogger(OcflLogger logger) {
         this.logger = logger != null ? logger.with("extension", NAME) : OcflLogger.nop();
         return this;
+    }
+
+    @Override
+    public Map<String, byte[]> getDefaultConfigs() throws IOException {
+        return DefaultConfigResources.load("object/NNNN-timestamp/config.json");
     }
 
     @Override

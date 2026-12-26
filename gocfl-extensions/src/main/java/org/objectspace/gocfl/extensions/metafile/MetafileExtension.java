@@ -17,7 +17,9 @@ package org.objectspace.gocfl.extensions.metafile;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.objectspace.gocfl.extensions.DefaultConfigResources;
 import org.objectspace.gocfl.extensions.ExtensionSpecLoader;
+import org.objectspace.gocfl.ocfl.extension.DefaultConfigProvider;
 import org.objectspace.gocfl.ocfl.extension.Extension;
 import org.objectspace.gocfl.ocfl.extension.ExternalParam;
 import org.objectspace.gocfl.ocfl.extension.hook.ExtensionMetadata;
@@ -48,7 +50,7 @@ import java.util.Objects;
  *
  * @author Juergen Enge
  */
-public class MetafileExtension implements Extension, ExtensionObjectChange, ExtensionMetadata {
+public class MetafileExtension implements Extension, DefaultConfigProvider, ExtensionObjectChange, ExtensionMetadata {
 
     /**
      * Extension name identifier.
@@ -171,6 +173,14 @@ public class MetafileExtension implements Extension, ExtensionObjectChange, Exte
     public Extension withLogger(OcflLogger logger) {
         this.logger = logger != null ? logger.with("extension", NAME) : OcflLogger.nop();
         return this;
+    }
+
+    @Override
+    public Map<String, byte[]> getDefaultConfigs() throws IOException {
+        return DefaultConfigResources.load(
+                "object/NNNN-metafile/config.json",
+                "object/NNNN-metafile/gocfl-info-1.0.json"
+        );
     }
 
     @Override

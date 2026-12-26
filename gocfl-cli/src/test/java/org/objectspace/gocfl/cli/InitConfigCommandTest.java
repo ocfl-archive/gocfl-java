@@ -49,33 +49,41 @@ public class InitConfigCommandTest {
         assertThat(tomlContent).contains("storagerootextensions");
         assertThat(tomlContent).contains("objectextensions");
 
-        // 2. Verify storage root extension templates
+        // 2. Verify storage root extension templates (supplied by registered DefaultConfigProviders)
         Path srInitial = configFolder.resolve("extensions/storageroot/initial/config.json");
         assertThat(srInitial).exists().isRegularFile();
         Path srManager = configFolder.resolve("extensions/storageroot/NNNN-gocfl-extension-manager/config.json");
         assertThat(srManager).exists().isRegularFile();
+        assertThat(Files.readString(srManager)).contains("0011-direct-clean-path-layout");
+        assertThat(Files.readString(srManager)).contains("0012-hash-and-no-prefix-id-n-tuple-storage-layout");
         Path srFlat = configFolder.resolve("extensions/storageroot/0006-flat-omit-prefix-storage-layout/config.json");
         assertThat(srFlat).exists().isRegularFile();
-        Path srDirectPath = configFolder.resolve("extensions/storageroot/NNNN-direct-path-layout/config.json");
-        assertThat(srDirectPath).exists().isRegularFile();
+        Path srClean = configFolder.resolve("extensions/storageroot/0011-direct-clean-path-layout/config.json");
+        assertThat(srClean).exists().isRegularFile();
+        Path sr0012 = configFolder.resolve("extensions/storageroot/0012-hash-and-no-prefix-id-n-tuple-storage-layout/config.json");
+        assertThat(sr0012).exists().isRegularFile();
 
         // 3. Verify object extension templates
         Path objInitial = configFolder.resolve("extensions/object/initial/config.json");
         assertThat(objInitial).exists().isRegularFile();
         Path objDigests = configFolder.resolve("extensions/object/0001-digest-algorithms/config.json");
         assertThat(objDigests).exists().isRegularFile();
-        Path objRoCrate = configFolder.resolve("extensions/object/NNNN-ro-crate/config.json");
-        assertThat(objRoCrate).exists().isRegularFile();
+        Path objIndexer = configFolder.resolve("extensions/object/NNNN-indexer/config.json");
+        assertThat(objIndexer).exists().isRegularFile();
+        Path objThumb = configFolder.resolve("extensions/object/NNNN-thumbnail/config.json");
+        assertThat(objThumb).exists().isRegularFile();
         Path objMetafile = configFolder.resolve("extensions/object/NNNN-metafile/config.json");
         assertThat(objMetafile).exists().isRegularFile();
         Path objMetafileSchema = configFolder.resolve("extensions/object/NNNN-metafile/gocfl-info-1.0.json");
         assertThat(objMetafileSchema).exists().isRegularFile();
 
-        // 4. Verify helper scripts
+        // 4. Verify helper scripts (extracted by ThumbnailExtension.initConfig)
         Path psScript = configFolder.resolve("scripts/pdf2thumb.ps1");
         assertThat(psScript).exists().isRegularFile();
         Path shScript = configFolder.resolve("scripts/pdf2thumb.sh");
         assertThat(shScript).exists().isRegularFile();
+        assertThat(tomlContent).contains("indexer.tika.enabled");
+        assertThat(tomlContent).contains("indexer.siegfried.enabled");
     }
 
     @Test
@@ -138,5 +146,47 @@ public class InitConfigCommandTest {
         assertThat(defaultToml).contains("defaultarea = \"content\"");
         assertThat(DefaultTemplates.EXTENSION_TEMPLATES).isNotEmpty();
         assertThat(DefaultTemplates.SCRIPT_TEMPLATES).isNotEmpty();
+    }
+
+    @Test
+    @DisplayName("Should extract only selected storageroot and object extensions")
+    public void testSelectiveExtensionsExtraction(@TempDir Path tempDir) {
+        Path configFolder = tempDir.resolve("selective-config");
+
+        int exitCode = GocflCli.execute(
+                "initconfig",
+                configFolder.toString(),
+                "--storageroot-extensions", "0011-direct-clean-path-layout",
+                "--object-extensions", "NNNN-metafile,nonexistent-ext",
+                "--scripts=false"
+        );
+        assertThat(exitCode).isZero();
+
+        assertThat(configFolder.resolve("extensions/storageroot/0011-direct-clean-path-layout/config.json")).exists();
+        assertThat(configFolder.resolve("extensions/storageroot/0006-flat-omit-prefix-storage-layout/config.json")).doesNotExist();
+        assertThat(configFolder.resolve("extensions/object/NNNN-metafile/config.json")).exists();
+        assertThat(configFolder.resolve("extensions/object/NNNN-indexer/config.json")).doesNotExist();
+    }
+
+    @Test
+    @DisplayName("Should write full TOML configuration when --fullconfig is set")
+    public void testFullConfig(@TempDir Path tempDir) throws IOException {
+        Path configFolder = tempDir.resolve("full-config");
+
+        int exitCode = GocflCli.execute(
+                "initconfig",
+                configFolder.toString(),
+                "--fullconfig",
+                "--scripts=false"
+        );
+        assertThat(exitCode).isZero();
+
+        String toml = Files.readString(configFolder.resolve("gocfl.toml"));
+        assertThat(toml).contains("init.storagerootextensions");
+        assertThat(toml).contains("add.objectextensions");
+        assertThat(toml).contains("init.ocflversion");
+        assertThat(toml).contains("log.level");
+        assertThat(toml).contains("initconfig.storagerootextensions");
+        assertThat(toml).contains("initconfig.objectextensions");
     }
 }

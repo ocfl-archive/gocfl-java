@@ -18,6 +18,9 @@ package org.objectspace.gocfl.cli.config;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * Configuration options for generating config skeletons ({@code initconfig} command).
  *
@@ -46,6 +49,12 @@ public class InitConfigConfig {
 
     @JsonProperty("scripts")
     private boolean scripts = true;
+
+    @JsonProperty("storagerootextensions")
+    private List<String> storageRootExtensions = new ArrayList<>();
+
+    @JsonProperty("objectextensions")
+    private List<String> objectExtensions = new ArrayList<>();
 
     public InitConfigConfig() {}
 
@@ -103,5 +112,21 @@ public class InitConfigConfig {
 
     public void setScripts(boolean scripts) {
         this.scripts = scripts;
+    }
+
+    public List<String> getStorageRootExtensions() {
+        return storageRootExtensions;
+    }
+
+    public void setStorageRootExtensions(List<String> storageRootExtensions) {
+        this.storageRootExtensions = storageRootExtensions != null ? new ArrayList<>(storageRootExtensions) : new ArrayList<>();
+    }
+
+    public List<String> getObjectExtensions() {
+        return objectExtensions;
+    }
+
+    public void setObjectExtensions(List<String> objectExtensions) {
+        this.objectExtensions = objectExtensions != null ? new ArrayList<>(objectExtensions) : new ArrayList<>();
     }
 }
